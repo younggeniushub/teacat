@@ -282,6 +282,11 @@ button.fchip{cursor:pointer;font:inherit;color:inherit;min-height:34px}button.fc
 @media (orientation:landscape) and (max-height:520px){.a2hs:not([hidden]){display:block;margin-top:4px;padding:6px 8px;border:1px dashed var(--line,#b9ab92);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1.45;text-align:left;cursor:pointer}.a2hs span{opacity:.6;margin-left:2px}}
 .pp{margin:10px 0 0;text-align:center;font-size:12px}.pp a{color:inherit;opacity:.6}
 .lite #stage [filter]:not(#bg):not(#bg [filter]):not(#jar):not(#vase){filter:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.res-act{display:flex;flex-direction:column;gap:10px;margin-top:22px}.res-act>.btn.main{width:100%;min-height:50px;font-size:18px}
+.res-share{display:flex;gap:10px}.res-share .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
+.res-more{display:flex;justify-content:center;align-items:center;gap:2px;flex-wrap:wrap;margin-top:2px;font-size:14px}.res-more span{opacity:.45}
+.lnk{background:none;border:0;padding:8px 8px;font:inherit;color:inherit;opacity:.8;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}.lnk:hover{opacity:1;color:var(--seal)}.lnk:focus-visible{outline:2px solid var(--seal);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -470,7 +475,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TS=15;
 const OFFC=/github\.io$/.test(location.hostname); // GitHub Pages에서는 Claude 데이터베이스(순위, 숲의 찻자리)를 쓰지 않아요
 const KAKAO_KEY='43bce4ccde3ce1a050dea9c4ed49ac5d'; // 카카오 개발자 사이트의 JavaScript 키 (등록한 도메인에서만 작동해요)
-let KAKAO=null;if(OFFC&&KAKAO_KEY){const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.1/kakao.min.js';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);KAKAO=window.Kakao;const r=document.querySelector('#resCard [data-act=share]');if(r&&!document.querySelector('#resCard [data-act=kakao]'))r.insertAdjacentHTML('beforebegin','<button class="btn kakao" data-act="kakao">카카오톡으로 보내기</button>')}catch(e){}};document.head.appendChild(sc)}
+let KAKAO=null;if(OFFC&&KAKAO_KEY){const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.1/kakao.min.js';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);KAKAO=window.Kakao;const r=document.querySelector('#resCard [data-act=share]');if(r&&!document.querySelector('#resCard [data-act=kakao]')){r.insertAdjacentHTML('beforebegin','<button class="btn kakao" data-act="kakao">카카오톡 보내기</button>');r.textContent='다른 곳에 보내기'}}catch(e){}};document.head.appendChild(sc)}
 function kakaoShare(){if(!KAKAO)return;const R=st.result,TR=R?TIERS[R.tier]:null,L={webUrl:SHARE_URL,mobileWebUrl:SHARE_URL};
  let d=String(st.shareText||'').replace(SHARE_URL,'').replace(/\n\s*나도 차 한 잔[^\n]*/,'').replace(/^고양이 찻자리에서 /,'').trim();if(d.length>110)d=d.slice(0,108)+'…';
  try{KAKAO.Share.sendDefault({objectType:'feed',content:{title:TR?`고양이 찻자리 · ${TR.title} ${R.sc}점`:'고양이 찻자리',description:d,imageUrl:new URL('og.png',location.href).href,imageWidth:800,imageHeight:400,link:L},buttons:[{title:'나도 차 우리러 가기',link:L}]})}catch(e){shareCup(document.querySelector('#resCard [data-act=share]'))}}
@@ -1201,7 +1206,9 @@ function showResult(){const R=st.result,TR=TIERS[R.tier];st.phase='result';let v
  
  (R.tier===0?`<p class="ilp">일품 ${REC.ilpum}번째 잔!${rkUp?` 새 칭호 「${rankOf(REC.ilpum)[1]}」를 얻었어요.`:''}</p>`:'')+`<p class="rec" id="resForest" style="color:var(--seal)"></p><p class="rec">${esc(st.tea.name)} 최고 기록 ${REC.best[st.tea.id]}점 · 모두 ${REC.cups}잔 · 일품 ${REC.ilpum||0}잔 · 모은 선물 ${REC.gifts.length}/${COLL.length}<br>${rankLine(REC.ilpum||0)}</p>`+
  `<div class="share" id="share" hidden><p class="sh-t">친구에게 보낼 글</p><textarea id="shareTxt" readonly rows="6"></textarea><p class="sh-s" id="shareMsg" aria-live="polite"></p><p class="sh-s"><button class="btn sm" id="shareImg" hidden>사진 저장하기</button></p></div>`+
- `<div class="row"><button class="btn" data-act="menu">처음으로</button>${donateOK?'<button class="btn" data-act="donate">찻잎 보내기</button>':''}<button class="btn" data-act="stay">잠시 머물기</button>${KAKAO?'<button class="btn kakao" data-act="kakao">카카오톡으로 보내기</button>':''}<button class="btn" data-act="share">친구에게 보내기</button><button class="btn main" data-act="again">${st.mode==='guest'?'다음 손님 맞이':'한 잔 더'}</button></div>`;
+ `<div class="res-act"><button class="btn main" data-act="again">${st.mode==='guest'?'다음 손님 맞이':'한 잔 더'}</button>`+
+ `<div class="res-share">${KAKAO?'<button class="btn kakao" data-act="kakao">카카오톡 보내기</button>':''}<button class="btn" data-act="share">${KAKAO?'다른 곳에 보내기':'친구에게 보내기'}</button></div>`+
+ `<div class="res-more"><button class="lnk" data-act="menu">처음으로</button><span aria-hidden="true">·</span><button class="lnk" data-act="stay">잠시 머물기</button>${donateOK?'<span aria-hidden="true">·</span><button class="lnk" data-act="donate">찻잎 보내기</button>':''}</div></div>`;
  const TRn=TIERS[R.tier],feel=R.notes.includes(st.tea.flavor)?st.tea.flavor:['향긋하고 깊은 한 잔이었어요.','따뜻하고 기분 좋은 한 잔이었어요.','소박하지만 마음이 편안해지는 한 잔이었어요.','아직 서툴지만 정성은 가득 담았어요.'][R.tier];
  st.shareText=(st.mode==='guest'
   ?`고양이 찻자리에서 ${st.guest.name}께 ${st.tea.name}를 대접했어요.
