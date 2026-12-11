@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="고양이 찻자리">
+<meta property="og:description" content="고양이 먹순이가 차를 우리는 아늑한 브라우저 게임">
+<meta property="og:image" content="https://younggeniushub.github.io/teacat/og.png">
 <title>고양이 찻자리</title>
 <meta name="claude:search" content="고양이가 차를 우리는 아늑한 브라우저 게임. 녹차·백차·우롱차·얼그레이·보이차와 다구, 찻잔을 고르고, 마우스로 주전자와 다관을 직접 기울여 물과 차를 따른 뒤 마시거나 손님에게 대접해요. 미색 종이 위 펜 드로잉과 수묵 번짐 그림체이며 재즈·클래식·고금과 고쟁 음악을 고를 수 있어요. 차 우리기 시뮬레이션, 다도 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -462,8 +465,9 @@ const TS=15;
 const OFFC=/github\.io$/.test(location.hostname); // GitHub Pages에서는 Claude 데이터베이스(순위, 숲의 찻자리)를 쓰지 않아요
 const KAKAO_KEY='43bce4ccde3ce1a050dea9c4ed49ac5d'; // 카카오 개발자 사이트의 JavaScript 키 (등록한 도메인에서만 작동해요)
 let KAKAO=null;if(OFFC&&KAKAO_KEY){const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.1/kakao.min.js';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);KAKAO=window.Kakao;const r=document.querySelector('#resCard [data-act=share]');if(r&&!document.querySelector('#resCard [data-act=kakao]'))r.insertAdjacentHTML('beforebegin','<button class="btn kakao" data-act="kakao">카카오톡으로 보내기</button>')}catch(e){}};document.head.appendChild(sc)}
-function kakaoShare(){if(!KAKAO)return;let t=String(st.shareText||'').replace(SHARE_URL,'').trim();if(t.length>190)t=t.slice(0,188)+'…';
- try{KAKAO.Share.sendDefault({objectType:'text',text:t,link:{webUrl:SHARE_URL,mobileWebUrl:SHARE_URL},buttonTitle:'나도 차 우리러 가기'})}catch(e){shareCup(document.querySelector('#resCard [data-act=share]'))}}
+function kakaoShare(){if(!KAKAO)return;const R=st.result,TR=R?TIERS[R.tier]:null,L={webUrl:SHARE_URL,mobileWebUrl:SHARE_URL};
+ let d=String(st.shareText||'').replace(SHARE_URL,'').replace(/\n\s*나도 차 한 잔[^\n]*/,'').replace(/^고양이 찻자리에서 /,'').trim();if(d.length>110)d=d.slice(0,108)+'…';
+ try{KAKAO.Share.sendDefault({objectType:'feed',content:{title:TR?`고양이 찻자리 · ${TR.title} ${R.sc}점`:'고양이 찻자리',description:d,imageUrl:new URL('og.png',location.href).href,imageWidth:800,imageHeight:400,link:L},buttons:[{title:'나도 차 우리러 가기',link:L}]})}catch(e){shareCup(document.querySelector('#resCard [data-act=share]'))}}
 const SHARE_URL=OFFC?location.origin+location.pathname:'https://claude.ai/artifact/NHHZjFP61odyGQJJth5ikn'; // 실제 1초 = 게임 속 15초
 const TEAS=[
  {id:'green',name:'녹차',sub:'우전 · 하동',han:'绿',T:72,lo:70,hi:75,time:120,leaves:2,color:'#b0ad5c',flavor:'풋풋한 콩 내음 뒤로 단맛이 길게 남아요.'},
