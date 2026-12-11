@@ -287,6 +287,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .res-share{display:flex;gap:10px}.res-share .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
 .res-more{display:flex;justify-content:center;align-items:center;gap:2px;flex-wrap:wrap;margin-top:2px;font-size:14px}.res-more span{opacity:.45}
 .lnk{background:none;border:0;padding:8px 8px;font:inherit;color:inherit;opacity:.8;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}.lnk:hover{opacity:1;color:var(--seal)}.lnk:focus-visible{outline:2px solid var(--seal);outline-offset:2px;border-radius:4px}
+/* 세로 휴대폰: 위쪽 버튼 줄을 모두 화면 너비에 맞춰 가지런히 */
+@media (orientation:portrait) and (max-width:600px){
+ .bar .hud,.bar .music{width:100%;flex:none;display:flex;flex-wrap:wrap;gap:8px}
+ .hud .stat{order:-1;width:100%;margin:0}
+ .hud #lbBtn,.hud #authBtn{flex:1 1 0;min-width:0;justify-content:center;margin:0}
+ .hud .fchip{order:3;width:100%;justify-content:center;margin:0}
+ .music{flex-wrap:nowrap}.music>.chip.bgm{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap}
+}
 </style>
 </head>
 <body>
