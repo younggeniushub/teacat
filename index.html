@@ -460,7 +460,7 @@ const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<1
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TS=15;
 const OFFC=/github\.io$/.test(location.hostname); // GitHub Pages에서는 Claude 데이터베이스(순위, 숲의 찻자리)를 쓰지 않아요
-const KAKAO_KEY=''; // 카카오 개발자 사이트의 JavaScript 키 (등록한 도메인에서만 작동해요)
+const KAKAO_KEY='43bce4ccde3ce1a050dea9c4ed49ac5d'; // 카카오 개발자 사이트의 JavaScript 키 (등록한 도메인에서만 작동해요)
 let KAKAO=null;if(OFFC&&KAKAO_KEY){const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.1/kakao.min.js';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);KAKAO=window.Kakao;const r=document.querySelector('#resCard [data-act=share]');if(r&&!document.querySelector('#resCard [data-act=kakao]'))r.insertAdjacentHTML('beforebegin','<button class="btn kakao" data-act="kakao">카카오톡으로 보내기</button>')}catch(e){}};document.head.appendChild(sc)}
 function kakaoShare(){if(!KAKAO)return;let t=String(st.shareText||'').replace(SHARE_URL,'').trim();if(t.length>190)t=t.slice(0,188)+'…';
  try{KAKAO.Share.sendDefault({objectType:'text',text:t,link:{webUrl:SHARE_URL,mobileWebUrl:SHARE_URL},buttonTitle:'나도 차 우리러 가기'})}catch(e){shareCup(document.querySelector('#resCard [data-act=share]'))}}
