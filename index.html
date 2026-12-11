@@ -281,6 +281,7 @@ button.fchip{cursor:pointer;font:inherit;color:inherit;min-height:34px}button.fc
 .a2hs{display:none}
 @media (orientation:landscape) and (max-height:520px){.a2hs:not([hidden]){display:block;margin-top:4px;padding:6px 8px;border:1px dashed var(--line,#b9ab92);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1.45;text-align:left;cursor:pointer}.a2hs span{opacity:.6;margin-left:2px}}
 .pp{margin:10px 0 0;text-align:center;font-size:12px}.pp a{color:inherit;opacity:.6}
+.lite #stage [filter]:not(#bg):not(#bg [filter]):not(#jar):not(#vase){filter:none!important}
 </style>
 </head>
 <body>
@@ -320,7 +321,7 @@ button.fchip{cursor:pointer;font:inherit;color:inherit;min-height:34px}button.fc
   <clipPath id="winclip"><circle cx="190" cy="215" r="127"/></clipPath>
  </defs>
  <rect width="1200" height="690" fill="var(--paper)"/>
- <rect width="1200" height="690" filter="url(#grain)" opacity=".5"/>
+ <rect id="grainR" width="1200" height="690" filter="url(#grain)" opacity=".5"/>
  <g id="bg" filter="url(#rough)">
   <g id="win" transform="translate(885 170) scale(.7) translate(-190 -215)"><circle cx="190" cy="215" r="136" fill="none" stroke="var(--ink2)" stroke-width="2.6"/>
   <circle cx="190" cy="215" r="127" fill="none" stroke="var(--ink2)" stroke-width="1"/>
@@ -1574,7 +1575,16 @@ function hint(){
  if(!V.leaves)return `찻잎 통을 눌러 찻잎을 넣어요. ${t.name}는 ${I.leaves}술이 알맞아요.`;
  return I.T>=99?'주전자 꼬리표가 95° 이상이 되면 바로 집어 다관에 부어요. 들고 있으면 조금씩 식어요.':`꼬리표가 ${I.lo}~${I.hi}°가 되면 주전자를 집어 다관 위로 가져가요. 화로를 누르면 불을 끄고 켤 수 있어요.`}
 let last=performance.now(),blinking=false,blinkUntil=0,earUntil=0;
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;now+=dt;
+{const g=$('#grainR');try{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),im=x.createImageData(160,160),d=im.data;
+ for(let i=0;i<d.length;i+=4){const n=(Math.random()+Math.random()+Math.random())/3,a=Math.max(0,.7*n-.28+ (Math.random()-.5)*.25);d[i]=115;d[i+1]=97;d[i+2]=77;d[i+3]=Math.round(Math.min(1,a)*255)}
+ x.putImageData(im,0,0);const ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'pattern');p.id='grainP';p.setAttribute('width',160);p.setAttribute('height',160);p.setAttribute('patternUnits','userSpaceOnUse');
+ const m=document.createElementNS(ns,'image');m.setAttribute('href',c.toDataURL());m.setAttribute('width',160);m.setAttribute('height',160);p.appendChild(m);svg.querySelector('defs').appendChild(p);g.removeAttribute('filter');g.setAttribute('fill','url(#grainP)')}catch(e){}}
+/* 가벼운 그림: 휴대폰이나 느린 기기에서는 움직이는 것들의 붓 번짐 필터를 꺼요 */
+const LITE_KEY='nekoTea.lite';let liteOn=false,slowN=0,slowT=0;
+function setLite(o){liteOn=o;document.documentElement.classList.toggle('lite',o)}
+try{const v=localStorage.getItem(LITE_KEY);if(v==='1'||(v===null&&matchMedia('(pointer:coarse)').matches))setLite(true)}catch(e){}
+function liteWatch(dt){if(liteOn||document.hidden)return;slowT+=dt;slowN++;if(slowN>=120){if(slowT/slowN>1/42){setLite(true);try{localStorage.setItem(LITE_KEY,'1')}catch(e){}}slowN=0;slowT=0}}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;now+=dt;liteWatch((ts-(loop.p||ts))/1000);loop.p=ts;
  if(now>blinkAt){blinkUntil=now+(Math.random()<.45?rnd(1.2,2.4):.16);blinkAt=blinkUntil+rnd(2.2,5)}blinking=now<blinkUntil;
  if(now>earAt){earUntil=now+.25;earAt=now+rnd(4,9)}
  try{update(dt);render()}catch(e){console.error(e)}requestAnimationFrame(loop)}
