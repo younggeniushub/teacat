@@ -273,6 +273,7 @@ button.fchip{cursor:pointer;font:inherit;color:inherit;min-height:34px}button.fc
 .fchip .more{font-size:11px;color:var(--ink2)}
 #forestPop{right:auto;left:50%;transform:translateX(-50%);max-height:calc(100svh - 80px);overflow:auto}
 #forestPop .sec{margin-top:0}.fp-x{margin:10px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.6}
+.btn.kakao{background:#fee500;border-color:#3c1e1e;color:#191919}
 </style>
 </head>
 <body>
@@ -459,6 +460,10 @@ const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<1
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TS=15;
 const OFFC=/github\.io$/.test(location.hostname); // GitHub Pages에서는 Claude 데이터베이스(순위, 숲의 찻자리)를 쓰지 않아요
+const KAKAO_KEY=''; // 카카오 개발자 사이트의 JavaScript 키 (등록한 도메인에서만 작동해요)
+let KAKAO=null;if(OFFC&&KAKAO_KEY){const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.1/kakao.min.js';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);KAKAO=window.Kakao;const r=document.querySelector('#resCard [data-act=share]');if(r&&!document.querySelector('#resCard [data-act=kakao]'))r.insertAdjacentHTML('beforebegin','<button class="btn kakao" data-act="kakao">카카오톡으로 보내기</button>')}catch(e){}};document.head.appendChild(sc)}
+function kakaoShare(){if(!KAKAO)return;let t=String(st.shareText||'').replace(SHARE_URL,'').trim();if(t.length>190)t=t.slice(0,188)+'…';
+ try{KAKAO.Share.sendDefault({objectType:'text',text:t,link:{webUrl:SHARE_URL,mobileWebUrl:SHARE_URL},buttonTitle:'나도 차 우리러 가기'})}catch(e){shareCup(document.querySelector('#resCard [data-act=share]'))}}
 const SHARE_URL=OFFC?location.origin+location.pathname:'https://claude.ai/artifact/NHHZjFP61odyGQJJth5ikn'; // 실제 1초 = 게임 속 15초
 const TEAS=[
  {id:'green',name:'녹차',sub:'우전 · 하동',han:'绿',T:72,lo:70,hi:75,time:120,leaves:2,color:'#b0ad5c',flavor:'풋풋한 콩 내음 뒤로 단맛이 길게 남아요.'},
@@ -805,7 +810,7 @@ $('#prep').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;ensureAudio();setGenre(A.genre);st.mode=b.dataset.mode;
  if(st.mode==='guest')nextGuest();else{st.guest=null;st.picked=true;el.guest.setAttribute('opacity',0);el.bub.setAttribute('opacity',0)}openPrep()});
 $('#result').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
- if(b.dataset.act==='stay'){stay(true);return}if(b.dataset.act==='share'){shareCup(b);return}
+ if(b.dataset.act==='stay'){stay(true);return}if(b.dataset.act==='share'){shareCup(b);return}if(b.dataset.act==='kakao'){kakaoShare();return}
  if(b.dataset.act==='donate'){openDonate();return}if(b.dataset.act==='menu')goMenu();else{if(st.mode==='guest'){el.bub.setAttribute('opacity',0);nextGuest()}openPrep()}});
 $('#redo').onclick=()=>{if(st.phase==='menu')return;if(st.mode==='guest'&&st.guest)bubble(st.guest.order);openPrep()};
 $('#toMenu').onclick=goMenu;
@@ -1155,7 +1160,7 @@ function showResult(){const R=st.result,TR=TIERS[R.tier];st.phase='result';let v
  
  (R.tier===0?`<p class="ilp">일품 ${REC.ilpum}번째 잔!${rkUp?` 새 칭호 「${rankOf(REC.ilpum)[1]}」를 얻었어요.`:''}</p>`:'')+`<p class="rec" id="resForest" style="color:var(--seal)"></p><p class="rec">${esc(st.tea.name)} 최고 기록 ${REC.best[st.tea.id]}점 · 모두 ${REC.cups}잔 · 일품 ${REC.ilpum||0}잔 · 모은 선물 ${REC.gifts.length}/${COLL.length}<br>${rankLine(REC.ilpum||0)}</p>`+
  `<div class="share" id="share" hidden><p class="sh-t">친구에게 보낼 글</p><textarea id="shareTxt" readonly rows="6"></textarea><p class="sh-s" id="shareMsg" aria-live="polite"></p><p class="sh-s"><button class="btn sm" id="shareImg" hidden>사진 저장하기</button></p></div>`+
- `<div class="row"><button class="btn" data-act="menu">처음으로</button>${donateOK?'<button class="btn" data-act="donate">찻잎 보내기</button>':''}<button class="btn" data-act="stay">잠시 머물기</button><button class="btn" data-act="share">친구에게 보내기</button><button class="btn main" data-act="again">${st.mode==='guest'?'다음 손님 맞이':'한 잔 더'}</button></div>`;
+ `<div class="row"><button class="btn" data-act="menu">처음으로</button>${donateOK?'<button class="btn" data-act="donate">찻잎 보내기</button>':''}<button class="btn" data-act="stay">잠시 머물기</button>${KAKAO?'<button class="btn kakao" data-act="kakao">카카오톡으로 보내기</button>':''}<button class="btn" data-act="share">친구에게 보내기</button><button class="btn main" data-act="again">${st.mode==='guest'?'다음 손님 맞이':'한 잔 더'}</button></div>`;
  const TRn=TIERS[R.tier],feel=R.notes.includes(st.tea.flavor)?st.tea.flavor:['향긋하고 깊은 한 잔이었어요.','따뜻하고 기분 좋은 한 잔이었어요.','소박하지만 마음이 편안해지는 한 잔이었어요.','아직 서툴지만 정성은 가득 담았어요.'][R.tier];
  st.shareText=(st.mode==='guest'
   ?`고양이 찻자리에서 ${st.guest.name}께 ${st.tea.name}를 대접했어요.
