@@ -903,11 +903,19 @@ function fbReady(){if(fbP)return fbP;fbP=(async()=>{try{const B='https://www.gst
  const fb=window.firebase;if(!fb.apps.length)fb.initializeApp(FB_CFG);FBA=fb.auth();DB=fb.firestore();
  try{const r=await FBA.getRedirectResult();if(r&&r.user)ME=r.user.uid}catch(e){}
  await new Promise(ok=>{const off=FBA.onAuthStateChanged(u=>{off();ME=u?u.uid:null;ok()})});
- FBA.onAuthStateChanged(u=>{const was=ME;ME=u?u.uid:null;authUI();if(ME&&ME!==was)cloudPull()});
+ if(!ME){try{const r=await wt(FBA.signInAnonymously());ME=r.user.uid}catch(e){console.warn('anon',e)}}
+ FBA.onAuthStateChanged(u=>{const was=ME;ME=u?u.uid:null;authUI();if(ME!==was){fSeed=null;FOREST.pushed=false;lbSeeded=false;lbRemote=null;lbLastPush='';cloudLast=''}if(ME&&ME!==was)cloudPull()});
  authUI();if(ME)cloudPull();return true}catch(e){console.warn('firebase',e);return false}})();return fbP}
-function authUI(){const b=$('#authBtn');if(!b||!OFFC)return;b.hidden=false;const u=FBA&&FBA.currentUser;b.textContent=u?'☁ 저장되는 중':'☁ 기록 저장';b.title=u?`${u.email||'구글 계정'}에 기록이 저장돼요. 누르면 로그아웃해요.`:'구글로 로그인하면 휴대폰과 PC에서 같은 기록을 이어서 할 수 있어요.';b.setAttribute('aria-label',b.title)}
-async function fbLogin(){if(!await fbReady())return alert('로그인을 준비하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');const pv=new firebase.auth.GoogleAuthProvider();
- try{await FBA.signInWithPopup(pv)}catch(e){if(e&&/popup-blocked|operation-not-supported/.test(e.code||''))await FBA.signInWithRedirect(pv);else if(!/popup-closed|cancelled-popup/.test(e&&e.code||''))alert('로그인하지 못했어요. 잠시 뒤 다시 해 주세요.')}}
+function authUI(){const b=$('#authBtn');if(!b||!OFFC)return;b.hidden=false;const u=FBA&&FBA.currentUser,g=u&&!u.isAnonymous;b.textContent=g?'☁ 이어 하기 켜짐':'☁ 다른 기기에서 이어 하기';b.title=g?`${u.email||'구글 계정'}에 기록이 저장돼요. 누르면 로그아웃해요.`:'구글로 로그인하면 휴대폰과 PC에서 같은 기록을 이어서 할 수 있어요.';b.setAttribute('aria-label',b.title)}
+async function fbLogin(){if(!await fbReady())return alert('로그인을 준비하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+ if(!confirm('구글로 로그인하면 휴대폰, PC, 홈 화면 앱 어디서든 같은 기록으로 이어서 할 수 있어요.\n\n구글 창에 나오는 teacat-5481c.firebaseapp.com은 이 게임의 로그인 주소예요. 게임은 기록을 저장할 자리를 구분하는 데만 계정을 쓰고, 이메일은 순위 등 어디에도 보이지 않아요.\n\n로그인할까요?'))return;
+ const pv=new firebase.auth.GoogleAuthProvider(),u=FBA.currentUser;
+ try{if(u&&u.isAnonymous)await u.linkWithPopup(pv);else await FBA.signInWithPopup(pv)}
+ catch(e){const c=e&&e.code||'';
+  if(/credential-already-in-use|email-already-in-use/.test(c)&&e.credential){const old=u&&u.uid;try{if(old){await wt(DB.doc('forest/'+old).set({cups:0,at:Date.now()})).catch(()=>{});if(myName)await wt(DB.doc('ranks/'+old).set({name:'',ilpum:0,best:0,gifts:0,cups:0,title:'',uid:old,at:Date.now()})).catch(()=>{})}await FBA.signInWithCredential(e.credential)}catch(_){alert('로그인하지 못했어요. 잠시 뒤 다시 해 주세요.')}}
+  else if(/popup-blocked|operation-not-supported/.test(c)){if(u&&u.isAnonymous)await u.linkWithRedirect(pv);else await FBA.signInWithRedirect(pv)}
+  else if(!/popup-closed|cancelled-popup/.test(c))alert('로그인하지 못했어요. 잠시 뒤 다시 해 주세요.')}
+ authUI();if(ME)cloudPull()}
 function recMerge(a,b){const r=Object.assign({},b,a);r.cups=Math.max(a.cups||0,b.cups||0);r.ilpum=Math.max(a.ilpum||0,b.ilpum||0);
  r.best=Object.assign({},b.best||{});for(const k in a.best||{})r.best[k]=Math.max(Number(a.best[k])||0,Number(r.best[k])||0);
  r.gifts=[...new Set([...(b.gifts||[]),...(a.gifts||[])])];r.visits=Object.assign({},b.visits||{});for(const k in a.visits||{})r.visits[k]=Math.max(a.visits[k]||0,r.visits[k]||0);
@@ -917,7 +925,7 @@ async function cloudPull(){if(!ME||!DB)return;try{const d=await wt(DB.doc('saves
   if(JSON.stringify(REC)!==before){try{localStorage.setItem('nekoTea.v1',JSON.stringify(REC))}catch(_){}decorate();renderStat();if(st.phase==='menu')goMenu()}}
  cloudPush(true);lbLastPush='';if(myName)lbPush();forestSync(REC.cups>0)}catch(e){console.warn('cloudPull',e)}}
 function cloudPush(now){if(!OFFC||!ME||!DB)return;clearTimeout(cloudT);cloudT=setTimeout(async()=>{const rec=JSON.stringify(REC);if(rec===cloudLast)return;try{await wt(DB.doc('saves/'+ME).set({rec,name:myName||'',at:Date.now()}));cloudLast=rec}catch(e){}},now?0:1500)}
-if(OFFC){const b=$('#authBtn');b.hidden=false;b.onclick=e=>{e.stopPropagation();if(FBA&&FBA.currentUser){if(confirm('로그아웃할까요? 이 기기에 있는 기록은 그대로 남아요.'))FBA.signOut()}else fbLogin()};fbReady()}
+if(OFFC){const b=$('#authBtn');b.hidden=false;b.onclick=e=>{e.stopPropagation();if(FBA&&FBA.currentUser){if(!FBA.currentUser.isAnonymous){if(confirm('로그아웃할까요? 이 기기에 있는 기록은 그대로 남아요.'))FBA.signOut()}else fbLogin()}else fbLogin()};fbReady()}
 function lbInit(){if(OFFC)return fbReady().then(ok=>ok&&!!ME);if(lbReady)return lbReady;lbReady=(async()=>{try{if(!window.claude||!window.claude.use)return false;const[db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!u)return false;DB=db;ME=await u.id();return !!ME}catch(e){return false}})();return lbReady}
 function lbMerged(){const s={name:myName,ilpum:REC.ilpum||0,best:Math.max(0,...Object.values(REC.best||{}).map(Number).filter(x=>x>=0)),gifts:REC.gifts.length,cups:REC.cups||0};
  if(lbRemote)for(const k of['ilpum','best','gifts','cups'])s[k]=Math.max(s[k],Number(lbRemote[k])||0);s.title=rankOf(s.ilpum)[1];s.uid=ME;return s}
@@ -930,13 +938,13 @@ async function renderLB(){const tok=++lbTok,c=$('#lbCard'),cur=()=>tok===lbTok&&
  const tabs=`<div class="lb-tabs">${LB_TABS.map(t=>`<button class="chip" data-lb="tab:${t[0]}" aria-pressed="${t[0]===lbTab}">${t[1]}</button>`).join('')}</div>`;
  c.innerHTML=head+`<p class="lead">순위를 불러오고 있어요…</p>`;
  const ok=await Promise.race([lbInit(),new Promise(r=>setTimeout(()=>r('slow'),10000))]);if(!cur())return;
- if(ok!==true){c.innerHTML=head+`<p class="lead">${ok==='slow'?'순위를 불러오는 데 시간이 걸리고 있어요. 잠시 뒤 다시 열어 주세요.':(OFFC?'순위에 오르려면 구글로 로그인해 주세요. 로그인하면 기록도 저장돼서 휴대폰과 PC에서 이어서 할 수 있어요.</p><div class="row"><button class="btn main sm" data-lb="login">구글로 로그인</button></div><p class="lb-note">순위에는 다인 이름과 찻자리 기록만 보여요. 구글 이메일은 보이지 않아요.':'순위는 claude.ai에 로그인한 상태에서 이 게임을 공유받은 분들끼리 볼 수 있어요.')}</p>`;return}
+ if(ok!==true){c.innerHTML=head+`<p class="lead">${ok==='slow'?'순위를 불러오는 데 시간이 걸리고 있어요. 잠시 뒤 다시 열어 주세요.':(OFFC?'순위에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 다시 열어 주세요.':'순위는 claude.ai에 로그인한 상태에서 이 게임을 공유받은 분들끼리 볼 수 있어요.')}</p>`;return}
  if(!myName||lbRename){c.innerHTML=head+`<p class="lead">${myName?'새 다인 이름을 적어 주세요.':'순위에 오를 다인 이름을 정해 주세요. 열두 글자까지 쓸 수 있어요.'}</p>`+
   `<form class="lb-name"><input id="lbNameIn" maxlength="12" placeholder="예: 성산동 먹순이" aria-label="다인 이름" autocomplete="off"><button class="btn main sm" type="submit">${myName?'이름 바꾸기':'이름 정하기'}</button>${myName?'<button class="btn sm" type="button" data-lb="cancel">그대로 두기</button>':''}</form><p class="lb-note">순위에는 다인 이름과 찻자리 기록만 보여요.</p>`;
   const i=$('#lbNameIn');if(i){i.value=myName;i.focus()}return}
  await lbPush();if(!cur())return;
  const[f,label,unit]=LB_TABS.find(t=>t[0]===lbTab),me=lbMerged();let top=[],myRank=1;
- try{const q=await wt(DB.collection('ranks').orderBy(f,'desc').limit(50).get());top=q.docs.map(d=>d.data());
+ try{const q=await wt(DB.collection('ranks').orderBy(f,'desc').limit(50).get());top=q.docs.map(d=>d.data()).filter(r=>r.name);
   const q2=await wt(DB.collection('ranks').where(f,'>',me[f]).limit(1000).get());myRank=q2.docs.length+1}
  catch(e){if(cur())c.innerHTML=head+tabs+`<p class="lead">순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>`;return}
  if(!cur())return;
@@ -964,7 +972,7 @@ function renderFchip(){renderFchip0();const c=$('#fchip'),t=FOREST.total;if(!c)r
  if(!c.querySelector('.more'))c.insertAdjacentHTML('beforeend','<span class="more" aria-hidden="true">▾</span>');
  c.setAttribute('aria-label',t==null?'숲의 찻자리 · 모두 함께 차를 우리는 목표 보기':`숲의 찻자리 · 모두 함께 ${t.toLocaleString()}잔 · 목표 보기`);
  if(!$('#forestPop').hidden)renderForestPop()}
-function renderForestPop(){const b=$('#forestPopBody'),X=`<p class="fp-x">${OFFC?'구글로 로그인한':'claude.ai에서 이 게임을 하는'} 모든 다인이 우린 잔이 한데 모여요. 1,000잔마다 다실 창밖 숲이 자라고, 할머니 편지가 도착해요. 내가 한 잔을 마칠 때마다 함께 보태져요.</p>`;
+function renderForestPop(){const b=$('#forestPopBody'),X=`<p class="fp-x">${OFFC?'이 게임을 하는':'claude.ai에서 이 게임을 하는'} 모든 다인이 우린 잔이 한데 모여요. 1,000잔마다 다실 창밖 숲이 자라고, 할머니 편지가 도착해요. 내가 한 잔을 마칠 때마다 함께 보태져요.</p>`;
  if(FOREST.total==null){b.innerHTML=`<p class="sec">숲의 찻자리 <small>모든 다인이 함께</small></p><p class="fz">모두가 함께 우린 잔 수를 불러오고 있어요…</p>${X}`;return}
  forestPan(b);b.insertAdjacentHTML('beforeend',X)}
 const forestOpen=o=>{$('#forestPop').hidden=!o;$('#fchip').setAttribute('aria-expanded',o);if(o){['rankPop','bgmPop','robePop','setPop','sndPop'].forEach(id=>{const p=$('#'+id);if(p)p.hidden=true});renderForestPop();if(now-FOREST.at>5)forestSync(false)}};
