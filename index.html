@@ -286,7 +286,7 @@ button.fchip{cursor:pointer;font:inherit;color:inherit;min-height:34px}button.fc
 <header class="bar">
  <h1>고양이 찻자리 <small id="modeTag"></small></h1>
  <div class="hud"><button class="stat" id="stat" aria-haspopup="dialog" aria-expanded="false"></button>
- <button class="chip" id="lbBtn" aria-haspopup="dialog">♕ 순위</button>
+ <button class="chip" id="lbBtn" aria-haspopup="dialog">♕ 순위</button><button class="chip" id="authBtn" hidden>☁ 기록 저장</button>
  <button class="fchip" id="fchip" aria-haspopup="dialog" aria-expanded="false"></button></div>
  <div class="pop" id="forestPop" hidden role="dialog" aria-label="숲의 찻자리"><div id="forestPopBody"></div></div>
  <div class="pop" id="rankPop" hidden role="dialog" aria-label="칭호 단계"><p class="pop-t">칭호 단계</p><p class="rp-s" id="rankSum"></p><div id="rankList"></div></div>
@@ -879,7 +879,7 @@ const unlocked=o=>!o.lock||has(o.lock);
 const RANKS=[[0,'견습 다인'],[3,'새내기 다인'],[10,'솜씨 좋은 다인'],[25,'숲의 다인'],[50,'이름난 다인'],[100,'할머니 못지않은 다인']];
 const rankOf=n=>RANKS.filter(r=>n>=r[0]).pop(),nextRank=n=>RANKS.find(r=>r[0]>n);
 const rankLine=n=>{const nx=nextRank(n);return `칭호 「${rankOf(n)[1]}」`+(nx?` · 「${nx[1]}」까지 일품 ${nx[0]-n}잔`:'')};
-function saveRec(){try{localStorage.setItem('nekoTea.v1',JSON.stringify(REC))}catch(e){}}
+function saveRec(){try{localStorage.setItem('nekoTea.v1',JSON.stringify(REC))}catch(e){}try{cloudPush()}catch(e){}}
 function renderStat(){const n=REC.ilpum||0,r=rankOf(n),nx=nextRank(n),pct=nx?Math.round((n-r[0])/(nx[0]-r[0])*100):100;
  $('#stat').innerHTML=`<span class="rk">${r[1]}</span><span class="nums"><b>${REC.cups}</b>잔 · 일품 <b>${n}</b>잔</span>`+(nx?`<span class="nx"><span>「${nx[1]}」까지 일품 ${nx[0]-n}잔</span><i style="--w:${pct}%"></i></span>`:`<span class="nx"><span>가장 높은 칭호예요</span></span>`)+`<span class="more" aria-hidden="true">▾</span>`;
  $('#stat').setAttribute('aria-label',`칭호 ${r[1]}, ${REC.cups}잔, 일품 ${n}잔. 칭호 단계 보기`);
@@ -896,7 +896,29 @@ const LB_TABS=[['ilpum','일품 잔 수','잔'],['best','최고 점수','점'],[
 let lbTab='ilpum',DB=null,ME=null,lbReady=null,lbBusy=false,lbAgain=false,lbLastPush='',lbRemote=null,lbSeeded=false,lbWriteErr=false,lbTok=0,lbRename=false;
 let myName='';try{myName=localStorage.getItem('nekoTea.name')||''}catch(e){}
 const wt=(p,ms=10000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
-function lbInit(){if(lbReady)return lbReady;lbReady=(async()=>{try{if(!window.claude||!window.claude.use)return false;const[db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!u)return false;DB=db;ME=await u.id();return !!ME}catch(e){return false}})();return lbReady}
+const FB_CFG={apiKey:"AIzaSyCvqy1Ts2CSYbuswPf5n7UT08kCN49lrCA",authDomain:"teacat-5481c.firebaseapp.com",projectId:"teacat-5481c",storageBucket:"teacat-5481c.firebasestorage.app",messagingSenderId:"1076484061120",appId:"1:1076484061120:web:10e5d70ce5418575287a25"};
+let fbP=null,FBA=null,cloudT=0,cloudLast='';
+const loadJS=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+function fbReady(){if(fbP)return fbP;fbP=(async()=>{try{const B='https://www.gstatic.com/firebasejs/12.6.0/';await loadJS(B+'firebase-app-compat.js');await Promise.all([loadJS(B+'firebase-auth-compat.js'),loadJS(B+'firebase-firestore-compat.js')]);
+ const fb=window.firebase;if(!fb.apps.length)fb.initializeApp(FB_CFG);FBA=fb.auth();DB=fb.firestore();
+ try{const r=await FBA.getRedirectResult();if(r&&r.user)ME=r.user.uid}catch(e){}
+ await new Promise(ok=>{const off=FBA.onAuthStateChanged(u=>{off();ME=u?u.uid:null;ok()})});
+ FBA.onAuthStateChanged(u=>{const was=ME;ME=u?u.uid:null;authUI();if(ME&&ME!==was)cloudPull()});
+ authUI();if(ME)cloudPull();return true}catch(e){console.warn('firebase',e);return false}})();return fbP}
+function authUI(){const b=$('#authBtn');if(!b||!OFFC)return;b.hidden=false;const u=FBA&&FBA.currentUser;b.textContent=u?'☁ 저장되는 중':'☁ 기록 저장';b.title=u?`${u.email||'구글 계정'}에 기록이 저장돼요. 누르면 로그아웃해요.`:'구글로 로그인하면 휴대폰과 PC에서 같은 기록을 이어서 할 수 있어요.';b.setAttribute('aria-label',b.title)}
+async function fbLogin(){if(!await fbReady())return alert('로그인을 준비하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');const pv=new firebase.auth.GoogleAuthProvider();
+ try{await FBA.signInWithPopup(pv)}catch(e){if(e&&/popup-blocked|operation-not-supported/.test(e.code||''))await FBA.signInWithRedirect(pv);else if(!/popup-closed|cancelled-popup/.test(e&&e.code||''))alert('로그인하지 못했어요. 잠시 뒤 다시 해 주세요.')}}
+function recMerge(a,b){const r=Object.assign({},b,a);r.cups=Math.max(a.cups||0,b.cups||0);r.ilpum=Math.max(a.ilpum||0,b.ilpum||0);
+ r.best=Object.assign({},b.best||{});for(const k in a.best||{})r.best[k]=Math.max(Number(a.best[k])||0,Number(r.best[k])||0);
+ r.gifts=[...new Set([...(b.gifts||[]),...(a.gifts||[])])];r.visits=Object.assign({},b.visits||{});for(const k in a.visits||{})r.visits[k]=Math.max(a.visits[k]||0,r.visits[k]||0);
+ r.deco=Object.assign({},b.deco||{},a.deco||{});return r}
+async function cloudPull(){if(!ME||!DB)return;try{const d=await wt(DB.doc('saves/'+ME).get());if(d.exists){const v=d.data();let rem={};try{rem=JSON.parse(v.rec||'{}')}catch(_){}
+  const before=JSON.stringify(REC);REC=recMerge(REC,rem);REC.gifts=REC.gifts.filter(id=>COLL.some(c=>c.id===id));if(!myName&&v.name){myName=String(v.name).slice(0,12);try{localStorage.setItem('nekoTea.name',myName)}catch(_){}}
+  if(JSON.stringify(REC)!==before){try{localStorage.setItem('nekoTea.v1',JSON.stringify(REC))}catch(_){}decorate();renderStat();if(st.phase==='menu')goMenu()}}
+ cloudPush(true);lbLastPush='';if(myName)lbPush();forestSync(REC.cups>0)}catch(e){console.warn('cloudPull',e)}}
+function cloudPush(now){if(!OFFC||!ME||!DB)return;clearTimeout(cloudT);cloudT=setTimeout(async()=>{const rec=JSON.stringify(REC);if(rec===cloudLast)return;try{await wt(DB.doc('saves/'+ME).set({rec,name:myName||'',at:Date.now()}));cloudLast=rec}catch(e){}},now?0:1500)}
+if(OFFC){const b=$('#authBtn');b.hidden=false;b.onclick=e=>{e.stopPropagation();if(FBA&&FBA.currentUser){if(confirm('로그아웃할까요? 이 기기에 있는 기록은 그대로 남아요.'))FBA.signOut()}else fbLogin()};fbReady()}
+function lbInit(){if(OFFC)return fbReady().then(ok=>ok&&!!ME);if(lbReady)return lbReady;lbReady=(async()=>{try{if(!window.claude||!window.claude.use)return false;const[db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!u)return false;DB=db;ME=await u.id();return !!ME}catch(e){return false}})();return lbReady}
 function lbMerged(){const s={name:myName,ilpum:REC.ilpum||0,best:Math.max(0,...Object.values(REC.best||{}).map(Number).filter(x=>x>=0)),gifts:REC.gifts.length,cups:REC.cups||0};
  if(lbRemote)for(const k of['ilpum','best','gifts','cups'])s[k]=Math.max(s[k],Number(lbRemote[k])||0);s.title=rankOf(s.ilpum)[1];s.uid=ME;return s}
 async function lbPush(){if(!myName)return;if(lbBusy){lbAgain=true;return}lbBusy=true;
@@ -908,7 +930,7 @@ async function renderLB(){const tok=++lbTok,c=$('#lbCard'),cur=()=>tok===lbTok&&
  const tabs=`<div class="lb-tabs">${LB_TABS.map(t=>`<button class="chip" data-lb="tab:${t[0]}" aria-pressed="${t[0]===lbTab}">${t[1]}</button>`).join('')}</div>`;
  c.innerHTML=head+`<p class="lead">순위를 불러오고 있어요…</p>`;
  const ok=await Promise.race([lbInit(),new Promise(r=>setTimeout(()=>r('slow'),10000))]);if(!cur())return;
- if(ok!==true){c.innerHTML=head+`<p class="lead">${ok==='slow'?'순위를 불러오는 데 시간이 걸리고 있어요. 잠시 뒤 다시 열어 주세요.':'순위는 claude.ai에 로그인한 상태에서 이 게임을 공유받은 분들끼리 볼 수 있어요.'}</p>`;return}
+ if(ok!==true){c.innerHTML=head+`<p class="lead">${ok==='slow'?'순위를 불러오는 데 시간이 걸리고 있어요. 잠시 뒤 다시 열어 주세요.':(OFFC?'순위에 오르려면 구글로 로그인해 주세요. 로그인하면 기록도 저장돼서 휴대폰과 PC에서 이어서 할 수 있어요.</p><div class="row"><button class="btn main sm" data-lb="login">구글로 로그인</button></div><p class="lb-note">순위에는 다인 이름과 찻자리 기록만 보여요. 구글 이메일은 보이지 않아요.':'순위는 claude.ai에 로그인한 상태에서 이 게임을 공유받은 분들끼리 볼 수 있어요.')}</p>`;return}
  if(!myName||lbRename){c.innerHTML=head+`<p class="lead">${myName?'새 다인 이름을 적어 주세요.':'순위에 오를 다인 이름을 정해 주세요. 열두 글자까지 쓸 수 있어요.'}</p>`+
   `<form class="lb-name"><input id="lbNameIn" maxlength="12" placeholder="예: 성산동 먹순이" aria-label="다인 이름" autocomplete="off"><button class="btn main sm" type="submit">${myName?'이름 바꾸기':'이름 정하기'}</button>${myName?'<button class="btn sm" type="button" data-lb="cancel">그대로 두기</button>':''}</form><p class="lb-note">순위에는 다인 이름과 찻자리 기록만 보여요.</p>`;
   const i=$('#lbNameIn');if(i){i.value=myName;i.focus()}return}
@@ -922,27 +944,27 @@ async function renderLB(){const tok=++lbTok,c=$('#lbCard'),cur=()=>tok===lbTok&&
   return `<li class="${r.uid===ME?'me':''}"><span class="no${rk<=3?' top':''}">${rk}</span><span class="nm">${esc(String(r.name||'이름 없는 다인').slice(0,12))}<small>${esc(String(r.title||''))}</small></span><b>${v}${unit}</b></li>`}).join('');
  c.innerHTML=head+tabs+`<div class="lb-me"><span class="no">${myRank}위</span><div><b>${esc(myName)}</b> <small>${esc(me.title)}</small><br><small>내 기록 · ${label} ${me[f]}${unit}</small></div><button class="btn sm" data-lb="rename">이름 바꾸기</button></div>`+
   (rows?`<ol class="lb-list" aria-label="상위 50명">${rows}</ol>`:'<p class="lead">아직 순위에 오른 다인이 없어요.</p>')+
-  (lbWriteErr?`<p class="lb-note">내 기록을 아직 올리지 못했어요. 게임을 공유한 분께 참여 권한을 받아야 순위에 올라요.</p>`:`<p class="lb-note">상위 50명까지 보여요. 기록은 한 잔을 마칠 때마다 올라가요.</p>`)}
+  (lbWriteErr?`<p class="lb-note">${OFFC?'내 기록을 아직 올리지 못했어요. 잠시 뒤 다시 열어 주세요.':'내 기록을 아직 올리지 못했어요. 게임을 공유한 분께 참여 권한을 받아야 순위에 올라요.'}</p>`:`<p class="lb-note">상위 50명까지 보여요. 기록은 한 잔을 마칠 때마다 올라가요.</p>`)}
 const lbOpen=o=>{$('#lbOv').classList.toggle('on',o);if(o){rankOpen(false);renderLB()}else $('#lbBtn').focus()};
 $('#lbBtn').onclick=e=>{e.stopPropagation();lbOpen(true)};
 $('#lbOv').addEventListener('click',e=>{if(e.target===$('#lbOv')){lbOpen(false);return}const b=e.target.closest('[data-lb]');if(!b)return;const a=b.dataset.lb;
- if(a==='close')lbOpen(false);else if(a==='rename'){lbRename=true;renderLB()}else if(a==='cancel'){lbRename=false;renderLB()}else if(a.startsWith('tab:')){lbTab=a.slice(4);renderLB()}});
+ if(a==='close')lbOpen(false);else if(a==='login'){fbLogin().then(()=>{if(ME)renderLB()})}else if(a==='rename'){lbRename=true;renderLB()}else if(a==='cancel'){lbRename=false;renderLB()}else if(a.startsWith('tab:')){lbTab=a.slice(4);renderLB()}});
 $('#lbOv').addEventListener('submit',e=>{e.preventDefault();const v=($('#lbNameIn').value||'').replace(/\s+/g,' ').trim().slice(0,12);if(!v){$('#lbNameIn').focus();return}
- myName=v;try{localStorage.setItem('nekoTea.name',v)}catch(_){}lbRename=false;lbLastPush='';renderLB()});
+ myName=v;try{localStorage.setItem('nekoTea.name',v)}catch(_){}cloudLast='';cloudPush(true);lbRename=false;lbLastPush='';renderLB()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lbOv').classList.contains('on'))lbOpen(false)});
 
 /* ---------- 숲의 공동 목표 ---------- */
 const FOREST_GOAL=1000,FOREST={total:null,at:-999,pushed:false};let fSeed=null,fBusy=false;
 async function forestSync(push){if(fBusy)return;fBusy=true;FOREST.at=now;
- try{if(await lbInit()){const ref=DB.doc('forest/'+ME);
+ try{const ok=await lbInit();if(ok||(OFFC&&DB)){if(ok){const ref=DB.doc('forest/'+ME);
   if(push&&REC.cups>0){if(fSeed===null){try{const s0=await wt(ref.get());fSeed=s0.exists?Number(s0.data().cups)||0:0}catch(e){}}
-   if(fSeed!==null){const c=Math.max(REC.cups||0,fSeed);if(c!==fSeed||!FOREST.pushed){await wt(ref.set({cups:c,at:Date.now()}));fSeed=c;FOREST.pushed=true}}}
+   if(fSeed!==null){const c=Math.max(REC.cups||0,fSeed);if(c!==fSeed||!FOREST.pushed){await wt(ref.set({cups:c,at:Date.now()}));fSeed=c;FOREST.pushed=true}}}}
   const q=await wt(DB.collection('forest').limit(1000).get());FOREST.total=q.docs.reduce((a,d)=>a+(Number(d.data().cups)||0),0);renderForest();drawSky(true);checkMile()}}catch(e){}fBusy=false}
 function renderFchip(){renderFchip0();const c=$('#fchip'),t=FOREST.total;if(!c)return;
  if(!c.querySelector('.more'))c.insertAdjacentHTML('beforeend','<span class="more" aria-hidden="true">▾</span>');
  c.setAttribute('aria-label',t==null?'숲의 찻자리 · 모두 함께 차를 우리는 목표 보기':`숲의 찻자리 · 모두 함께 ${t.toLocaleString()}잔 · 목표 보기`);
  if(!$('#forestPop').hidden)renderForestPop()}
-function renderForestPop(){const b=$('#forestPopBody'),X=`<p class="fp-x">claude.ai에서 이 게임을 하는 모든 다인이 우린 잔이 한데 모여요. 1,000잔마다 다실 창밖 숲이 자라고, 할머니 편지가 도착해요. 내가 한 잔을 마칠 때마다 함께 보태져요.</p>`;
+function renderForestPop(){const b=$('#forestPopBody'),X=`<p class="fp-x">${OFFC?'구글로 로그인한':'claude.ai에서 이 게임을 하는'} 모든 다인이 우린 잔이 한데 모여요. 1,000잔마다 다실 창밖 숲이 자라고, 할머니 편지가 도착해요. 내가 한 잔을 마칠 때마다 함께 보태져요.</p>`;
  if(FOREST.total==null){b.innerHTML=`<p class="sec">숲의 찻자리 <small>모든 다인이 함께</small></p><p class="fz">모두가 함께 우린 잔 수를 불러오고 있어요…</p>${X}`;return}
  forestPan(b);b.insertAdjacentHTML('beforeend',X)}
 const forestOpen=o=>{$('#forestPop').hidden=!o;$('#fchip').setAttribute('aria-expanded',o);if(o){['rankPop','bgmPop','robePop','setPop','sndPop'].forEach(id=>{const p=$('#'+id);if(p)p.hidden=true});renderForestPop();if(now-FOREST.at>5)forestSync(false)}};
@@ -1546,7 +1568,6 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;now+=dt;
  if(now>earAt){earUntil=now+.25;earAt=now+rnd(4,9)}
  try{update(dt);render()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 {const hb=document.querySelector('.bar'),setH=()=>document.documentElement.style.setProperty('--hdr',Math.max(0,hb.getBoundingClientRect().bottom)+'px');setH();try{new ResizeObserver(setH).observe(hb)}catch(e){}addEventListener('resize',setH);addEventListener('scroll',setH,{passive:true})}
-if(OFFC){['#lbBtn','#fchip','#forest'].forEach(q=>{const e=$(q);if(e)e.style.display='none'})}
 wear(outfit);decorate();renderStat();drawSky(true);renderForest();if(myName)lbPush();forestSync(REC.cups>0);setGenre(A.genre);let seen=false;try{seen=!!localStorage.getItem('nekoTea.story')}catch(e){}if(seen)goMenu();else showStory(0);requestAnimationFrame(loop);
 }
 </script>
