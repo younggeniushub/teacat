@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(/github\.io$/.test(location.hostname)){for(const [t,a] of [['link',{rel:'manifest',href:'manifest.webmanifest'}],['link',{rel:'apple-touch-icon',href:'icon-180.png'}],['meta',{name:'apple-mobile-web-app-capable',content:'yes'}],['meta',{name:'mobile-web-app-capable',content:'yes'}],['meta',{name:'apple-mobile-web-app-title',content:'찻자리'}],['meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'}]]){const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);document.head.appendChild(e)}}</script>
 <meta property="og:title" content="고양이 찻자리">
 <meta property="og:description" content="고양이 먹순이가 차를 우리는 아늑한 브라우저 게임">
 <meta property="og:image" content="https://younggeniushub.github.io/teacat/og.png">
@@ -264,7 +265,7 @@ details.more{margin-top:14px;border-top:1px dashed var(--line);padding-top:4px}d
  .hud>*,.music>*{width:100%;justify-content:center}
  .stat{flex-wrap:wrap;border-radius:12px}
  .stage{grid-column:2;grid-row:1;padding:0;margin:0;max-width:none;display:flex;align-items:center}
- #stage{width:min(calc(100svh*1.739),calc(100vw - 290px));height:auto;min-width:0}
+ #stage{width:min(calc(100svh*1.84),calc(100vw - 290px));height:auto;min-width:0}
  .hint{grid-column:3;grid-row:1;flex-direction:column;align-items:stretch;justify-content:center;padding:8px;margin:0;max-width:none;gap:8px;overflow-y:auto}
  #hint{flex:none;font-size:18px}
  .hint .r{flex-direction:column;align-items:stretch;gap:6px}
@@ -277,6 +278,8 @@ button.fchip{cursor:pointer;font:inherit;color:inherit;min-height:34px}button.fc
 #forestPop{right:auto;left:50%;transform:translateX(-50%);max-height:calc(100svh - 80px);overflow:auto}
 #forestPop .sec{margin-top:0}.fp-x{margin:10px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.6}
 .btn.kakao{background:#fee500;border-color:#3c1e1e;color:#191919}
+.a2hs{display:none}
+@media (orientation:landscape) and (max-height:520px){.a2hs:not([hidden]){display:block;margin-top:4px;padding:6px 8px;border:1px dashed var(--line,#b9ab92);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1.45;text-align:left;cursor:pointer}.a2hs span{opacity:.6;margin-left:2px}}
 </style>
 </head>
 <body>
@@ -422,7 +425,7 @@ button.fchip{cursor:pointer;font:inherit;color:inherit;min-height:34px}button.fc
 </div>
 
 <div class="hint"><p id="hint" aria-live="polite">찻자리를 준비하고 있어요.</p>
- <div class="r"><span id="setup"></span><span id="goal"></span><button class="btn sm" id="redo">다시 우리기</button><button class="btn sm" id="toMenu">처음으로</button></div></div>
+ <div class="r"><span id="setup"></span><span id="goal"></span><button class="btn sm" id="redo">다시 우리기</button><button class="btn sm" id="toMenu">처음으로</button></div><button class="a2hs" id="a2hs" hidden>공유 버튼 → <b>홈 화면에 추가</b>로 열면 주소창 없이 꽉 찬 화면으로 할 수 있어요 <span aria-hidden="true">✕</span></button></div>
 
 <div class="ov on" id="menu"><div class="card">
  <h2>고양이 찻자리</h2>
@@ -1504,9 +1507,10 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
  el.fx.innerHTML=s+(STAY?'':ktag);{const u=$('#under');if(u.innerHTML!==UND)u.innerHTML=UND}UND='';$('#bfly').innerHTML=bflySVG();
  recipeChecks();mobiRender();
  const h=hint();if(h!==hintTxt){hintTxt=h;$('#hint').textContent=h}}
-const PORT=matchMedia('(orientation:portrait) and (max-width:700px)');
-function applyCam(){const v=PORT.matches&&st.phase!=='menu'?(st.mode==='guest'?'70 0 1035 690':'60 0 920 690'):'0 0 1200 690';if(svg.getAttribute('viewBox')!==v)svg.setAttribute('viewBox',v)}
-try{PORT.addEventListener('change',applyCam)}catch(_){}
+const PORT=matchMedia('(orientation:portrait) and (max-width:700px)'),LAND=matchMedia('(orientation:landscape) and (max-height:520px)');
+function applyCam(){const v=LAND.matches?'0 12 1200 652':PORT.matches&&st.phase!=='menu'?(st.mode==='guest'?'70 0 1035 690':'60 0 920 690'):'0 0 1200 690';if(svg.getAttribute('viewBox')!==v)svg.setAttribute('viewBox',v)}
+try{PORT.addEventListener('change',applyCam);LAND.addEventListener('change',applyCam)}catch(_){}
+{const a=$('#a2hs'),SA=matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches||navigator.standalone;let off=false;try{off=localStorage.getItem('teacat_a2hs')==='1'}catch(_){}if(a&&OFFC&&!SA&&!off&&/iPhone|iPad|Android/.test(navigator.userAgent)){a.hidden=false;a.onclick=()=>{a.hidden=true;try{localStorage.setItem('teacat_a2hs','1')}catch(_){}}}}
 function tipRender(){const t=$('#dragTip');if(!t)return;let h='';
  if(TOUCH&&st.phase==='brew'){const I=ideal(),cf=C.amt/C.g.cap;
   if(K.drag)h=`주전자 <b class="${tOK(K.temp)?'ok':''}">${Math.round(K.temp)}°</b>`+(K.snap?` · 다관 <b class="${V.water>=.8?'ok':''}">${Math.round(V.water*100)}%</b>`:'');
