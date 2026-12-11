@@ -280,6 +280,7 @@ button.fchip{cursor:pointer;font:inherit;color:inherit;min-height:34px}button.fc
 .btn.kakao{background:#fee500;border-color:#3c1e1e;color:#191919}
 .a2hs{display:none}
 @media (orientation:landscape) and (max-height:520px){.a2hs:not([hidden]){display:block;margin-top:4px;padding:6px 8px;border:1px dashed var(--line,#b9ab92);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1.45;text-align:left;cursor:pointer}.a2hs span{opacity:.6;margin-left:2px}}
+.pp{margin:10px 0 0;text-align:center;font-size:12px}.pp a{color:inherit;opacity:.6}
 </style>
 </head>
 <body>
@@ -447,6 +448,7 @@ button.fchip{cursor:pointer;font:inherit;color:inherit;min-height:34px}button.fc
  <div class="forest" id="forest" hidden></div>
  <div class="rankbox" id="rec" hidden></div>
  <div class="row"><button class="btn sm" id="storyBtn">이야기 다시 보기</button><button class="btn sm" id="donateBtn" hidden>찻잎 보내기</button></div>
+ <p class="pp" id="ppLink" hidden><a href="privacy.html">개인정보처리방침</a></p>
 </div></div>
 <div class="ov" id="story"><div class="card story" id="storyCard"></div></div>
 <div class="ov" id="view"><div class="card" id="viewCard"></div></div>
@@ -925,7 +927,7 @@ async function cloudPull(){if(!ME||!DB)return;try{const d=await wt(DB.doc('saves
   if(JSON.stringify(REC)!==before){try{localStorage.setItem('nekoTea.v1',JSON.stringify(REC))}catch(_){}decorate();renderStat();if(st.phase==='menu')goMenu()}}
  cloudPush(true);lbLastPush='';if(myName)lbPush();forestSync(REC.cups>0)}catch(e){console.warn('cloudPull',e)}}
 function cloudPush(now){if(!OFFC||!ME||!DB)return;clearTimeout(cloudT);cloudT=setTimeout(async()=>{const rec=JSON.stringify(REC);if(rec===cloudLast)return;try{await wt(DB.doc('saves/'+ME).set({rec,name:myName||'',at:Date.now()}));cloudLast=rec}catch(e){}},now?0:1500)}
-if(OFFC){const b=$('#authBtn');b.hidden=false;b.onclick=e=>{e.stopPropagation();if(FBA&&FBA.currentUser){if(!FBA.currentUser.isAnonymous){if(confirm('로그아웃할까요? 이 기기에 있는 기록은 그대로 남아요.'))FBA.signOut()}else fbLogin()}else fbLogin()};fbReady()}
+if(OFFC){$('#ppLink').hidden=false;const b=$('#authBtn');b.hidden=false;b.onclick=e=>{e.stopPropagation();if(FBA&&FBA.currentUser){if(!FBA.currentUser.isAnonymous){if(confirm('로그아웃할까요? 이 기기에 있는 기록은 그대로 남아요.'))FBA.signOut()}else fbLogin()}else fbLogin()};fbReady()}
 function lbInit(){if(OFFC)return fbReady().then(ok=>ok&&!!ME);if(lbReady)return lbReady;lbReady=(async()=>{try{if(!window.claude||!window.claude.use)return false;const[db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!u)return false;DB=db;ME=await u.id();return !!ME}catch(e){return false}})();return lbReady}
 function lbMerged(){const s={name:myName,ilpum:REC.ilpum||0,best:Math.max(0,...Object.values(REC.best||{}).map(Number).filter(x=>x>=0)),gifts:REC.gifts.length,cups:REC.cups||0};
  if(lbRemote)for(const k of['ilpum','best','gifts','cups'])s[k]=Math.max(s[k],Number(lbRemote[k])||0);s.title=rankOf(s.ilpum)[1];s.uid=ME;return s}
