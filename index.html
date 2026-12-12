@@ -948,7 +948,7 @@ function fbReady(){if(fbP)return fbP;fbP=(async()=>{try{const B='https://www.gst
  if(!ME){try{const r=await wt(FBA.signInAnonymously());ME=r.user.uid}catch(e){console.warn('anon',e)}}
  FBA.onAuthStateChanged(u=>{const was=ME;ME=u?u.uid:null;authUI();if(ME!==was){fSeed=null;FOREST.pushed=false;lbSeeded=false;lbRemote=null;lbLastPush='';cloudLast=''}if(ME&&ME!==was)cloudPull()});
  authUI();if(ME)cloudPull();return true}catch(e){console.warn('firebase',e);return false}})();return fbP}
-function authUI(){const b=$('#authBtn');if(!b||!OFFC)return;b.hidden=false;const u=FBA&&FBA.currentUser,g=u&&!u.isAnonymous;b.textContent=g?'☁ 이어 하기 켜짐':'☁ 다른 기기에서 이어 하기';b.title=g?`${u.email||'구글 계정'}에 기록이 저장돼요. 누르면 로그아웃해요.`:'구글로 로그인하면 휴대폰과 PC에서 같은 기록을 이어서 할 수 있어요.';b.setAttribute('aria-label',b.title)}
+function authUI(){const b=$('#authBtn');if(!b||!OFFC)return;b.hidden=false;const u=FBA&&FBA.currentUser,g=u&&!u.isAnonymous;b.textContent=g?'로그아웃':'로그인';b.title=g?`${u.email||'구글 계정'}에 기록이 저장돼요. 누르면 로그아웃해요.`:'구글로 로그인하면 휴대폰과 PC에서 같은 기록을 이어서 할 수 있어요.';b.setAttribute('aria-label',b.title)}
 async function fbLogin(){if(!await fbReady())return alert('로그인을 준비하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
  if(!confirm('구글로 로그인하면 휴대폰, PC, 홈 화면 앱 어디서든 같은 기록으로 이어서 할 수 있어요.\n\n구글 창에 나오는 teacat-5481c.firebaseapp.com은 이 게임의 로그인 주소예요. 게임은 기록을 저장할 자리를 구분하는 데만 계정을 쓰고, 이메일은 순위 등 어디에도 보이지 않아요.\n\n로그인할까요?'))return;
  const pv=new firebase.auth.GoogleAuthProvider(),u=FBA.currentUser;
