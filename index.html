@@ -1567,7 +1567,7 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
  for(const p of fx)s+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${p.c}" stroke="var(--ink2)" stroke-width=".8" opacity="${(1-(now-p.t)/.7).toFixed(2)}"/>`;
  for(const f of fly){const q=clamp((now-f.t0)/(f.dur||.55),0,1);if(q<=0)continue;const x=lerp(f.x0,f.x1,q),y=lerp(f.y0,f.y1,q*q)-Math.sin(Math.PI*q)*(f.arc??90);s+=leafPath(x,y,f.r+q*160,.95)}
  for(const t of texts){const q=(now-t.t)/1.3;s+=`<text x="${t.x}" y="${(t.y-q*30).toFixed(1)}" text-anchor="middle" font-family="'Nanum Brush Script',cursive" font-size="28" fill="var(--seal)" opacity="${(1-q).toFixed(2)}">${esc(t.s)}</text>`}
- el.fx.innerHTML=s+(STAY?'':ktag);{const u=$('#under');if(u.innerHTML!==UND)u.innerHTML=UND}UND='';$('#bfly').innerHTML=bflySVG();
+ el.fx.innerHTML=s+(STAY||($('#dragTip')||{}).classList?.contains('on')?'':ktag);{const u=$('#under');if(u.innerHTML!==UND)u.innerHTML=UND}UND='';$('#bfly').innerHTML=bflySVG();
  recipeChecks();mobiRender();
  const h=hint();if(h!==hintTxt){hintTxt=h;$('#hint').textContent=h}}
 const PORT=matchMedia('(orientation:portrait) and (max-width:700px)'),LAND=matchMedia('(orientation:landscape) and (max-height:520px)');
