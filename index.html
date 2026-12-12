@@ -841,7 +841,7 @@ function goMenu(){st.phase='menu';$('#recipe').setAttribute('opacity',0);el.gues
  {const n=REC.ilpum||0,rk=rankOf(n),nx=nextRank(n),bx=$('#rec');bx.hidden=!REC.cups;bx.innerHTML=`<div class="rk-seal" aria-hidden="true">일<br>품</div><p class="rk-t">${rk[1]}</p><p class="rk-s">지금까지 ${REC.cups}잔 · 일품 <b>${n}</b>잔${nx?` · 「${nx[1]}」까지 일품 ${nx[0]-n}잔`:' · 가장 높은 칭호예요!'}</p>`+(nx?`<div class="rk-bar" role="progressbar" aria-label="다음 칭호까지" aria-valuemin="${rk[0]}" aria-valuemax="${nx[0]}" aria-valuenow="${n}"><i style="width:${Math.round((n-rk[0])/(nx[0]-rk[0])*100)}%"></i></div>`:'')}renderColl();renderStat();if(now-FOREST.at>60)forestSync(false);showOv('menu');flushMile()}
 function nextGuest(){let i;do{i=Math.floor(Math.random()*GUESTS.length)}while(i===st.lastG&&GUESTS.length>1);st.lastG=i;st.guest=GUESTS[i];
  el.guest.innerHTML=guestSVG(st.guest);el.guest.setAttribute('opacity',1);bubble(st.guest.order);st.tea=TEAS.find(t=>t.id===st.guest.tea);st.picked=true}
-function openPrep(){st.phase='prep';const g=st.guest,L=st.lastPick||{};st.pk={tea:!!L.tea&&st.mode!=='guest',vt:!!L.vt,ct:!!L.ct};if(st.pk.tea)st.tea=TEAS.find(t=>t.id===L.tea);if(st.pk.vt)st.vt=L.vt;if(st.pk.ct)st.ct=L.ct;
+function openPrep(){st.phase='prep';const g=st.guest,L=st.mode==='guest'?{}:(st.lastPick||{});st.pk={tea:!!L.tea,vt:!!L.vt,ct:!!L.ct};if(st.pk.tea)st.tea=TEAS.find(t=>t.id===L.tea);if(st.pk.vt)st.vt=L.vt;if(st.pk.ct)st.ct=L.ct;
  const head=st.mode==='guest'?`<p class="who">${esc(g.name)}의 주문</p><p class="order">“${esc(g.order.replace('\n',' '))}”</p>`:`<p class="who">혼자 마시는 차</p><h2>오늘은 어떤 차를 우릴까요?</h2>`;
  const opt=(grp,k,inner,on)=>`<button class="opt" data-grp="${grp}" data-k="${k}" aria-pressed="${on}">${inner}</button>`,lockOpt=h=>`<div class="opt lock" aria-disabled="true"><span class="jarico">?</span><b>아직 몰라요</b><small>${esc(h)}</small></div>`;
  $('#prepCard').innerHTML=head+
@@ -1118,7 +1118,7 @@ const decoEnd=()=>{if(!DD)return;if(DD.nx!=null){REC.deco[DD.id]={x:Math.round(D
 svg.addEventListener('pointerup',decoEnd);svg.addEventListener('pointercancel',decoEnd);
 
 /* ---------- 이야기 ---------- */
-const catPic=(x,y,sc)=>{const c=$('#cat').cloneNode(true),f=$('#catFront').cloneNode(true);[c,f].forEach(n=>{n.querySelectorAll('filter,#eyesC').forEach(q=>q.remove());n.querySelectorAll('[id]').forEach(q=>q.removeAttribute('id'));n.querySelectorAll('[transform],[style]').forEach(q=>{q.removeAttribute('transform');q.removeAttribute('style')})});
+const catPic=(x,y,sc)=>{const c=$('#cat').cloneNode(true),f=$('#catFront').cloneNode(true);[c,f].forEach(n=>{n.querySelectorAll('filter,#eyesC').forEach(q=>q.remove());n.querySelectorAll('[id]').forEach(q=>{q.removeAttribute('transform');q.removeAttribute('style');q.removeAttribute('id')})});
  const T=`translate(${x} ${y}) scale(${sc}) translate(-600 -158)`;return `<g transform="${T}">${c.innerHTML}</g><g transform="${T}">${f.innerHTML}</g>`};
 const GRANNY=`<ellipse cx="420" cy="252" rx="88" ry="8" fill="var(--ink)" opacity=".14" filter="url(#wash)"/>
 <g filter="url(#wash)" opacity=".62"><path d="M488 246 C534 250 546 206 520 190" fill="none" stroke="#7d776d" stroke-width="13" stroke-linecap="round"/><path d="M346 254 C340 198 372 166 420 164 C468 166 500 198 494 254 Z" fill="#7f6f92"/><path d="M358 196 C384 214 456 214 482 196 L490 214 C458 240 382 240 350 214 Z" fill="#c9ad80"/></g>
