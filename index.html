@@ -1426,7 +1426,7 @@ function update(dt){ambStep(dt);scoopStep();
    if(fl<.04&&m){ping(t,m[0]*rnd(.97,1.03),m[1]*.7,.25);grain(t,.05,'bandpass',2200,1,.05)}else drop(t,rnd(900,1500),.06,.06,pourV)}
   if(on&&!flowing&&wasFlow){const n=wasFlow===2?3:2;for(let i=0;i<n;i++)drop(t+.1+i*rnd(.13,.24),rnd(1300,2400),(wasFlow===2?.06:.04)/(1+i*.6),rnd(.04,.07),pourV)}
   wasFlow=flowing;
-  boilG.gain.setTargetAtTime(onStove&&st.fire&&K.temp>80?(K.temp-80)/20*.006:0,t,.3);
+  boilG.gain.setTargetAtTime(0,t,.3);
   burble(t,!on||!onStove?0:st.fire?(K.temp>84?clamp((K.temp-84)/16,0,1):0):Math.pow(clamp((K.temp-82)/18,0,1),1.5)*.8,dt)}}
 
 /* ---------- 계절과 날씨, 쉬는 고양이, 손님의 이야기 ---------- */
