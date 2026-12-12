@@ -304,6 +304,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .bar,.stage,.hint{max-width:max(1240px,var(--W))}
  #stage{width:min(100%,calc((100svh - 140px)*1.739))}
 }
+/* 휴대폰: 처음 고르는 화면에서는 위쪽 버튼 줄을 숨기고, 선물 칸을 작게 */
+@media (max-width:700px),(max-height:520px){
+ body:has(#menu.on) .bar{visibility:hidden}
+ #menu.ov{top:0!important}
+ .collg{grid-template-columns:repeat(5,1fr);gap:5px;padding:6px}
+ .slot{padding:4px 2px;min-height:0}
+ .slot svg{width:34px;height:35px}
+ .slot.no i{height:30px;font-size:24px;line-height:30px}
+ .slot span{font-size:10px;line-height:1.2}
+}
 </style>
 </head>
 <body>
