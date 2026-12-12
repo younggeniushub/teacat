@@ -748,7 +748,7 @@ const OUTFITS={
 let outfit='jp';try{const o=localStorage.getItem('nekoTea.outfit');if(OUTFITS[o])outfit=o}catch(e){}
 function wear(k){if(!OUTFITS[k])k='jp';outfit=k;const O=OUTFITS[k];try{localStorage.setItem('nekoTea.outfit',k)}catch(e){}
  $('#robe').innerHTML=O.robe;$('#hat').innerHTML=O.hat;document.querySelectorAll('.cuff').forEach(g=>g.innerHTML=O.cuff(+g.dataset.side));
- const r=document.documentElement.style;r.setProperty('--sleeve',O.sleeve);r.setProperty('--robe2',O.robe2);$('#robeName').textContent=O.name;document.querySelectorAll('.bgmo.rb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===k))}
+ const r=document.documentElement.style;r.setProperty('--sleeve',O.sleeve);r.setProperty('--robe2',O.robe2);$('#robeName').textContent=O.name;document.querySelectorAll('.bgmo.rb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===k));if($('#story').classList.contains('on'))showStory(storyI)}
 
 /* ---------- 그리기 ---------- */
 function vesselSVG(k,icon){const g=VES[k];return (g.back||'')+`<path d="${g.body}" fill="${g.fill}"/>`+
@@ -841,17 +841,17 @@ function goMenu(){st.phase='menu';$('#recipe').setAttribute('opacity',0);el.gues
  {const n=REC.ilpum||0,rk=rankOf(n),nx=nextRank(n),bx=$('#rec');bx.hidden=!REC.cups;bx.innerHTML=`<div class="rk-seal" aria-hidden="true">일<br>품</div><p class="rk-t">${rk[1]}</p><p class="rk-s">지금까지 ${REC.cups}잔 · 일품 <b>${n}</b>잔${nx?` · 「${nx[1]}」까지 일품 ${nx[0]-n}잔`:' · 가장 높은 칭호예요!'}</p>`+(nx?`<div class="rk-bar" role="progressbar" aria-label="다음 칭호까지" aria-valuemin="${rk[0]}" aria-valuemax="${nx[0]}" aria-valuenow="${n}"><i style="width:${Math.round((n-rk[0])/(nx[0]-rk[0])*100)}%"></i></div>`:'')}renderColl();renderStat();if(now-FOREST.at>60)forestSync(false);showOv('menu');flushMile()}
 function nextGuest(){let i;do{i=Math.floor(Math.random()*GUESTS.length)}while(i===st.lastG&&GUESTS.length>1);st.lastG=i;st.guest=GUESTS[i];
  el.guest.innerHTML=guestSVG(st.guest);el.guest.setAttribute('opacity',1);bubble(st.guest.order);st.tea=TEAS.find(t=>t.id===st.guest.tea);st.picked=true}
-function openPrep(){st.phase='prep';const g=st.guest;st.pk={tea:false,vt:false,ct:false};
+function openPrep(){st.phase='prep';const g=st.guest,L=st.lastPick||{};st.pk={tea:!!L.tea&&st.mode!=='guest',vt:!!L.vt,ct:!!L.ct};if(st.pk.tea)st.tea=TEAS.find(t=>t.id===L.tea);if(st.pk.vt)st.vt=L.vt;if(st.pk.ct)st.ct=L.ct;
  const head=st.mode==='guest'?`<p class="who">${esc(g.name)}의 주문</p><p class="order">“${esc(g.order.replace('\n',' '))}”</p>`:`<p class="who">혼자 마시는 차</p><h2>오늘은 어떤 차를 우릴까요?</h2>`;
  const opt=(grp,k,inner,on)=>`<button class="opt" data-grp="${grp}" data-k="${k}" aria-pressed="${on}">${inner}</button>`,lockOpt=h=>`<div class="opt lock" aria-disabled="true"><span class="jarico">?</span><b>아직 몰라요</b><small>${esc(h)}</small></div>`;
  $('#prepCard').innerHTML=head+
- `<p class="sec" id="sec-tea">찻잎 선택</p><div class="grid5">${TEAS.map(t=>unlocked(t)?opt('tea',t.id,`<span class="jarico">${t.han}</span><b>${t.name}</b><small>${t.sub}</small><small>${t.lo}~${t.hi}° · ${fmtI(t.time)} · ${t.leaves}술</small>`,false):lockOpt(t.hint)).join('')}</div>`+
- `<p class="sec" id="sec-vt">다관 선택</p><div class="grid4">${Object.keys(VES).map(k=>unlocked(VES[k])?opt('vt',k,`<svg viewBox="-110 -66 220 120" aria-hidden="true">${vesselSVG(k,1).replace(/ id="[^"]*"/g,'')}</svg><b>${VES[k].name}</b><small>${VES[k].sub}</small>`,false):lockOpt(VES[k].hint)).join('')}</div>`+
- `<p class="sec" id="sec-ct">찻잔 선택</p><div class="grid4">${Object.keys(CUPS).map(k=>unlocked(CUPS[k])?opt('ct',k,`<svg viewBox="-60 -40 120 76" aria-hidden="true">${cupSVG(k,1)}</svg><b>${CUPS[k].name}</b><small>${CUPS[k].sub}</small>`,false):lockOpt(CUPS[k].hint)).join('')}</div>`+
+ `<p class="sec" id="sec-tea">찻잎 선택</p><div class="grid5">${TEAS.map(t=>unlocked(t)?opt('tea',t.id,`<span class="jarico">${t.han}</span><b>${t.name}</b><small>${t.sub}</small><small>${t.lo}~${t.hi}° · ${fmtI(t.time)} · ${t.leaves}술</small>`,st.pk.tea&&t.id===L.tea):lockOpt(t.hint)).join('')}</div>`+
+ `<p class="sec" id="sec-vt">다관 선택</p><div class="grid4">${Object.keys(VES).map(k=>unlocked(VES[k])?opt('vt',k,`<svg viewBox="-110 -66 220 120" aria-hidden="true">${vesselSVG(k,1).replace(/ id="[^"]*"/g,'')}</svg><b>${VES[k].name}</b><small>${VES[k].sub}</small>`,st.pk.vt&&k===L.vt):lockOpt(VES[k].hint)).join('')}</div>`+
+ `<p class="sec" id="sec-ct">찻잔 선택</p><div class="grid4">${Object.keys(CUPS).map(k=>unlocked(CUPS[k])?opt('ct',k,`<svg viewBox="-60 -40 120 76" aria-hidden="true">${cupSVG(k,1)}</svg><b>${CUPS[k].name}</b><small>${CUPS[k].sub}</small>`,st.pk.ct&&k===L.ct):lockOpt(CUPS[k].hint)).join('')}</div>`+
  `<p class="need" id="needTea" aria-live="polite"></p><div class="row"><button class="btn" data-act="menu">처음으로</button><button class="btn main" data-act="start">찻자리 펴기</button></div>`;
  showOv('prep')}
 $('#prep').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.act==='start'){const miss=['tea','vt','ct'].filter(k=>!st.pk[k]);if(miss.length){const nm={tea:'찻잎',vt:'다관',ct:'찻잔'};$('#needTea').textContent=miss.map(k=>k==='tea'&&st.mode==='guest'?'손님이 주문한 찻잎':nm[k]).join(', ')+'을 골라 주세요.';$('#sec-'+miss[0]).scrollIntoView({block:'start',behavior:'smooth'});return}st.picked=true;ensureAudio();st.inf=0;setupRound();return}if(b.dataset.act==='menu'){goMenu();return}
+ if(b.dataset.act==='start'){const miss=['tea','vt','ct'].filter(k=>!st.pk[k]);if(miss.length){const nm={tea:'찻잎',vt:'다관',ct:'찻잔'};$('#needTea').textContent=miss.map(k=>k==='tea'&&st.mode==='guest'?'손님이 주문한 찻잎':nm[k]).join(', ')+'을 골라 주세요.';$('#sec-'+miss[0]).scrollIntoView({block:'start',behavior:'smooth'});return}st.picked=true;st.lastPick={tea:st.tea.id,vt:st.vt,ct:st.ct};ensureAudio();st.inf=0;setupRound();return}if(b.dataset.act==='menu'){goMenu();return}
  const grp=b.dataset.grp;if(!grp)return;if(grp==='tea')st.tea=TEAS.find(t=>t.id===b.dataset.k);else if(grp==='outfit')wear(b.dataset.k);else st[grp]=b.dataset.k;if(st.pk&&grp in st.pk){st.pk[grp]=true;if(['tea','vt','ct'].every(k=>st.pk[k]))$('#needTea').textContent=''}
  b.parentElement.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b))});
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;ensureAudio();setGenre(A.genre);st.mode=b.dataset.mode;
