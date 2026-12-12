@@ -257,8 +257,8 @@ details.more{margin-top:14px;border-top:1px dashed var(--line);padding-top:4px}d
  .story svg{max-height:42svh;width:auto;max-width:100%;margin:0 auto 10px}.story .st{font-size:24px}
 }
 /* 휴대폰 2: 가로는 세 칸(메뉴 | 찻자리 | 안내), 끌 때 위쪽에 큰 숫자 */
-#dragTip{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:3;padding:4px 16px;border:1.5px solid var(--ink);border-radius:999px;background:var(--paper);font-size:15px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
-#dragTip.on{opacity:1}#dragTip b{font:400 30px/1.1 var(--brush);color:var(--ink)}#dragTip b.ok{color:var(--seal)}
+#dragTip{position:absolute;left:50%;top:60px;transform:translate(-50%,-100%);z-index:3;padding:4px 16px 6px;border:2px solid var(--ink);border-radius:12px;background:var(--paper);font-size:15px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+#dragTip.on{opacity:1}#dragTip b{font:400 36px/1.05 var(--brush);color:var(--ink)}#dragTip::after{content:'';position:absolute;left:50%;bottom:-9px;width:14px;height:14px;margin-left:-7px;background:var(--paper);border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}#dragTip b.ok{color:var(--seal)}
 @media (orientation:portrait) and (max-width:700px){#bub{display:none}.bar,.stage,.hint{width:100%}.stage{padding:0 4px}}
 @media (orientation:landscape) and (max-height:520px){
  body{display:grid;grid-template-columns:minmax(140px,1fr) auto minmax(140px,1fr);height:100svh;overflow:hidden}
@@ -555,7 +555,7 @@ let boilV,pourV,leafV,ambV,SFXD=null;const VOLS={bgm:.7,fx:1,amb:1};let ALLMUTE=
 try{const g=localStorage.getItem('nekoTea.music');if(g)A.genre=g}catch(e){}
 let mIn,master,sfx,noiseBuf,pourG,pourF,pourB,boilG;const seq={next:0,beat:0},ks={};
 function ensureAudio(){
- if(A.ctx){if(A.ctx.state==='suspended')A.ctx.resume();return}
+ if(A.ctx){if(A.ctx.state!=='running'&&!document.hidden)A.ctx.resume().catch(()=>{});return}
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=A.ctx=new AC();
   master=c.createGain();master.gain.value=ALLMUTE?0:.9;master.connect(c.destination);
   mIn=c.createGain();mIn.gain.value=A.genre==='off'?0:A.vol;mIn.connect(master);
@@ -568,9 +568,12 @@ function ensureAudio(){
   const n1=c.createBufferSource();n1.buffer=noiseBuf;n1.loop=true;pourF=c.createBiquadFilter();pourF.type='bandpass';pourF.frequency.value=400;pourF.Q.value=5;pourG=c.createGain();pourG.gain.value=0;n1.connect(pourF).connect(pourG).connect(pourV);n1.start();
   const n3=c.createBufferSource();n3.buffer=noiseBuf;n3.loop=true;const bl=c.createBiquadFilter();bl.type='lowpass';bl.frequency.value=1500;const bh=c.createBiquadFilter();bh.type='highpass';bh.frequency.value=180;pourB=c.createGain();pourB.gain.value=0;n3.connect(bl).connect(bh).connect(pourB).connect(pourV);n3.start(0,.9);
   const room=c.createGain();room.gain.value=.35;sfx.connect(room);room.connect(conv);
-  const n2=c.createBufferSource();n2.buffer=noiseBuf;n2.loop=true;const bf=c.createBiquadFilter();bf.type='lowpass';bf.frequency.value=320;boilG=c.createGain();boilG.gain.value=0;n2.connect(bf).connect(boilG).connect(boilV);n2.start(.5);
+  const n2=c.createBufferSource();n2.buffer=noiseBuf;n2.loop=true;const bf=c.createBiquadFilter();bf.type='lowpass';bf.frequency.value=200;boilG=c.createGain();boilG.gain.value=0;n2.connect(bf).connect(boilG).connect(boilV);n2.start(.5);
   seq.next=c.currentTime+.15;seq.beat=0;setInterval(tick,50);
  }catch(e){A.ctx=null}}
+function audioWake(){if(A.ctx&&A.ctx.state!=='running'&&!document.hidden)A.ctx.resume().catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!A.ctx)return;if(document.hidden)A.ctx.suspend().catch(()=>{});else audioWake()});
+addEventListener('pageshow',audioWake);addEventListener('focus',audioWake);document.addEventListener('pointerdown',audioWake,true);document.addEventListener('touchend',audioWake,true);
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function env(t,peak,a,d,dest){const g=A.ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(dest||mIn);return g}
 function osc(type,f,t,end,dest){const o=A.ctx.createOscillator();o.type=type;o.frequency.value=f;o.connect(dest);o.start(t);o.stop(end);return o}
@@ -847,8 +850,10 @@ function stay(on){STAY=on;document.body.classList.toggle('stay',on);const tip=$(
 document.addEventListener('pointerdown',e=>{if(STAY){e.preventDefault();e.stopPropagation();stay(false)}},true);
 document.addEventListener('keydown',e=>{if(STAY&&(e.key==='Escape'||e.key===' '||e.key==='Enter'))stay(false)});
 $('#bgmList').innerHTML=BGMS.map(([k,n,d])=>`<button class="bgmo" data-g="${k}" aria-pressed="false"><b>${n}</b><small>${d}</small></button>`).join('');
-const bgmOpen=o=>{$('#bgmPop').hidden=!o;$('#bgmBtn').setAttribute('aria-expanded',o);if(o)robeOpen(false)};
-const robeOpen=o=>{$('#robePop').hidden=!o;$('#robeBtn').setAttribute('aria-expanded',o);if(o)bgmOpen(false)};
+function anchorPop(p,b){if(!p||!b)return;if(LAND.matches||!b.offsetParent){p.style.left=p.style.top=p.style.right='';return}const B=p.offsetParent.getBoundingClientRect(),r=b.getBoundingClientRect();
+ const l=Math.max(8,Math.min(r.left-B.left,B.width-p.offsetWidth-8));p.style.right='auto';p.style.left=l+'px';p.style.top=(r.bottom-B.top+8)+'px'}
+const bgmOpen=o=>{$('#bgmPop').hidden=!o;$('#bgmBtn').setAttribute('aria-expanded',o);if(o){robeOpen(false);anchorPop($('#bgmPop'),$('#bgmBtn'))}};
+const robeOpen=o=>{$('#robePop').hidden=!o;$('#robeBtn').setAttribute('aria-expanded',o);if(o){bgmOpen(false);anchorPop($('#robePop'),$('#robeBtn'))}};
 $('#robeList').innerHTML=['kr','jp','cn'].map(k=>{const O=OUTFITS[k];return `<button class="bgmo rb" data-o="${k}" aria-pressed="false"><svg viewBox="0 0 54 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="${O.sw[0]}" stroke="var(--ink)" stroke-width="1.6"/><circle cx="40" cy="23" r="9" fill="${O.sw[1]}" stroke="var(--ink)" stroke-width="1.6"/></svg><b>${O.name}</b><small>${O.sub}</small></button>`}).join('');
 $('#robeBtn').onclick=e=>{e.stopPropagation();robeOpen($('#robePop').hidden)};
 $('#robeList').onclick=e=>{const b=e.target.closest('.bgmo');if(!b)return;wear(b.dataset.o);robeOpen(false)};
@@ -864,7 +869,7 @@ const SPK=off=>`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
 function updMute(){const b=$('#muteBtn');if(!b)return;const off=ALLMUTE;b.innerHTML=SPK(off);b.title=off?'소리 꺼짐 · 음악 고르기':'소리 · 음악 고르기';const m=$('#muteAll');if(m){m.setAttribute('aria-pressed',off);m.querySelector('b').textContent=off?'소리 켜기':'소리 끄기'}}
 $('#bgmQuick').innerHTML=BGMS.map(([k,n])=>`<button class="bgmo" data-g="${k}" aria-pressed="${k===A.genre}"><b>${n}</b></button>`).join('');
 $('#bgmQuick').onclick=e=>{const b=e.target.closest('.bgmo');if(!b)return;ensureAudio();setGenre(b.dataset.g)};
-const sndOpen=o=>{$('#sndPop').hidden=!o;$('#muteBtn').setAttribute('aria-expanded',o);if(o){$('#setPop').hidden=true;$('#rankPop').hidden=true}};
+const sndOpen=o=>{$('#sndPop').hidden=!o;$('#muteBtn').setAttribute('aria-expanded',o);if(o){$('#setPop').hidden=true;$('#rankPop').hidden=true;anchorPop($('#sndPop'),$('#muteBtn'))}};
 $('#muteBtn').onclick=e=>{e.stopPropagation();ensureAudio();sndOpen($('#sndPop').hidden)};
 $('#muteAll').onclick=()=>{ALLMUTE=!ALLMUTE;try{localStorage.setItem('nekoTea.mute',ALLMUTE?'1':'0')}catch(e){}if(A.ctx)master.gain.setTargetAtTime(ALLMUTE?0:.9,A.ctx.currentTime,.08);updMute()};
 document.addEventListener('click',e=>{if(!$('#sndPop').hidden&&!e.target.closest('#sndPop')&&!e.target.closest('#muteBtn'))sndOpen(false)});
@@ -874,7 +879,7 @@ $('#sndList').innerHTML=SNDS.map(([k,n,s])=>`<label class="sl"><span>${n}${s?`<s
 $('#sndList').addEventListener('input',e=>{const i=e.target.closest('[data-v]');if(!i)return;const k=i.dataset.v,v=+i.value;VOLS[k]=v;i.nextElementSibling.textContent=Math.round(v*100)+'%';if(A.ctx)(k==='fx'?[boilV,pourV,leafV]:[ambV]).forEach(n=>n&&n.gain.setTargetAtTime(v,A.ctx.currentTime,.05));saveVols()});
 $('#vol').value=VOLS.bgm;$('#volV').textContent=Math.round(VOLS.bgm*100)+'%';
 $('#vol').addEventListener('input',e=>{VOLS.bgm=+e.target.value;$('#volV').textContent=Math.round(VOLS.bgm*100)+'%';saveVols()});
-const setOpen=o=>{$('#setPop').hidden=!o;$('#setBtn').setAttribute('aria-expanded',o);if(o){$('#rankPop').hidden=true;$('#sndPop').hidden=true}};
+const setOpen=o=>{$('#setPop').hidden=!o;$('#setBtn').setAttribute('aria-expanded',o);if(o){$('#rankPop').hidden=true;$('#sndPop').hidden=true;anchorPop($('#setPop'),$('#setBtn'))}};
 $('#setBtn').onclick=e=>{e.stopPropagation();ensureAudio();setOpen($('#setPop').hidden)};$('#setClose').onclick=()=>setOpen(false);
 document.addEventListener('click',e=>{if(!$('#setPop').hidden&&!e.target.closest('#setPop')&&!e.target.closest('#setBtn'))setOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#setPop').hidden){setOpen(false);$('#setBtn').focus()}});
@@ -1408,14 +1413,14 @@ function update(dt){ambStep(dt);scoopStep();
  if(A.ctx){const t=A.ctx.currentTime,on=sfxOn(),thin=pV>pK,fl=clamp(thin?fillV:fillK,0,1),flowing=pK>0||pV>0?(thin?2:1):0;
   // 그릇 속 빈 공간이 줄수록 울림이 높아져요 (물이 차오르는 소리)
   const sK=1-Math.exp(-pK*1.8),sV=1-Math.exp(-pV*1.8);pourG.gain.setTargetAtTime(sK*.2+sV*.13,t,.05);pourF.frequency.setTargetAtTime(Math.min(2800,(thin?520:300)/Math.max(.14,1-fl*.88)),t,.07);
-  pourB.gain.setTargetAtTime(sK*.035+sV*.008,t,.06);
+  pourB.gain.setTargetAtTime(sK*.016+sV*.004,t,.06);
   if(on&&flowing){bubAcc+=(sK*34+sV*30)*dt;
    while(bubAcc>=1){bubAcc--;const lift=1+fl*.7;drop(t+Math.random()*dt,(thin?rnd(1000,2300):rnd(450,1300))*lift,thin?rnd(.035,.075):rnd(.02,.05),thin?rnd(.03,.07):rnd(.02,.05),pourV)}}
   if(on&&flowing&&!wasFlow){const m=thin?MAT[st.ct]:MAT[st.vt];
    if(fl<.04&&m){ping(t,m[0]*rnd(.97,1.03),m[1]*.7,.25);grain(t,.05,'bandpass',2200,1,.05)}else drop(t,rnd(900,1500),.06,.06,pourV)}
   if(on&&!flowing&&wasFlow){const n=wasFlow===2?3:2;for(let i=0;i<n;i++)drop(t+.1+i*rnd(.13,.24),rnd(1300,2400),(wasFlow===2?.06:.04)/(1+i*.6),rnd(.04,.07),pourV)}
   wasFlow=flowing;
-  boilG.gain.setTargetAtTime(onStove&&st.fire&&K.temp>80?(K.temp-80)/20*.03:0,t,.3);
+  boilG.gain.setTargetAtTime(onStove&&st.fire&&K.temp>80?(K.temp-80)/20*.006:0,t,.3);
   burble(t,!on||!onStove?0:st.fire?(K.temp>84?clamp((K.temp-84)/16,0,1):0):Math.pow(clamp((K.temp-82)/18,0,1),1.5)*.8,dt)}}
 
 /* ---------- 계절과 날씨, 쉬는 고양이, 손님의 이야기 ---------- */
@@ -1475,7 +1480,7 @@ function wipeP(){const t=now*7.5;return{x:st.wipeX+Math.sin(t)*30+Math.sin(now*2
 function ambAudio(dt,idle){if(!sfxOn())return;const c=A.ctx,t=c.currentTime;
  if(!ambR){const mk=(lo,hi,off)=>{const s=c.createBufferSource();s.buffer=noiseBuf;s.loop=true;const a=c.createBiquadFilter();a.type='highpass';a.frequency.value=lo;const b=c.createBiquadFilter();b.type='lowpass';b.frequency.value=hi;const g=c.createGain();g.gain.value=0;s.connect(a).connect(b).connect(g).connect(ambV||sfx);s.start(0,off);return g};ambR=mk(600,3200,.3);ambW=mk(60,420,1.1)}
  const rain=SKY.wx==='rain',cold=SKY.wx==='snow';
- ambR.gain.setTargetAtTime(rain?(idle?.07:.025):0,t,1.2);ambW.gain.setTargetAtTime(cold?(idle?.06:.02):0,t,1.5);
+ ambR.gain.setTargetAtTime(rain?(idle?.04:.012):0,t,1.2);ambW.gain.setTargetAtTime(cold?(idle?.025:.006):0,t,1.5);
  if(rain&&Math.random()<dt*(idle?9:4))drop(t+Math.random()*.05,rnd(1800,3400),rnd(.004,.012),rnd(.02,.04),ambV);
  if(idle&&SKY.tod==='night'&&(SKY.se==='여름'||SKY.se==='가을')&&now>crickAt){crickAt=now+rnd(.6,1.6);const f=rnd(4200,4700);for(let i=0;i<3;i++){const tt=t+i*.055;osc('sine',f,tt,tt+.05,env(tt,.012,.004,.035,ambV||sfx))}}}
 function ambStep(dt){if(now>skyAt){skyAt=now+30;drawSky()}wxStep(dt);const idle=isIdle()||STAY;
@@ -1568,7 +1573,9 @@ function tipRender(){const t=$('#dragTip');if(!t)return;let h='';
   if(K.drag)h=`주전자 <b class="${tOK(K.temp)?'ok':''}">${Math.round(K.temp)}°</b>`+(K.snap?` · 다관 <b class="${V.water>=.8?'ok':''}">${Math.round(V.water*100)}%</b>`:'');
   else if(V.drag){const tg=st.frozen?st.steepGame:st.elapsed*TS;h=`우린 시간 <b class="${Math.abs(tg/I.time-1)<=.15?'ok':''}">${fmt(tg)}</b>`+(V.snap?` · 잔 <b class="${cf>=.7&&cf<=.9?'ok':''}">${Math.round(cf*100)}%</b>`:'')}
   else if(C.drag)h=st.mode==='guest'?'손님 앞 잔받침에 놓아요':'고양이 앞 잔받침에 놓아요'}
- if(h!==t._h){t._h=h;t.innerHTML=h;t.classList.toggle('on',!!h)}}
+ if(h!==t._h){t._h=h;t.innerHTML=h;t.classList.toggle('on',!!h)}
+ if(h){const g=K.drag?$('#kettle'):V.drag?$('#vessel'):C.drag?$('#cup'):null;if(g){const S=t.parentNode.getBoundingClientRect(),r=g.getBoundingClientRect(),w=t.offsetWidth/2;
+  const x=Math.max(w+4,Math.min(S.width-w-4,r.left+r.width/2-S.left)),y=Math.max(t.offsetHeight+4,r.top-S.top-14);t.style.left=x+'px';t.style.top=y+'px'}}}
 function mobiRender(){applyCam();tipRender();const m=$('#mobi');if(!m)return;const on=PORT.matches&&(st.phase==='brew'||st.phase==='done');m.classList.toggle('on',on);$('#rot').style.display=PORT.matches&&st.phase==='menu'?'none':'';if(!on){m._h='';return}
  const I=ideal(),rows=st.rcRows||[],ok=st.rcOk||[],tg=st.elapsed*TS,cf=C.amt/C.g.cap;
  const say=el.bub.getAttribute('opacity')==='1'&&st.bubTxt?`<p class="mb-say">${esc(st.bubTxt.replace(/\n/g,' '))}</p>`:'';
