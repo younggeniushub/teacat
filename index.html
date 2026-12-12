@@ -298,6 +298,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .hud .fchip{order:3;width:100%;justify-content:center;margin:0}
  .music{flex-wrap:nowrap}.music>.chip.bgm{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap}
 }
+/* 큰 모니터: 화면 높이에 맞춰 찻자리와 위아래 줄을 함께 넓혀요 */
+@media (min-width:1000px) and (min-height:521px){
+ :root{--W:min(96vw,calc((100svh - 140px)*1.739),2000px)}
+ .bar,.stage,.hint{max-width:max(1240px,var(--W))}
+ #stage{width:min(100%,calc((100svh - 140px)*1.739))}
+}
 </style>
 </head>
 <body>
