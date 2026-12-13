@@ -872,7 +872,7 @@ let breathT=null,stayEvT=null,slowBlink=0,stayEvI=0,snotAt=0,stayT0=0,rings=[];
 const KN={until:0,L:0,R:0,side:1,tick:0};const NAP=60;
 const napping=()=>STAY&&now-stayT0>NAP;
 function bowlHit(p){return STAY&&Math.hypot(p.x-895,(p.y-578)*1.3)<48}
-function strikeBowl(){rings.push(now);if(rings.length>4)rings.shift();earUntil=now+.9;if(sfxOn()){const t=A.ctx.currentTime+.01,f=rnd(214,222);[[1,1],[1.004,.8],[2.71,.32],[5.15,.1]].forEach(([k,a])=>osc('sine',f*k,t,t+10,env(t,.09*a,.008,9.5)))}}
+function strikeBowl(){rings.push(now);if(rings.length>4)rings.shift();earUntil=now+.9;if(sfxOn()){const t=A.ctx.currentTime+.01,f=rnd(392,404);[[1,1,20],[1.006,.85,20],[2.76,.45,13],[2.765,.35,13],[5.4,.14,7]].forEach(([k,a,d])=>osc('sine',f*k,t,t+d+.5,env(t,.2*a,.006,d)))}}
 function kneadTap(p){if(!STAY||p.y<430||p.y>540||Math.abs(p.x-catX)>150)return false;KN.side=p.x<catX?-1:1;if(KN.side<0)KN.L=now+.28;else KN.R=now+.28;
  if(sfxOn())ping(A.ctx.currentTime,170,.05,.12);if(Math.random()<.35)texts.push({x:catX+KN.side*60,y:440,s:'꾹',t:now});PET.until=Math.max(PET.until,now+1.2);return true}
 const STAY_EV=[
