@@ -869,12 +869,12 @@ $('#toMenu').onclick=goMenu;
 /* 잠시 머물기: 글자를 걷고 창밖만 바라봐요 */
 let STAY=false;
 let breathT=null,stayEvT=null,slowBlink=0,stayEvI=0,snotAt=0,stayT0=0,rings=[];
-const KN={until:0,L:0,R:0,side:1,tick:0};const NAP=60;
+const KN={until:0,L:0,R:0,side:1,tick:0,hold:false};const NAP=60;
 const napping=()=>STAY&&now-stayT0>NAP;
 function bowlHit(p){return STAY&&Math.hypot(p.x-895,(p.y-578)*1.3)<48}
 function strikeBowl(){rings.push(now);if(rings.length>4)rings.shift();earUntil=now+.9;if(sfxOn()){const t=A.ctx.currentTime+.01,f=rnd(392,404);[[1,1,20],[1.006,.85,20],[2.76,.45,13],[2.765,.35,13],[5.4,.14,7]].forEach(([k,a,d])=>osc('sine',f*k,t,t+d+.5,env(t,.2*a,.006,d)))}}
 function kneadTap(p){if(!STAY||p.y<430||p.y>540||Math.abs(p.x-catX)>150)return false;KN.side=p.x<catX?-1:1;if(KN.side<0)KN.L=now+.28;else KN.R=now+.28;
- if(sfxOn())ping(A.ctx.currentTime,170,.05,.12);if(Math.random()<.35)texts.push({x:catX+KN.side*60,y:440,s:'꾹',t:now});PET.until=Math.max(PET.until,now+1.2);return true}
+ if(sfxOn())ping(A.ctx.currentTime,170,.05,.12);if(Math.random()<.35)texts.push({x:catX+KN.side*60,y:440,s:'꾹',t:now});PET.until=Math.max(PET.until,now+1.2);KN.hold=true;KN.tick=Math.floor(now*2.6);return true}
 const STAY_EV=[
  ()=>{slowBlink=now+1.6},
  ()=>{if(sfxOn())rin(A.ctx.currentTime+.05,.05)},
@@ -1331,7 +1331,7 @@ const PET={down:false,until:0};let purrG=null;
 function headHit(p){return Math.hypot(p.x-catX,(p.y-250)*1.15)<85}
 function petTick(){const fresh=now>PET.until;PET.until=now+1.4;if(fresh||Math.random()<.06)texts.push({x:catX+rnd(-55,55),y:rnd(175,200),s:fresh?'골골…':'♡',t:now})}
 svg.addEventListener('pointermove',e=>{if(PET.down&&headHit(svgPt(e)))petTick()});
-addEventListener('pointerup',()=>{PET.down=false});
+addEventListener('pointerup',()=>{PET.down=false;KN.hold=false});addEventListener('pointercancel',()=>{KN.hold=false});
 function purrAudio(){if(!sfxOn())return;const c=A.ctx,t=c.currentTime;
  if(!purrG){const s=c.createBufferSource();s.buffer=noiseBuf;s.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=240;const am=c.createGain();am.gain.value=0;const lfo=c.createOscillator();lfo.frequency.value=24;lfo.connect(am.gain);purrG=c.createGain();purrG.gain.value=0;s.connect(lp).connect(am).connect(purrG).connect(sfx);s.start(0,.7);lfo.start()}
  purrG.gain.setTargetAtTime(now<PET.until?.32:0,t,.3)}
@@ -1573,7 +1573,7 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
  arm(-1,K.drag?W(K,K.grab):V.drag?W(V,V.g.grab):SC.on?scoopP():sw&&swipe.side<0?sw:null);arm(1,C.drag||catHolds()?{x:C.x+18,y:C.y+6}:now<(st.panic||0)?wipeP():lidP()?lidP():sw&&swipe.side>0?sw:null);
  // 고양이
  const pan=now<(st.panic||0),shut=!pan&&(C.snap||now<st.happy||isIdle()||now<yawnUntil||now<PET.until||now<slowBlink||napping());el.eyesO.style.display=shut||blinking?'none':'';el.eyesC.style.display=shut||blinking?'':'none';
- {const b=napping()?1+.018*Math.sin(now*2*Math.PI/4.5):1;$('#cat').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`+(b!==1?` translate(600 476) scale(1 ${b.toFixed(4)}) translate(-600 -476)`:''))}$('#catFront').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`);{let dl=0,dr=0;if(now<KN.until){const ph=(now*2.6)%2;if(ph<1)dl=Math.sin(ph*Math.PI)*5;else dr=Math.sin((ph-1)*Math.PI)*5}if(now<KN.L)dl=Math.max(dl,Math.sin((KN.L-now)/.28*Math.PI)*5);if(now<KN.R)dr=Math.max(dr,Math.sin((KN.R-now)/.28*Math.PI)*5);el.pawL.setAttribute('transform',dl?`translate(0 ${dl.toFixed(1)})`:'');el.pawR.setAttribute('transform',dr?`translate(0 ${dr.toFixed(1)})`:'')}
+ {const b=napping()?1+.018*Math.sin(now*2*Math.PI/4.5):1;$('#cat').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`+(b!==1?` translate(600 476) scale(1 ${b.toFixed(4)}) translate(-600 -476)`:''))}$('#catFront').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`);{let dl=0,dr=0;if(KN.hold&&STAY){KN.until=Math.max(KN.until,now+.1);PET.until=Math.max(PET.until,now+1.2);const tk=Math.floor(now*2.6);if(tk!==KN.tick){KN.tick=tk;if(sfxOn())ping(A.ctx.currentTime,170,.05,.12);if(Math.random()<.3)texts.push({x:catX+(tk%2?60:-60),y:440,s:'꾹',t:now})}}if(now<KN.until){const ph=(now*2.6)%2;if(ph<1)dl=Math.sin(ph*Math.PI)*5;else dr=Math.sin((ph-1)*Math.PI)*5}if(now<KN.L)dl=Math.max(dl,Math.sin((KN.L-now)/.28*Math.PI)*5);if(now<KN.R)dr=Math.max(dr,Math.sin((KN.R-now)/.28*Math.PI)*5);el.pawL.setAttribute('transform',dl?`translate(0 ${dl.toFixed(1)})`:'');el.pawR.setAttribute('transform',dr?`translate(0 ${dr.toFixed(1)})`:'')}
  {const L=BF.on?BF:STAY?{x:885,y:150}:P;$('#pupils').setAttribute('transform',`translate(${clamp((L.x-catX)/90,-2.4,2.4).toFixed(1)} ${clamp((L.y-254)/120,-1.5,1.5).toFixed(1)})`)}
  el.tail.setAttribute('transform',RM?'':`rotate(${(Math.sin(now*.9)*5).toFixed(2)} 724 462)`);
  el.earR.setAttribute('transform',now<earUntil?'rotate(-9 650 210)':'');
