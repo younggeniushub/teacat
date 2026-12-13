@@ -869,7 +869,7 @@ $('#toMenu').onclick=goMenu;
 /* 잠시 머물기: 글자를 걷고 창밖만 바라봐요 */
 let STAY=false;
 let breathT=null,stayEvT=null,slowBlink=0,stayEvI=0,snotAt=0,stayT0=0,rings=[];
-const KN={until:0,t0:0,side:1,tick:-1,hold:false},KN_P=.85;const NAP=60;
+const KN={until:0,t0:0,side:1,tick:-1,hold:false},KN_P=.62;const NAP=60;
 const napping=()=>STAY&&now-stayT0>NAP;
 function bowlHit(p){return STAY&&Math.hypot(p.x-895,(p.y-578)*1.3)<48}
 function strikeBowl(){rings.push(now);if(rings.length>4)rings.shift();earUntil=now+.9;if(sfxOn()){const t=A.ctx.currentTime+.01,f=rnd(392,404);[[1,1,20],[1.006,.85,20],[2.76,.45,13],[2.765,.35,13],[5.4,.14,7]].forEach(([k,a,d])=>osc('sine',f*k,t,t+d+.5,env(t,.2*a,.006,d)))}}
@@ -879,11 +879,11 @@ const STAY_EV=[
  ()=>{if(sfxOn())rin(A.ctx.currentTime+.05,.05)},
  ()=>{snotAt=now;slowBlink=now+3.4},
  ()=>{if(!napping())(KN.t0=now,KN.side=1,KN.tick=-1,KN.until=now+KN_P*4)}];
-function tipPlace(){const t=$('#stayTip'),r=svg.getBoundingClientRect(),room=innerHeight-r.bottom;t.style.bottom='auto';t.style.top=(room>t.offsetHeight+24?r.bottom+12:r.bottom-t.offsetHeight-14)+'px'}
+function tipPlace(){const t=$('#stayTip'),r=svg.getBoundingClientRect(),room=innerHeight-r.bottom;t.style.bottom='auto';t.style.top=(room>t.offsetHeight+34?r.bottom+22:r.bottom-t.offsetHeight-14)+'px'}
 function stayEvent(){if(!STAY)return;const ev=STAY_EV[stayEvI++%STAY_EV.length];if(napping()&&ev===STAY_EV[0])STAY_EV[2]();else ev();stayEvT=setTimeout(stayEvent,rnd(15,20)*1000)}
 function stay(on){STAY=on;document.body.classList.toggle('stay',on);const tip=$('#stayTip'),br=$('#stayBreath');$('#stayEnd').hidden=!on;clearInterval(breathT);clearTimeout(stayEvT);
  if(on){stayT0=now;rings=[];showOv(null);tip.textContent='먹순이를 쓰다듬거나 싱잉볼을 울려 보세요. 나비도 놀러 와요.';stayEvI=Math.floor(Math.random()*STAY_EV.length);stayEvT=setTimeout(stayEvent,12000);tipPlace();tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),5000);BF.next=Math.min(BF.next,now+2);
-  let k=0;const step=()=>{if(!STAY)return;br.textContent=['천천히 숨을 들이쉬고…','후우, 내쉬어요…'][k++%2];br.classList.add('on');setTimeout(()=>br.classList.remove('on'),3000)};setTimeout(step,1500);breathT=setInterval(step,4500)}
+  let k=Math.floor(Math.random()*3);const step=()=>{if(!STAY)return;tip.textContent=['오른쪽 싱잉볼을 톡 쳐 보세요.','먹순이 앞발 아래를 꾹 누르고 있으면 함께 꾹꾹이를 해요.','먹순이 머리를 살살 쓰다듬어 보세요.'][k++%3];tipPlace();tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),6000)};breathT=setInterval(step,rnd(28,34)*1000)}
  else{if(now-stayT0>NAP)earUntil=now+.8;KN.until=0;tip.classList.remove('on');br.classList.remove('on');PET.down=false;setTimeout(()=>showOv('result'),250)}}
 $('#stayEnd').onclick=e=>{e.stopPropagation();stay(false)};
 document.addEventListener('keydown',e=>{if(STAY&&e.key==='Escape')stay(false)});
