@@ -871,6 +871,10 @@ let STAY=false;
 let breathT=null,stayEvT=null,slowBlink=0,stayEvI=0,snotAt=0,stayT0=0,rings=[];
 const KN={until:0,t0:0,side:1,tick:-1,hold:false},KN_P=.62;const NAP=60;
 const napping=()=>STAY&&now-stayT0>NAP;
+const AR={hold:false,t0:0,k:0};
+function cupHit(p){return STAY&&!!el.cup.firstChild&&Math.abs(p.x-C.x)<58&&p.y>C.y-50&&p.y<C.y+34}
+function aromaStart(){AR.hold=true;AR.t0=now;if(sfxOn()){const t=A.ctx.currentTime,f=noise(t,.025,'bandpass',700,1.2,1.6,sfx);f.frequency.exponentialRampToValueAtTime(1500,t+1.5)}}
+function aromaEnd(){if(!AR.hold)return;AR.hold=false;if(now-AR.t0>1.2&&st.tea){const tip=$('#stayTip');tip.textContent='후우… '+(SELF[st.tea.id]||st.tea.flavor);tipPlace();tip.classList.add('on');clearTimeout(AR.tt);AR.tt=setTimeout(()=>tip.classList.remove('on'),5500)}}
 function bowlHit(p){return STAY&&Math.hypot(p.x-895,(p.y-578)*1.3)<48}
 function strikeBowl(){if(napping()){stayT0=now;slowBlink=0;snotAt=0;texts.push({x:catX+50,y:250,s:'!',t:now})}rings.push(now);if(rings.length>4)rings.shift();earUntil=now+.9;if(sfxOn()){const t=A.ctx.currentTime+.01,f=rnd(392,404);[[1,1,20],[1.006,.85,20],[2.76,.45,13],[2.765,.35,13],[5.4,.14,7]].forEach(([k,a,d])=>osc('sine',f*k,t,t+d+.5,env(t,.2*a,.006,d)))}}
 function kneadTap(p){const dx=Math.abs(p.x-catX);if(!STAY||p.y<425||p.y>488||dx<22||dx>122)return false;if(!KN.hold&&now>=KN.until){KN.side=p.x<catX?-1:1;KN.t0=now;KN.tick=-1}PET.until=Math.max(PET.until,now+1.2);KN.hold=true;return true}
@@ -883,7 +887,7 @@ function tipPlace(){const t=$('#stayTip'),r=svg.getBoundingClientRect(),room=inn
 function stayEvent(){if(!STAY)return;const ev=STAY_EV[stayEvI++%STAY_EV.length];if(napping()&&ev===STAY_EV[0])STAY_EV[2]();else ev();stayEvT=setTimeout(stayEvent,rnd(15,20)*1000)}
 function stay(on){STAY=on;document.body.classList.toggle('stay',on);const tip=$('#stayTip'),br=$('#stayBreath');$('#stayEnd').hidden=!on;clearInterval(breathT);clearTimeout(stayEvT);
  if(on){stayT0=now;rings=[];showOv(null);tip.textContent='먹순이를 쓰다듬거나 싱잉볼을 울려 보세요. 나비도 놀러 와요.';stayEvI=Math.floor(Math.random()*STAY_EV.length);stayEvT=setTimeout(stayEvent,12000);tipPlace();tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),5000);BF.next=Math.min(BF.next,now+2);
-  let k=Math.floor(Math.random()*3);const step=()=>{if(!STAY)return;tip.textContent=['오른쪽 싱잉볼을 톡 쳐 보세요.','먹순이 앞발 아래를 꾹 누르고 있으면 함께 꾹꾹이를 해요.','먹순이 머리를 살살 쓰다듬어 보세요.'][k++%3];tipPlace();tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),6000)};breathT=setInterval(step,rnd(28,34)*1000)}
+  let k=0;const step=()=>{if(!STAY)return;tip.textContent=[el.cup.firstChild?'찻잔을 꾹 누르고 있으면 차 향을 음미할 수 있어요.':'먹순이 머리를 살살 쓰다듬어 보세요.','오른쪽 싱잉볼을 톡 쳐 보세요.','먹순이 앞발을 꾹 누르고 있으면 함께 꾹꾹이를 해요.','먹순이 머리를 살살 쓰다듬어 보세요.'][k++%4];tipPlace();tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),6000)};breathT=setInterval(step,rnd(28,34)*1000)}
  else{if(now-stayT0>NAP)earUntil=now+.8;KN.until=0;tip.classList.remove('on');br.classList.remove('on');PET.down=false;setTimeout(()=>showOv('result'),250)}}
 $('#stayEnd').onclick=e=>{e.stopPropagation();stay(false)};
 document.addEventListener('keydown',e=>{if(STAY&&e.key==='Escape')stay(false)});
@@ -1318,19 +1322,19 @@ function hit(p){const f=TOUCH?1.35:1;
  if(Math.hypot(p.x-K.x,p.y-(K.y-24))<80*f)return'kettle';
  if(Math.abs(p.x-330)<44*f&&p.y>486-20*(f-1)/.35&&p.y<598)return'jar';
  if(Math.abs(p.x-150)<62*f&&p.y>520&&p.y<610+20*(f-1)/.35)return'stove';return null}
-svg.addEventListener('pointerdown',e=>{TOUCH=e.pointerType==='touch';ensureAudio();if(STAY){const p=svgPt(e);P=p;if(bowlHit(p)){strikeBowl();e.preventDefault()}else if(headHit(p)){PET.down=true;petTick();e.preventDefault()}else if(kneadTap(p))e.preventDefault();else if(!napping()&&pounce(p))e.preventDefault();return}if(st.phase!=='brew')return;const p=svgPt(e);P=p;const h=hit(p);if(!h){const dg=e.target.closest&&e.target.closest('.dg');if(dg){e.preventDefault();decoStart(e,dg,p);return}if(headHit(p)){PET.down=true;petTick();e.preventDefault();return}if(pounce(p))e.preventDefault();return}e.preventDefault();
+svg.addEventListener('pointerdown',e=>{TOUCH=e.pointerType==='touch';ensureAudio();if(STAY){const p=svgPt(e);P=p;if(cupHit(p)){aromaStart();e.preventDefault()}else if(bowlHit(p)){strikeBowl();e.preventDefault()}else if(headHit(p)){PET.down=true;petTick();e.preventDefault()}else if(kneadTap(p))e.preventDefault();else if(!napping()&&pounce(p))e.preventDefault();return}if(st.phase!=='brew')return;const p=svgPt(e);P=p;const h=hit(p);if(!h){const dg=e.target.closest&&e.target.closest('.dg');if(dg){e.preventDefault();decoStart(e,dg,p);return}if(headHit(p)){PET.down=true;petTick();e.preventDefault();return}if(pounce(p))e.preventDefault();return}e.preventDefault();
  if(h==='recipe'){FOLD=!FOLD;try{localStorage.setItem('nekoTea.fold',FOLD?'1':'0')}catch(_){}applyFold();return}if(h==='jar'){addLeaf();return}if(h==='stove'){st.fire=!st.fire;whoosh();texts.push({x:150,y:500,s:st.fire?'불을 켰어요':'불을 껐어요',t:now});return}
  const o=h==='kettle'?K:h==='vessel'?V:C;o.drag=true;o.snap=false;o.away=true;drag={o,ox:o.x-p.x,oy:o.y-p.y-(TOUCH?70:0)};
  try{svg.setPointerCapture(e.pointerId)}catch(_){}});
 svg.addEventListener('pointermove',e=>{P=svgPt(e);if(drag){svg.style.cursor='grabbing';return}
- const h=st.phase==='brew'?hit(P):null;svg.style.cursor=h?(h==='jar'||h==='stove'||h==='recipe'?'pointer':'grab'):BF.on&&Math.hypot(P.x-BF.x,P.y-BF.y)<95?'pointer':st.phase==='brew'&&e.target.closest&&e.target.closest('.dg')?'grab':(st.phase==='brew'||STAY)&&headHit(P)||bowlHit(P)?'pointer':'default'});
+ const h=st.phase==='brew'?hit(P):null;svg.style.cursor=h?(h==='jar'||h==='stove'||h==='recipe'?'pointer':'grab'):BF.on&&Math.hypot(P.x-BF.x,P.y-BF.y)<95?'pointer':st.phase==='brew'&&e.target.closest&&e.target.closest('.dg')?'grab':(st.phase==='brew'||STAY)&&headHit(P)||bowlHit(P)||cupHit(P)?'pointer':'default'});
 /* 잔받침에 놓으면 고양이나 손님이 직접 들어 마셔요 */
 /* 먹순이 쓰다듬기 */
 const PET={down:false,until:0};let purrG=null;
 function headHit(p){return Math.hypot(p.x-catX,(p.y-250)*1.15)<85}
 function petTick(){const fresh=now>PET.until;PET.until=now+1.4;if(fresh||Math.random()<.06)texts.push({x:catX+rnd(-55,55),y:rnd(175,200),s:fresh?'골골…':'♡',t:now})}
 svg.addEventListener('pointermove',e=>{if(PET.down&&headHit(svgPt(e)))petTick()});
-const knEnd=()=>{if(KN.hold){KN.hold=false;KN.until=KN.t0+(Math.floor((now-KN.t0)/KN_P)+1)*KN_P}};addEventListener('pointerup',()=>{PET.down=false;knEnd()});addEventListener('pointercancel',knEnd);
+const knEnd=()=>{if(KN.hold){KN.hold=false;KN.until=KN.t0+(Math.floor((now-KN.t0)/KN_P)+1)*KN_P}};addEventListener('pointerup',()=>{PET.down=false;knEnd();aromaEnd()});addEventListener('pointercancel',()=>{knEnd();aromaEnd()});
 function purrAudio(){if(!sfxOn())return;const c=A.ctx,t=c.currentTime;
  if(!purrG){const s=c.createBufferSource();s.buffer=noiseBuf;s.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=240;const am=c.createGain();am.gain.value=0;const lfo=c.createOscillator();lfo.frequency.value=24;lfo.connect(am.gain);purrG=c.createGain();purrG.gain.value=0;s.connect(lp).connect(am).connect(purrG).connect(sfx);s.start(0,.7);lfo.start()}
  purrG.gain.setTargetAtTime(now<PET.until?.32:0,t,.3)}
@@ -1559,7 +1563,7 @@ const away=o=>o.drag||Math.hypot(o.x-o.home.x,o.y-o.home.y)>3;
 let UND='',ARMB=false;
 function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack'):$('#arms')).appendChild(el.armL)}}
  const tf=o=>`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.tilt.toFixed(2)})`;
- el.kettle.setAttribute('transform',tf(K));el.vessel.setAttribute('transform',tf(V));el.cup.setAttribute('transform',tf(C));
+ el.kettle.setAttribute('transform',tf(K));el.vessel.setAttribute('transform',tf(V));AR.k+=((AR.hold&&STAY?1:0)-AR.k)*.08;if(AR.k<.002)AR.k=0;el.cup.setAttribute('transform',tf(C)+(AR.k?` translate(0 ${(-34*AR.k).toFixed(1)}) scale(${(1+.28*AR.k).toFixed(3)})`:''));
  const boil=!K.drag&&st.fire&&K.temp>=99;el.klid.setAttribute('transform',boil&&!RM?`translate(${Math.sin(now*47).toFixed(1)} ${(Math.abs(Math.sin(now*31))*-1.6).toFixed(1)})`:'');
  const vl=$('#vlid'),lidOff=K.snap||(K.drag&&Math.hypot(K.x-V.x,K.y-V.y)<200);if(vl)vl.style.display=lidOff?'none':'';const vt=$('#vtop');if(vt){vt.style.display=lidOff&&V.water>.45?'':'none';vt.setAttribute('opacity',clamp((V.water-.45)/.5,0,1).toFixed(2))}
  const vr=$('#vrot'),vq=$('#vliq');if(vq){const g=V.g,h=V.water*(g.bot-g.top+2);vr.setAttribute('transform',`rotate(${(-V.tilt).toFixed(2)})`);
@@ -1571,7 +1575,7 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
  let sw=null;if(swipe&&!K.drag&&!V.drag&&!C.drag){const q=(now-swipe.t0)/.9;if(q<1){const S={x:catX+swipe.side*80,y:360},dx=swipe.x-S.x,dy=swipe.y-S.y,dl=Math.hypot(dx,dy)||1,reach=Math.min(dl,150)*Math.sin(Math.PI*Math.min(1,q*1.25)),ang=Math.atan2(dy,dx)+swipe.side*(.9-q*1.8)*.6;sw={x:S.x+Math.cos(ang)*reach,y:S.y+Math.sin(ang)*reach}}else swipe=null}
  arm(-1,K.drag?W(K,K.grab):V.drag?W(V,V.g.grab):SC.on?scoopP():sw&&swipe.side<0?sw:null);arm(1,C.drag||catHolds()?{x:C.x+18,y:C.y+6}:now<(st.panic||0)?wipeP():lidP()?lidP():sw&&swipe.side>0?sw:null);
  // 고양이
- const pan=now<(st.panic||0),shut=!pan&&(C.snap||now<st.happy||isIdle()||now<yawnUntil||now<PET.until||now<slowBlink||napping());el.eyesO.style.display=shut||blinking?'none':'';el.eyesC.style.display=shut||blinking?'':'none';
+ const pan=now<(st.panic||0),shut=!pan&&(C.snap||now<st.happy||isIdle()||now<yawnUntil||now<PET.until||now<slowBlink||napping()||AR.k>.5);el.eyesO.style.display=shut||blinking?'none':'';el.eyesC.style.display=shut||blinking?'':'none';
  {const b=napping()?1+.018*Math.sin(now*2*Math.PI/4.5):1;$('#cat').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`+(b!==1?` translate(600 476) scale(1 ${b.toFixed(4)}) translate(-600 -476)`:''))}$('#catFront').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`);{let dl=0,dr=0;if(KN.hold&&STAY){KN.until=Math.max(KN.until,now+.05);PET.until=Math.max(PET.until,now+1.2)}if(now<KN.until){const t=now-KN.t0,n=Math.floor(t/KN_P),p=t/KN_P-n,d=7*Math.pow(Math.sin(Math.PI*p),.55),left=(n%2===0)===(KN.side<0);if(left)dl=d;else dr=d;if(n!==KN.tick&&p>.3){KN.tick=n;if(sfxOn())ping(A.ctx.currentTime,150,.05,.18);if(Math.random()<.3)texts.push({x:catX+(left?-60:60),y:440,s:'꾸욱',t:now})}}el.pawL.setAttribute('transform',dl?`translate(0 ${dl.toFixed(1)})`:'');el.pawR.setAttribute('transform',dr?`translate(0 ${dr.toFixed(1)})`:'')}
  {const L=BF.on?BF:STAY?{x:885,y:150}:P;$('#pupils').setAttribute('transform',`translate(${clamp((L.x-catX)/90,-2.4,2.4).toFixed(1)} ${clamp((L.y-254)/120,-1.5,1.5).toFixed(1)})`)}
  el.tail.setAttribute('transform',RM?'':`rotate(${(Math.sin(now*.9)*5).toFixed(2)} 724 462)`);
@@ -1603,6 +1607,7 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
   if(ts>.5&&ts<1.12)for(let i=0;i<3;i++)s+=leafPath(bx+(i-1)*4,by-3-(i%2)*2,i*60,.7)}
  if(guestHolds()){const sx=1064,sy=398,px=C.x+28,py=C.y+2,qx=Math.max(sx,px)+34,qy=Math.max(sy,py)+18,d=`M${sx} ${sy} Q${qx.toFixed(1)} ${qy.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)}`;
   s+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="24" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--paper)" stroke-width="18" stroke-linecap="round"/><ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="11" ry="13" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.6"/><path d="M${(px-6).toFixed(1)} ${(py-4).toFixed(1)} h-6 M${(px-6).toFixed(1)} ${(py+3).toFixed(1)} h-6" stroke="var(--ink)" stroke-width="1.6"/>`}
+ if(STAY&&el.cup.firstChild){const k=AR.k,by=C.y-34*k-24*(1+.28*k),o=.28+.6*k;s+=`<g fill="none" stroke="var(--ink2)" stroke-width="${(2+k).toFixed(1)}" stroke-linecap="round" opacity="${o.toFixed(2)}">`;for(let i=0;i<3;i++){const x0=C.x+(i-1)*14,ph=now*1.4+i*2.1,h=34+k*40,w=5+k*4;s+=`<path d="M${x0.toFixed(1)} ${by.toFixed(1)} c${(w*Math.sin(ph)).toFixed(1)} ${(-h/3).toFixed(1)} ${(-w*Math.sin(ph+1)).toFixed(1)} ${(-h/2).toFixed(1)} 0 ${(-h*.66).toFixed(1)} s${(w*Math.sin(ph+2)).toFixed(1)} ${(-h/4).toFixed(1)} 0 ${(-h/3).toFixed(1)}"/>`}s+='</g>';if(AR.hold&&now-AR.t0>.6&&Math.floor(now*.8)!==AR.ks){AR.ks=Math.floor(now*.8);texts.push({x:catX+70,y:240,s:'킁킁',t:now})}}
  rings=rings.filter(r0=>now-r0<3);for(const r0 of rings){const k=(now-r0)/3;s+=`<ellipse cx="895" cy="568" rx="${(34+k*120).toFixed(1)}" ry="${(7+k*26).toFixed(1)}" fill="none" stroke="#c9a45c" stroke-width="${(2.4-k*1.6).toFixed(2)}" opacity="${(.7*(1-k)).toFixed(2)}"/>`}
  if((isIdle()&&now-lastAct>22)||napping()){for(let i=0;i<3;i++){const ph=(now*.35+i/3)%1;s+=`<text x="${(catX+70+ph*40+i*4).toFixed(1)}" y="${(210-ph*70).toFixed(1)}" font-family="'Nanum Brush Script',cursive" font-size="${(18+ph*14).toFixed(0)}" fill="var(--ink2)" opacity="${Math.sin(Math.PI*ph).toFixed(2)}">z</text>`}}
  for(const p of fx)s+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${p.c}" stroke="var(--ink2)" stroke-width=".8" opacity="${(1-(now-p.t)/.7).toFixed(2)}"/>`;
