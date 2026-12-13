@@ -1134,7 +1134,7 @@ svg.addEventListener('pointerup',decoEnd);svg.addEventListener('pointercancel',d
 
 /* ---------- 이야기 ---------- */
 const catPic=(x,y,sc)=>{const c=$('#cat').cloneNode(true),f=$('#catFront').cloneNode(true);[c,f].forEach(n=>{n.querySelectorAll('filter,#eyesC').forEach(q=>q.remove());n.querySelectorAll('[id]').forEach(q=>{q.removeAttribute('transform');q.removeAttribute('style');q.removeAttribute('id')})});
- const T=`translate(${x} ${y}) scale(${sc}) translate(-600 -158)`;return `<g transform="${T}">${c.innerHTML}</g><g transform="${T}">${f.innerHTML}</g>`};
+ [c,f].forEach(n=>n.querySelectorAll('.cuff').forEach(q=>q.removeAttribute('class')));const T=`translate(${x} ${y}) scale(${sc}) translate(-600 -158)`;return `<g transform="${T}">${c.innerHTML}</g><g transform="${T}">${f.innerHTML}</g>`};
 const GRANNY=`<ellipse cx="420" cy="252" rx="88" ry="8" fill="var(--ink)" opacity=".14" filter="url(#wash)"/>
 <g filter="url(#wash)" opacity=".62"><path d="M488 246 C534 250 546 206 520 190" fill="none" stroke="#7d776d" stroke-width="13" stroke-linecap="round"/><path d="M346 254 C340 198 372 166 420 164 C468 166 500 198 494 254 Z" fill="#7f6f92"/><path d="M358 196 C384 214 456 214 482 196 L490 214 C458 240 382 240 350 214 Z" fill="#c9ad80"/></g>
 <ellipse cx="420" cy="126" rx="51" ry="42" fill="#f4f0e8"/>
@@ -1220,7 +1220,7 @@ const HEART='M0 4 C-5 -4 -13 1 -9 8 C-6 12 -2 15 0 17 C2 15 6 12 9 8 C13 1 5 -4 
 function fixV(h){const pr=document.createElement('i');document.body.appendChild(pr);const out=h.replace(/var\(--(sleeve|robe2|hb|hb2|hbt|hf)\)/g,m=>{pr.style.color='';pr.style.color=m;return getComputedStyle(pr).color});pr.remove();return out}
 function photoSVG(R){const t=R.tier,TR=TIERS[t],guest=st.mode==='guest',cx=guest?230:320,s=.68;
  const c=$('#cat').cloneNode(true);c.querySelectorAll('filter,#eyesO,#eyesC').forEach(n=>n.remove());c.querySelectorAll('[id]').forEach(n=>{n.removeAttribute('transform');n.removeAttribute('id')});
- const f=$('#catFront').cloneNode(true);f.querySelectorAll('[id]').forEach(n=>{n.removeAttribute('transform');n.removeAttribute('style');n.removeAttribute('id')});
+ const f=$('#catFront').cloneNode(true);f.querySelectorAll('[id]').forEach(n=>{n.removeAttribute('transform');n.removeAttribute('style');n.removeAttribute('id')});[c,f].forEach(n=>n.querySelectorAll('.cuff').forEach(q=>q.removeAttribute('class')));
  const happy=t<=1;
  const eyes=happy?`<path d="M561 257 q11 -12 22 0 M617 257 q11 -12 22 0" stroke="var(--paper)" stroke-width="4" fill="none" stroke-linecap="round"/>`
   :`<ellipse cx="572" cy="252" rx="8.5" ry="8" fill="#cdb85c"/><ellipse cx="628" cy="252" rx="8.5" ry="8" fill="#cdb85c"/><circle cx="572" cy="253" r="5.8" fill="#141210"/><circle cx="628" cy="253" r="5.8" fill="#141210"/><circle cx="574.5" cy="250" r="2" fill="#fffaf0"/><circle cx="630.5" cy="250" r="2" fill="#fffaf0"/>`;
