@@ -866,18 +866,16 @@ $('#redo').onclick=()=>{if(st.phase==='menu')return;if(st.mode==='guest'&&st.gue
 $('#toMenu').onclick=goMenu;
 /* 잠시 머물기: 글자를 걷고 창밖만 바라봐요 */
 let STAY=false;
-let breathT=null,stayEvT=null,slowBlink=0,stayEvI=0;
+let breathT=null,stayEvT=null,slowBlink=0,stayEvI=0,snotAt=0;
 const STAY_EV=[
  ()=>{slowBlink=now+1.6;return '먹순이가 천천히 눈을 깜빡여요. 고양이의 "좋아해" 인사래요. 같이 천천히 깜빡여 볼까요?'},
  ()=>{if(sfxOn())rin(A.ctx.currentTime+.05,.05);return '맑은 종소리가 다 사라질 때까지 가만히 귀 기울여 보세요.'},
- ()=>{yawnUntil=now+1.7;return '먹순이가 하품을 해요. 어깨에 든 힘을 툭 내려놓아 보세요.'},
- ()=>'오늘 고마웠던 작은 일 하나를 떠올려 보세요.',
- ()=>'따뜻한 찻잔을 두 손으로 감싸고 있다고 상상해 보세요.',
- ()=>{slowBlink=now+2.4;return '먹순이도 눈을 감고 창밖 소리를 들어요. 무슨 소리가 들리나요?'},
- ()=>'지금 내 몸에서 가장 편안한 곳은 어디인가요?'];
-function stayEvent(){if(!STAY)return;const tip=$('#stayTip');tip.textContent=STAY_EV[stayEvI++%STAY_EV.length]();tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),7000);stayEvT=setTimeout(stayEvent,rnd(15,20)*1000)}
+ ()=>{snotAt=now;slowBlink=now+3.4;return '먹순이가 꾸벅꾸벅 졸아요. 콧방울이 점점…'},
+ ()=>{slowBlink=now+2.4;return '먹순이도 눈을 감고 창밖 소리를 들어요. 무슨 소리가 들리나요?'}];
+function tipPlace(){const t=$('#stayTip'),r=svg.getBoundingClientRect(),room=innerHeight-r.bottom;t.style.bottom='auto';t.style.top=(room>t.offsetHeight+24?r.bottom+12:r.bottom-t.offsetHeight-14)+'px'}
+function stayEvent(){if(!STAY)return;const tip=$('#stayTip');tip.textContent=STAY_EV[stayEvI++%STAY_EV.length]();tipPlace();tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),7000);stayEvT=setTimeout(stayEvent,rnd(15,20)*1000)}
 function stay(on){STAY=on;document.body.classList.toggle('stay',on);const tip=$('#stayTip'),br=$('#stayBreath');$('#stayEnd').hidden=!on;clearInterval(breathT);clearTimeout(stayEvT);
- if(on){showOv(null);tip.textContent='먹순이 머리를 쓰다듬어 보세요. 나비도 놀러 와요.';stayEvI=Math.floor(Math.random()*STAY_EV.length);stayEvT=setTimeout(stayEvent,12000);tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),5000);BF.next=Math.min(BF.next,now+2);
+ if(on){showOv(null);tip.textContent='먹순이 머리를 쓰다듬어 보세요. 나비도 놀러 와요.';stayEvI=Math.floor(Math.random()*STAY_EV.length);stayEvT=setTimeout(stayEvent,12000);tipPlace();tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),5000);BF.next=Math.min(BF.next,now+2);
   let k=0;const step=()=>{if(!STAY)return;br.textContent=['천천히 숨을 들이쉬고…','후우, 내쉬어요…'][k++%2];br.classList.add('on');setTimeout(()=>br.classList.remove('on'),3000)};setTimeout(step,1500);breathT=setInterval(step,4500)}
  else{tip.classList.remove('on');br.classList.remove('on');PET.down=false;setTimeout(()=>showOv('result'),250)}}
 $('#stayEnd').onclick=e=>{e.stopPropagation();stay(false)};
@@ -1591,6 +1589,7 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
  if(V.water>.1&&!V.snap){const m=W(V,V.g.mouth);s+=steam(m.x,m.y-8,clamp((V.temp-45)/50,0,1)*.5,3,80)}
  if(C.amt>.03){const m=W(C,{x:0,y:C.g.top});s+=steam(m.x,m.y-6,.4,2,60)}
  if(now<(st.panic||0)){s+=`<path d="M${catX+66} 206 C${catX+58} 220 ${catX+56} 230 ${catX+66} 232 C${catX+76} 230 ${catX+74} 220 ${catX+66} 206 Z" fill="#b9d3df" stroke="var(--ink)" stroke-width="2"/>`;const wp=wipeP();UND+=`<g transform="translate(${wp.x.toFixed(1)} ${(wp.y+8).toFixed(1)}) rotate(${(Math.sin(now*7.5)*12).toFixed(1)}) scale(1.6)"><path d="M-24 -3 C-15 -8 -4 -4 4 -7 C12 -9 18 -6 24 -3 L22 9 C14 13 5 10 -3 13 C-11 15 -17 12 -22 9 Z" fill="#f3ecdc" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M-20 0 C-10 -3 8 -1 20 -1 M-20 5 C-10 3 8 5 20 4" fill="none" stroke="#7f9cb3" stroke-width="2.2"/><path d="M-8 -6 q3 8 -1 18 M9 -7 q-3 8 1 17" fill="none" stroke="var(--ink2)" stroke-width="1.1" opacity=".6"/><path d="M-22 9 l-3 5 M-14 12 l-1 5 M-6 13 l0 4" stroke="var(--ink2)" stroke-width="1.2" opacity=".7"/></g>`}
+ if(snotAt&&now-snotAt<3.2){const e=now-snotAt;if(e<2.8){const k=e/2.8,r=2+k*k*14+Math.sin(now*6)*.8*k;s+=`<circle cx="${(catX+6+r*.75).toFixed(1)}" cy="${(276+r*.35).toFixed(1)}" r="${r.toFixed(1)}" fill="#dfeef2" fill-opacity=".55" stroke="var(--ink2)" stroke-width="1.4"/><path d="M${(catX+6+r*.5).toFixed(1)} ${(276-r*.2).toFixed(1)} q${(r*.25).toFixed(1)} ${(-r*.25).toFixed(1)} ${(r*.5).toFixed(1)} 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".8"/>`}else{if(!st.snotPop){st.snotPop=1;if(sfxOn())ping(A.ctx.currentTime,1500,.03,.08);texts.push({x:catX+40,y:262,s:'퐁!',t:now});earUntil=now+.5}const o=1-(e-2.8)/.4,cx=catX+18,cy=280;s+=`<g stroke="var(--ink2)" stroke-width="1.6" stroke-linecap="round" opacity="${o.toFixed(2)}"><path d="M${cx-14} ${cy} h-6 M${cx+14} ${cy} h6 M${cx} ${cy-14} v-6 M${cx-10} ${cy-10} l-4 -4 M${cx+10} ${cy-10} l4 -4 M${cx+10} ${cy+10} l4 4"/></g>`}}else st.snotPop=0;
  if(now<yawnUntil){const o=Math.sin(Math.PI*clamp((yawnUntil-now)/1.7,0,1));s+=`<ellipse cx="${catX.toFixed(1)}" cy="290" rx="${(4+o*5).toFixed(1)}" ry="${(3+o*9).toFixed(1)}" fill="#6b2e2e" stroke="var(--ink)" stroke-width="1.6"/>`}
  if(SC.on){const p=scoopP(),r=p.a*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),bx=p.x+c*30,by=p.y+sn*30,ts=now-SC.t0;
   s+=`<path d="M${(p.x+c*4).toFixed(1)} ${(p.y+sn*4).toFixed(1)} L${(p.x+c*22).toFixed(1)} ${(p.y+sn*22).toFixed(1)}" stroke="var(--ink)" stroke-width="5.6" stroke-linecap="round"/><path d="M${(p.x+c*4).toFixed(1)} ${(p.y+sn*4).toFixed(1)} L${(p.x+c*22).toFixed(1)} ${(p.y+sn*22).toFixed(1)}" stroke="#c49a62" stroke-width="3" stroke-linecap="round"/><ellipse cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" rx="9.5" ry="5.5" fill="#d9b47c" stroke="var(--ink)" stroke-width="1.8" transform="rotate(${p.a.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)})"/>`;
