@@ -868,12 +868,11 @@ $('#toMenu').onclick=goMenu;
 let STAY=false;
 let breathT=null,stayEvT=null,slowBlink=0,stayEvI=0,snotAt=0;
 const STAY_EV=[
- ()=>{slowBlink=now+1.6;return '먹순이가 천천히 눈을 깜빡여요. 고양이의 "좋아해" 인사래요. 같이 천천히 깜빡여 볼까요?'},
- ()=>{if(sfxOn())rin(A.ctx.currentTime+.05,.05);return '맑은 종소리가 다 사라질 때까지 가만히 귀 기울여 보세요.'},
- ()=>{snotAt=now;slowBlink=now+3.4;return '먹순이가 꾸벅꾸벅 졸아요. 콧방울이 점점…'},
- ()=>{slowBlink=now+2.4;return '먹순이도 눈을 감고 창밖 소리를 들어요. 무슨 소리가 들리나요?'}];
+ ()=>{slowBlink=now+1.6},
+ ()=>{if(sfxOn())rin(A.ctx.currentTime+.05,.05)},
+ ()=>{snotAt=now;slowBlink=now+3.4}];
 function tipPlace(){const t=$('#stayTip'),r=svg.getBoundingClientRect(),room=innerHeight-r.bottom;t.style.bottom='auto';t.style.top=(room>t.offsetHeight+24?r.bottom+12:r.bottom-t.offsetHeight-14)+'px'}
-function stayEvent(){if(!STAY)return;const tip=$('#stayTip');tip.textContent=STAY_EV[stayEvI++%STAY_EV.length]();tipPlace();tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),7000);stayEvT=setTimeout(stayEvent,rnd(15,20)*1000)}
+function stayEvent(){if(!STAY)return;STAY_EV[stayEvI++%STAY_EV.length]();stayEvT=setTimeout(stayEvent,rnd(15,20)*1000)}
 function stay(on){STAY=on;document.body.classList.toggle('stay',on);const tip=$('#stayTip'),br=$('#stayBreath');$('#stayEnd').hidden=!on;clearInterval(breathT);clearTimeout(stayEvT);
  if(on){showOv(null);tip.textContent='먹순이 머리를 쓰다듬어 보세요. 나비도 놀러 와요.';stayEvI=Math.floor(Math.random()*STAY_EV.length);stayEvT=setTimeout(stayEvent,12000);tipPlace();tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),5000);BF.next=Math.min(BF.next,now+2);
   let k=0;const step=()=>{if(!STAY)return;br.textContent=['천천히 숨을 들이쉬고…','후우, 내쉬어요…'][k++%2];br.classList.add('on');setTimeout(()=>br.classList.remove('on'),3000)};setTimeout(step,1500);breathT=setInterval(step,4500)}
