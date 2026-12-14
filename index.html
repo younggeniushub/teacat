@@ -1286,7 +1286,7 @@ ${st.guest.name}: “${R.say.replace(/\n/g,' ')}”`
 
 나도 차 한 잔 우려 줄게요. 따뜻할 때 놀러 와요.
 ${SHARE_URL}`;
- showOv('result');renderStat();celebrate(gift,rkUp,story);lbPush();renderFchip();forestSync(true);flushMile();st.photo=null;st.photoP=photoPNG().then(bl=>(st.photo=bl)).catch(()=>null)}
+ showOv('result');$('#result').scrollTop=0;requestAnimationFrame(()=>{$('#result').scrollTop=0});renderStat();celebrate(gift,rkUp,story);lbPush();renderFchip();forestSync(true);flushMile();st.photo=null;st.photoP=photoPNG().then(bl=>(st.photo=bl)).catch(()=>null)}
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(_){}
 async function photoPNG(){const src=$('#resCard .polar svg');if(!src)return null;
  const cl=src.cloneNode(true),ids=new Set();cl.querySelectorAll('[filter]').forEach(n=>{const m=(n.getAttribute('filter')||'').match(/#([\w-]+)/);if(m)ids.add(m[1])});
