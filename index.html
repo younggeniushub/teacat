@@ -563,7 +563,7 @@ const fmtI=s=>{const m=Math.floor(s/60),r=Math.round(s%60);return (m?m+'분':'')
 
 /* ---------- 상태 ---------- */
 let REC={cups:0,best:{},ilpum:0};try{REC=Object.assign(REC,JSON.parse(localStorage.getItem('nekoTea.v1')||'{}'))}catch(e){}
-const st={phase:'menu',mode:'solo',tea:TEAS[0],vt:'gaiwan',ct:'baekja',guest:null,lastG:-1,fire:false};
+const st={lastPourAt:-9,phase:'menu',mode:'solo',tea:TEAS[0],vt:'gaiwan',ct:'baekja',guest:null,lastG:-1,fire:false};
 const K={home:{x:150,y:481},x:150,y:481,tilt:0,temp:50,water:3,cap:3,drag:false,snap:false,spout:{x:86,y:-47},grab:{x:0,y:-82},away:false};
 const V={home:{x:540,y:556},x:540,y:556,tilt:0,water:0,temp:20,leaves:0,drag:false,snap:false,sprites:[],g:VES.gaiwan,away:false};
 const C={home:{x:790,y:563},x:790,y:563,tilt:0,amt:0,peak:0,drag:false,snap:false,g:CUPS.baekja,away:false};
@@ -812,7 +812,7 @@ function setupRound(){
  Object.assign(V,{g:vg,spout:vg.spout,home:{x:540,y:vg.homeY},x:540,y:vg.homeY,tilt:0,water:0,temp:20,leaves:0,drag:false,snap:false,sprites:[],away:false});
  Object.assign(C,{g:cg,home:{x:790,y:cg.homeY},x:790,y:cg.homeY,tilt:0,amt:0,peak:0,drag:false,snap:false,away:false});
  Object.assign(K,{water:K.cap,temp:50,drag:false,snap:false,tilt:0,x:K.home.x,y:K.home.y});
- Object.assign(st,{spills:0,cupSpill:0,drinking:false,emptyHeld:false,putting:false,panic:0,scoopQ:0,cupT:0,cupS:0,steepW:0,steepLast:0,cupLeaves:0,cupV:0,sip:null,steeping:false,elapsed:0,tempInt:0,pourHeat:0,pourAmt:0,frozen:false,steepGame:0,brewT:0,maxWater:0,cupColor:WATER,sipped:0,served:false,finishAt:0,reactAt:0,servedAt:0,result:null,fire:true,happy:0});
+ Object.assign(st,{spills:0,cupSpill:0,drinking:false,emptyHeld:false,putting:false,panic:0,scoopQ:0,cupT:0,cupS:0,steepW:0,steepLast:0,lastPourAt:-9,cupLeaves:0,cupV:0,sip:null,steeping:false,elapsed:0,tempInt:0,pourHeat:0,pourAmt:0,frozen:false,steepGame:0,brewT:0,maxWater:0,cupColor:WATER,sipped:0,served:false,finishAt:0,reactAt:0,servedAt:0,result:null,fire:true,happy:0});
  el.vessel.innerHTML=vesselSVG(st.vt);el.cup.innerHTML=cupSVG(st.ct);
  $('#saucer').style.display=st.vt==='gaiwan'?'':'none';SC.on=false;{const t=$('#sauT'),x=st.mode==='guest'?1010:680,S={baekja:['#f6f2e8',`<ellipse cx="${x}" cy="594" rx="34" ry="5" fill="none" stroke="#cdbfa6" stroke-width="1.4"/>`],cheongja:['#b9c8aa',`<path d="M${x-30} 596 q6 -5 12 0 q6 -5 12 0 M${x+8} 593 q5 -4 10 0 q5 -4 10 0" fill="none" stroke="#6f8460" stroke-width="1.4"/>`],heukyu:['#3b2b22',`<ellipse cx="${x}" cy="595" rx="49" ry="7" fill="none" stroke="#a06a3f" stroke-width="2.2"/>`],buncheong:['#c9bca2',`<path d="M${x-40} 596 C${x-14} 591 ${x+14} 599 ${x+40} 593" fill="none" stroke="#f3ede0" stroke-width="4" stroke-linecap="round" opacity=".9"/>`],glass:['rgba(200,222,222,.45)',`<path d="M${x-36} 592 q20 -4 40 -2" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>`]}[st.ct]||['var(--paper2)',''];
  t.setAttribute('cx',x);t.setAttribute('fill',S[0]);t.style.display='';$('#sauD').innerHTML=S[1];if(st.mode==='solo')el.bub.setAttribute('opacity',0)}$('#jarHan').textContent=st.tea.han;
@@ -1431,13 +1431,13 @@ function update(dt){ambStep(dt);scoopStep();
    const m=vMouth();if(V.water>1){st.spills+=V.water-1;V.water=1;oops(m.x+40);splash(m.x+(Math.random()<.5?-50:50),m.y,WATER,1)}
    const s=W(K,K.spout),surf=V.g.liq?Math.max(m.y+3,V.y+V.g.bot-V.water*(V.g.bot-V.g.top)):m.y+3;streams.push({s,e:{x:m.x-2,y:surf},w:2+fk*6,c:WATER})}
   if(!st.steeping&&V.water>.1&&V.leaves>0)st.steeping=true;
-  if(st.steeping&&V.water>.02){st.elapsed+=dt;st.tempInt+=V.temp*dt}
+  if(st.steeping&&V.water>.02&&now-st.lastPourAt>.3){st.elapsed+=dt;st.tempInt+=V.temp*dt}
   st.maxWater=Math.max(st.maxWater,V.water);
   if(V.water>0)V.temp-=(V.temp-20)*V.g.cool*dt;
   const S=strength(),col=liquor(S);
   const fv=V.water>0?flowOf(V,V.water):0;
   if(fv>0){const amt=Math.min(V.water,Math.pow(fv,1.25)*.22*dt);V.water-=amt;
-   st.frozen=true;st.cupLeaves=V.leaves;st.cupS+=S*amt;st.cupV+=amt;st.steepW+=st.elapsed*TS*amt;st.steepLast=st.elapsed*TS;st.steepGame=st.steepW/st.cupV;st.brewT=st.pourAmt>0?st.pourHeat/st.pourAmt:V.temp;st.cupColor=liquor(st.cupS/st.cupV);
+   st.frozen=true;st.cupLeaves=V.leaves;st.cupS+=S*amt;st.cupV+=amt;st.lastPourAt=now;st.steepW+=st.elapsed*TS*amt;st.steepLast=st.elapsed*TS;st.steepGame=st.steepW/st.cupV;st.brewT=st.pourAmt>0?st.pourHeat/st.pourAmt:V.temp;st.cupColor=liquor(st.cupS/st.cupV);
    C.amt+=amt;const m=cMouth();if(C.amt>C.g.cap){st.cupSpill+=C.amt-C.g.cap;C.amt=C.g.cap;oops(m.x+40);splash(m.x+(Math.random()<.5?-38:38),m.y,st.cupColor,1)}
    C.peak=Math.max(C.peak,C.amt/C.g.cap);pV=fv;fillV=C.amt/C.g.cap;
    const s=W(V,V.g.spout),surf=Math.max(m.y+3,C.y+C.g.bot-(C.amt/C.g.cap)*(C.g.bot-C.g.top));streams.push({s,e:{x:m.x-2,y:surf},w:2+fv*5,c:st.cupColor})}
