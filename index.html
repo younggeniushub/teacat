@@ -563,7 +563,7 @@ const fmtI=s=>{const m=Math.floor(s/60),r=Math.round(s%60);return (m?m+'분':'')
 
 /* ---------- 상태 ---------- */
 let REC={cups:0,best:{},ilpum:0};try{REC=Object.assign(REC,JSON.parse(localStorage.getItem('nekoTea.v1')||'{}'))}catch(e){}
-const st={phase:'menu',mode:'solo',tea:TEAS[0],vt:'gaiwan',ct:'baekja',guest:null,lastG:-1,fire:true};
+const st={phase:'menu',mode:'solo',tea:TEAS[0],vt:'gaiwan',ct:'baekja',guest:null,lastG:-1,fire:false};
 const K={home:{x:150,y:481},x:150,y:481,tilt:0,temp:50,water:3,cap:3,drag:false,snap:false,spout:{x:86,y:-47},grab:{x:0,y:-82},away:false};
 const V={home:{x:540,y:556},x:540,y:556,tilt:0,water:0,temp:20,leaves:0,drag:false,snap:false,sprites:[],g:VES.gaiwan,away:false};
 const C={home:{x:790,y:563},x:790,y:563,tilt:0,amt:0,peak:0,drag:false,snap:false,g:CUPS.baekja,away:false};
@@ -595,6 +595,7 @@ function ensureAudio(){
  }catch(e){A.ctx=null}}
 function audioWake(){if(A.ctx&&A.ctx.state!=='running'&&!document.hidden)A.ctx.resume().catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!A.ctx)return;if(document.hidden)A.ctx.suspend().catch(()=>{});else audioWake()});
+const firstSound=()=>{ensureAudio();audioWake()};['pointerdown','keydown','touchend'].forEach(t=>document.addEventListener(t,firstSound,{capture:true}));try{ensureAudio()}catch(_){}
 addEventListener('pageshow',audioWake);addEventListener('focus',audioWake);document.addEventListener('pointerdown',audioWake,true);document.addEventListener('touchend',audioWake,true);
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function env(t,peak,a,d,dest){const g=A.ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(dest||mIn);return g}
