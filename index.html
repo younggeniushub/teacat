@@ -122,7 +122,7 @@ input[type=range]{width:90px;accent-color:var(--ink)}
 .polar svg{width:100%;display:block;border-radius:2px}
 .cap{display:flex;align-items:center;gap:16px;margin-top:10px;padding:0 4px}
 .cap>div{flex:1;min-width:0}
-.cap h2{margin:0}
+.cap h2{margin:0}.pts{flex:none;display:flex;align-items:baseline;gap:2px;color:var(--sc);font-family:var(--brush);line-height:1}.pts b{font-weight:400;font-size:84px;letter-spacing:-2px}.pts span{font-size:28px}
 .cap .date{font-size:13px;color:var(--ink2);margin:2px 0 0}
 .polar .seal{width:78px;height:78px;font-size:35px;flex:none;box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
 .seal{width:88px;height:88px;background:var(--sc);color:#f7efe2;border-radius:8px;display:grid;place-items:center;text-align:center;font:400 40px/.92 var(--brush);transform:rotate(-4deg);padding-top:4px}
@@ -1261,11 +1261,11 @@ function showResult(){const R=st.result,TR=TIERS[R.tier];st.phase='result';let v
  const gift=st.mode==='guest'&&R.tier<=1&&!R.wrong?giveGift(st.guest.id):null;st.lastGift=gift;
  REC.cups++;REC.best[st.tea.id]=Math.max(REC.best[st.tea.id]||0,R.sc);const rk0=rankOf(REC.ilpum||0);if(R.tier===0)REC.ilpum=(REC.ilpum||0)+1;const rkUp=rankOf(REC.ilpum||0)!==rk0;saveRec();
  const rows=[['부은 물',`평균 ${Math.round(R.T)}°`,`${R.I.lo}~${R.I.hi}°`,R.tempS],['우린 시간',R.n?'평균 '+fmt(R.tm):'—',fmtI(R.I.time),R.timeS],['찻잎',`${R.n}술`,`${R.I.leaves}술`,R.leafS],['물 양',`${Math.round(Math.min(R.W,1)*100)}%${st.spills>.01?' 넘침':''}`,'80~100%',R.waterS],['따른 양',`${Math.round(Math.min(R.f,1)*100)}%`,'70~90%',R.fillS]];
- $('#resCard').innerHTML=`<div class="polar">${photoSVG(R)}<div class="cap"><div><h2>${TR.title}</h2><p class="score">${esc(st.tea.name)} · ${VES[st.vt].name} · ${CUPS[st.ct].name}</p></div><div class="seal${R.tier===3?' out':''}" style="--sc:${TR.c}">${TR.k[0]}<br>${TR.k[1]}</div></div></div>`+
+ $('#resCard').innerHTML=`<div class="polar">${photoSVG(R)}<div class="cap"><div><h2>${TR.title}</h2><p class="score">${esc(st.tea.name)} · ${VES[st.vt].name} · ${CUPS[st.ct].name}</p></div><div class="pts" style="--sc:${TR.c}" aria-label="최종 점수 ${R.sc}점"><b>${R.sc}</b><span>점</span></div><div class="seal${R.tier===3?' out':''}" style="--sc:${TR.c}">${TR.k[0]}<br>${TR.k[1]}</div></div></div>`+
  (gift?`<div class="gift"><svg class="gart" viewBox="-60 -62 120 124" aria-hidden="true">${giftArt(gift.id)}</svg><div><p class="gift-t">선물을 받았어요!</p><p class="gift-n">${esc(gift.name)}</p><p>${esc(GIFT_SAY[st.guest.id])}</p>${giftBody(gift)}</div></div>`:st.mode==='guest'&&R.tier>1&&COLL.some(c=>c.by===st.guest.id&&!has(c.id))?`<p class="rec" style="margin:0 0 12px">${esc(st.guest.name)}에게 우수 이상의 한 잔을 대접하면 선물을 받을 수 있어요.</p>`:'')+
  `<div class="taste">${tasteHTML(R)}</div>`+(R.say?`<p class="gsay">${esc(st.guest.name)}: “${esc(R.say.replace('\n',' '))}”</p>`:'')+
  (vis?`<p class="bond">${esc(josa(st.guest.name,'과','와'))} ${vis}번째 찻자리<span aria-hidden="true">${'♥'.repeat(Math.min(vis,5))}${'♡'.repeat(5-Math.min(vis,5))}</span></p>`:'')+
- `<details class="more" open><summary>점수 ${R.sc}점 · 자세히 보기</summary><p class="scale" aria-label="등급">${TIERS.map((t,i)=>`<span class="${i===R.tier?'on':''}" style="--sc:${t.c}">${t.k}${t.min?' '+t.min+'점 이상':''}</span>`).join('')}</p>`+
+ `<details class="more" open><summary>점수 자세히 보기</summary><p class="scale" aria-label="등급">${TIERS.map((t,i)=>`<span class="${i===R.tier?'on':''}" style="--sc:${t.c}">${t.k}${t.min?' '+t.min+'점 이상':''}</span>`).join('')}</p>`+
  `<div class="meters">${rows.map(r=>`<div class="m"><span>${r[0]}</span><i style="--w:${Math.round(r[3]*100)}%"></i><em>${r[1]} / ${r[2]}</em></div>`).join('')}</div>`+
  `</details>`+
  
