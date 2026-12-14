@@ -717,11 +717,10 @@ function burbleOld(t,lvl){if(!A.ctx)return;const c=A.ctx;
  if(lvl<=0){burG.gain.setTargetAtTime(0,t,.25);return}
  if(t>burAt){burAt=t+rnd(.06,.12);burG.gain.setTargetAtTime(rnd(.15,1)*.09*lvl,t,.018);burBP.frequency.setTargetAtTime(rnd(240,520),t,.03)}}
 /* 찻물 끓는 소리: 작은 기포가 촘촘하게 올라와 터지는 소리를 수십 개씩 겹쳐요 */
-let burBus=null,burHiss=null,burAcc=0;
+let burBus=null,burAcc=0;
 function burble(t,lvl,dt){if(!A.ctx)return;const c=A.ctx;
- if(!burBus){burBus=c.createBiquadFilter();burBus.type='lowpass';burBus.frequency.value=2200;const g=c.createGain();g.gain.value=1.8;burBus.connect(g).connect(boilV);
-  const s=c.createBufferSource();s.buffer=noiseBuf;s.loop=true;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2600;burHiss=c.createGain();burHiss.gain.value=0;s.connect(hp).connect(burHiss).connect(boilV);s.start(0,1.3)}
- burHiss.gain.setTargetAtTime(lvl*.012,t,.4);if(lvl<=0||!dt)return;
+ if(!burBus){burBus=c.createBiquadFilter();burBus.type='lowpass';burBus.frequency.value=2200;const g=c.createGain();g.gain.value=1.8;burBus.connect(g).connect(boilV)}
+ if(lvl<=0||!dt)return;
  burAcc+=dt*(14+lvl*36);while(burAcc>=1){burAcc--;const tt=t+Math.random()*dt,f=rnd(220,900),s=c.createBufferSource();s.buffer=noiseBuf;
   const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=rnd(6,12);bp.frequency.setValueAtTime(f,tt);bp.frequency.exponentialRampToValueAtTime(f*rnd(1.2,1.7),tt+.05);
   const g=c.createGain(),v=rnd(.15,.55)*lvl;g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(v,tt+.004);g.gain.exponentialRampToValueAtTime(.0001,tt+rnd(.035,.07));
