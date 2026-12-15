@@ -488,8 +488,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <li>차를 따른 잔을 잔받침에 올려 두면, 고양이나 손님이 직접 들어 마셔요. 잔에 따른 차는 모두 합쳐 맛을 매겨요.</li>
  </ol></details>
  <div class="coll"><p class="sec">선물 주머니 <small id="collN"></small></p><div class="collg" id="coll"></div></div>
- <div class="forest" id="forest" hidden></div>
  <div class="rankbox" id="rec" hidden></div>
+ <div class="forest" id="forest" hidden></div>
  <div class="row"><button class="btn sm" id="storyBtn">이야기 다시 보기</button><button class="btn sm" id="donateBtn" hidden>찻잎 보내기</button></div>
  <p class="pp" id="ppLink"><a href="https://younggeniushub.github.io/teacat/privacy.html">개인정보처리방침</a></p>
 </div></div>
@@ -1081,7 +1081,7 @@ function renderFchip(){renderFchip0();const c=$('#fchip'),t=FOREST.total;if(!c)r
  c.setAttribute('aria-label',t==null?'숲의 찻자리 · 모두 함께 차를 우리는 목표 보기':`숲의 찻자리 · 모두 함께 ${t.toLocaleString()}잔 · 목표 보기`);
  if(!$('#forestPop').hidden)renderForestPop()}
 function renderForestPop(){const b=$('#forestPopBody'),X=`<p class="fp-x">${OFFC?'이 게임을 하는':'claude.ai에서 이 게임을 하는'} 모든 다인이 우린 잔이 한데 모여요. 1,000잔마다 다실 창밖 숲이 자라고, 할머니 편지가 도착해요. 내가 한 잔을 마칠 때마다 함께 보태져요.</p>`;
- if(FOREST.total==null){b.innerHTML=`<p class="sec">숲의 찻자리 <small>모든 다인이 함께</small></p><p class="fz">모두가 함께 우린 잔 수를 불러오고 있어요…</p>${X}`;return}
+ if(FOREST.total==null){b.innerHTML=`<p class="sec">숲의 찻자리</p><p class="fz">모두가 함께 우린 잔 수를 불러오고 있어요…</p>${X}`;return}
  forestPan(b);b.insertAdjacentHTML('beforeend',X)}
 const forestOpen=o=>{$('#forestPop').hidden=!o;$('#fchip').setAttribute('aria-expanded',o);if(o){['rankPop','bgmPop','robePop','setPop','sndPop'].forEach(id=>{const p=$('#'+id);if(p)p.hidden=true});renderForestPop();if(now-FOREST.at>5)forestSync(false)}};
 $('#fchip').onclick=e=>{e.stopPropagation();forestOpen($('#forestPop').hidden)};
@@ -1092,13 +1092,13 @@ $('#forestPopBody').addEventListener('click',e=>{const b=e.target.closest('[data
  $('#viewCard').innerHTML=`<p class="who">숲의 찻자리 · ${m.n.toLocaleString()}잔</p><h2>할머니의 편지</h2><p class="letter">${esc(m.letter)}<br>— 할머니가</p><div class="row"><button class="btn main" data-act="close">닫기</button></div>`;showOv('view')});
 function renderFchip0(){const c=$('#fchip'),t=FOREST.total,r=$('#resForest');
  if(r)r.textContent=t==null?'':`이 한 잔도 숲의 찻자리에 보태졌어요 · 함께 우린 차 ${t.toLocaleString()}잔`+((nx=>nx?` · 「${mName(nx,t)}」까지 ${(nx.n-t).toLocaleString()}잔`:'')(MILES.find(m=>t<m.n)));
- if(!c)return;c.title='숲의 다인들이 함께 차를 우리면 1,000잔마다 숲이 자라요.';
+ if(!c)return;c.title='모두가 함께 차를 우리면 1,000잔마다 숲이 자라요.';
  if(t==null){c.innerHTML=`<span class="fm" aria-hidden="true">梅</span><span>숲의 찻자리</span>`;return}
  const nx=MILES.find(m=>t<m.n);if(nx){const pv=(MILES[MILES.indexOf(nx)-1]||{n:0}).n;c.innerHTML=`<span class="fm" aria-hidden="true">梅</span><span class="lbl">${esc(mName(nx,t))}까지 함께</span><b>${t.toLocaleString()}</b><span>/ ${nx.n.toLocaleString()}잔</span><i style="--w:${Math.round((t-pv)/(nx.n-pv)*100)}%"></i>`;return}
  const p=1;c.innerHTML=p>=1?`<span class="fm" aria-hidden="true">梅</span><span class="lbl">할머니가 돌아온 숲 · 함께</span><b>${t.toLocaleString()}</b><span>잔</span>`:`<span class="fm" aria-hidden="true">梅</span><span>매화까지 함께</span><b>${t.toLocaleString()}</b><span>/ 1,000잔</span><i style="--w:${Math.round(p*100)}%"></i>`}
 function renderForest(){renderFchip();const el=$('#forest');if(!el)return;
- if(FOREST.total==null){el.hidden=false;el.innerHTML=`<p class="sec">숲의 찻자리 <small>모든 다인이 함께</small></p><p class="fz">숲의 다인들이 함께 차를 우리면 <b>1,000</b>잔마다 숲이 자라요. 처음 1,000잔엔 달창 밖 매화가 피어요.</p><i class="fbar" style="--w:0%"></i><p class="fz s">claude.ai에 로그인해 함께하면, 모두가 우린 잔 수가 여기에 모여요.</p>`;return}forestPanel(el);return;const t=FOREST.total,p=Math.min(1,t/FOREST_GOAL);el.hidden=false;
- el.innerHTML=`<p class="sec">숲의 찻자리 <small>모든 다인이 함께</small></p><p class="fz">숲의 다인들이 함께 우린 차 <b>${t.toLocaleString()}</b>${p>=1?'잔':' / '+FOREST_GOAL.toLocaleString()+'잔'}</p><i class="fbar" style="--w:${Math.round(p*100)}%"></i><p class="fz s">${p>=1?'달창 밖 매화가 활짝 피었어요!':'함께 1,000잔을 채우면 달창 밖 매화가 피어요. 꽃봉오리가 조금씩 부풀고 있어요.'}</p>`}
+ if(FOREST.total==null){el.hidden=false;el.innerHTML=`<p class="sec">숲의 찻자리</p><p class="fz">모두가 함께 차를 우리면 <b>1,000</b>잔마다 숲이 자라요. 처음 1,000잔엔 달창 밖 매화가 피어요.</p><i class="fbar" style="--w:0%"></i><p class="fz s">claude.ai에 로그인해 함께하면, 모두가 우린 잔 수가 여기에 모여요.</p>`;return}forestPanel(el);return;const t=FOREST.total,p=Math.min(1,t/FOREST_GOAL);el.hidden=false;
+ el.innerHTML=`<p class="sec">숲의 찻자리</p><p class="fz">모두가 함께 우린 차 <b>${t.toLocaleString()}</b>${p>=1?'잔':' / '+FOREST_GOAL.toLocaleString()+'잔'}</p><i class="fbar" style="--w:${Math.round(p*100)}%"></i><p class="fz s">${p>=1?'달창 밖 매화가 활짝 피었어요!':'함께 1,000잔을 채우면 달창 밖 매화가 피어요. 꽃봉오리가 조금씩 부풀고 있어요.'}</p>`}
 /* 숲의 이정표: 1,000잔마다 숲이 자라고, 할머니 편지가 오고, 마지막엔 할머니가 돌아와요 */
 const MILES=[
  {n:1000,id:'plum',name:'달창 밖 매화',say:'달창 밖 매화가 피었어요!'},
@@ -1113,7 +1113,7 @@ const mName=(m,t)=>m.id==='granny'&&!(t>=m.n)?'???':m.name;
 function LANTERN(lit){return (lit?`<circle cx="600" cy="80" r="52" fill="#f6c46a" opacity=".2"/>`:'')+`<path d="M600 -4 V50" stroke="var(--ink2)" stroke-width="1.6"/><path d="M586 54 C576 70 576 88 588 104 H612 C624 88 624 70 614 54 Z" fill="${lit?'#f3cf86':'#e6c690'}" stroke="var(--ink)" stroke-width="2.4"/><path d="M600 55 V103 M592 57 C586 72 586 88 593 103 M608 57 C614 72 614 88 607 103" stroke="var(--ink2)" stroke-width="1" fill="none"/><path d="M584 53 h32 M588 105 h24" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M600 106 v16" stroke="var(--seal)" stroke-width="3"/>`}
 function forestPanel(el){forestPan(el)}
 function forestPan(el){const t=FOREST.total,nx=MILES.find(m=>t<m.n),pv=nx?(MILES[MILES.indexOf(nx)-1]||{n:0}).n:0,p=nx?(t-pv)/(nx.n-pv):1;el.hidden=false;
- el.innerHTML=`<p class="sec">숲의 찻자리 <small>모든 다인이 함께</small></p><p class="fz">숲의 다인들이 함께 우린 차 <b>${t.toLocaleString()}</b>잔${nx?` · 다음 「${esc(mName(nx,t))}」까지 ${(nx.n-t).toLocaleString()}잔`:' · 할머니가 돌아온 숲'}</p><i class="fbar" style="--w:${Math.round(p*100)}%"></i>`+
+ el.innerHTML=`<p class="sec">숲의 찻자리</p><p class="fz">모두가 함께 우린 차 <b>${t.toLocaleString()}</b>잔${nx?` · 다음 「${esc(mName(nx,t))}」까지 ${(nx.n-t).toLocaleString()}잔`:' · 할머니가 돌아온 숲'}</p><i class="fbar" style="--w:${Math.round(p*100)}%"></i>`+
  `<ol class="ladder" style="margin-top:10px">${MILES.map((m,i)=>{const got=t>=m.n,cur=m===nx;return `<li class="${got?'got':cur?'cur':'lock'}"><span class="mk">${got?'✓':i+1}</span><b>${esc(mName(m,t))}</b><small>${got&&m.letter?`<button class="btn sm" data-ml="${m.id}">할머니 편지</button>`:m.n.toLocaleString()+'잔'}</small></li>`}).join('')}</ol>`}
 $('#forest').addEventListener('click',e=>{const b=e.target.closest('[data-ml]');if(!b)return;const m=MILES.find(x=>x.id===b.dataset.ml);if(!m)return;viewBack='menu';
  $('#viewCard').innerHTML=`<p class="who">숲의 찻자리 · ${m.n.toLocaleString()}잔</p><h2>할머니의 편지</h2><p class="letter">${esc(m.letter)}<br>— 할머니가</p><div class="row"><button class="btn main" data-act="close">닫기</button></div>`;showOv('view')});
