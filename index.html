@@ -223,7 +223,7 @@ input[type=range]{width:90px;accent-color:var(--ink)}
 .badge{width:92px;height:92px;margin:8px auto 10px;background:var(--seal);color:#f7efe2;border-radius:10px;display:grid;place-items:center;font:400 32px/1 var(--han);transform:rotate(-5deg);animation:stamp .55s ease}
 .badge span{writing-mode:vertical-rl}
 @keyframes stamp{0%{transform:scale(1.8) rotate(-5deg);opacity:0}60%{transform:scale(.92) rotate(-5deg);opacity:1}100%{transform:scale(1) rotate(-5deg)}}
-.stat{cursor:pointer;min-height:40px;text-align:left}.stat:hover{border-color:var(--seal)}.stat:focus-visible{outline:2px solid var(--seal);outline-offset:2px}.stat .more{font-size:12px;color:var(--ink2)}
+.stat{cursor:pointer;min-height:40px;text-align:left}.stat:hover{border-color:var(--seal)}.stat:focus-visible{outline:2px solid var(--seal);outline-offset:2px}.stat .more{font-size:12px;color:var(--ink2)}.stat .nm{font:700 14.5px/1 var(--serif);white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis;padding-left:8px}.stat .nx{min-width:90px}
 #rankPop{right:auto;left:50%;transform:translateX(-50%)}
 .rp-s{margin:-4px 0 10px;font-size:14px;color:var(--ink2)}
 .ladder{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -313,7 +313,7 @@ details.more{margin-top:14px;border-top:1px dashed var(--line);padding-top:4px}d
 }
 @media (orientation:landscape) and (max-height:520px){
  .bar{padding:4px 12px 0;gap:4px 8px;flex-wrap:nowrap}
- .bar h1{font-size:24px}.bar h1 small,#vol,.stat .nx,.stat .more{display:none}
+ .bar h1{font-size:24px}.bar h1 small,#vol,.stat .more{display:none}.stat .nx{min-width:70px}
  .bar .chip,.stat{min-height:30px;padding-top:2px;padding-bottom:2px;font-size:12px}
  .stat .rk{font-size:14px}.stat .nums b{font-size:14.5px}
  .music{flex-wrap:nowrap}.music span{display:none}
@@ -1089,9 +1089,11 @@ const rankOf=n=>RANKS.filter(r=>n>=r[0]).pop(),nextRank=n=>RANKS.find(r=>r[0]>n)
 const rankLine=n=>{const nx=nextRank(n);return `칭호 「${rankOf(n)[1]}」`+(nx?` · 「${nx[1]}」까지 일품 ${nx[0]-n}잔`:'')};
 function saveRec(){try{localStorage.setItem('nekoTea.v1',JSON.stringify(REC))}catch(e){}try{cloudPush()}catch(e){}}
 function renderStat(){const n=REC.ilpum||0,r=rankOf(n),nx=nextRank(n),pct=nx?Math.round((n-r[0])/(nx[0]-r[0])*100):100;
- $('#stat').innerHTML=`<span class="rk">${r[1]}</span><span class="nums"><b>${REC.cups}</b>잔 · 일품 <b>${n}</b>잔</span>`+(nx?`<span class="nx"><span>「${nx[1]}」까지 일품 ${nx[0]-n}잔</span><i style="--w:${pct}%"></i></span>`:`<span class="nx"><span>가장 높은 칭호예요</span></span>`)+`<span class="more" aria-hidden="true">▾</span>`;
- $('#stat').setAttribute('aria-label',`칭호 ${r[1]}, ${REC.cups}잔, 일품 ${n}잔. 칭호 단계 보기`);
- $('#rankSum').textContent=`일품 ${n}잔을 만들었어요. 일품이 쌓일수록 칭호가 올라가요.`;$('#rankList').innerHTML=rankLadder(n)}
+ let nm='';try{nm=myName}catch(_){}
+ $('#stat').innerHTML=(nm?`<span class="nm">${esc(nm)}</span>`:'')+`<span class="rk">${r[1]}</span><span class="nx" aria-hidden="true"><i style="--w:${pct}%"></i></span><span class="more" aria-hidden="true">▾</span>`;
+ $('#stat').title=`지금까지 ${REC.cups}잔 · 일품 ${n}잔`+(nx?` · 「${nx[1]}」까지 일품 ${nx[0]-n}잔`:' · 가장 높은 칭호예요');
+ $('#stat').setAttribute('aria-label',`${nm?nm+', ':''}칭호 ${r[1]}, ${REC.cups}잔, 일품 ${n}잔. 칭호 단계 보기`);
+ $('#rankSum').textContent=`지금까지 ${REC.cups}잔을 우렸고, 그중 일품이 ${n}잔이에요. 일품이 쌓일수록 칭호가 올라가요.`;$('#rankList').innerHTML=rankLadder(n)}
 function rankLadder(n){const cur=rankOf(n);return `<ol class="ladder">${RANKS.map((r,i)=>{const got=n>=r[0],c=r===cur;
  return `<li class="${c?'cur':got?'got':'lock'}"><span class="mk">${got?'✓':i+1}</span><b>${esc(r[1])}</b><small>${c?'지금 칭호':got?(r[0]?`일품 ${r[0]}잔`:'처음 칭호'):`일품 ${r[0]}잔 · ${r[0]-n}잔 남음`}</small></li>`}).join('')}</ol>`}
 const rankOpen=o=>{$('#rankPop').hidden=!o;$('#stat').setAttribute('aria-expanded',o);if(o){$('#bgmPop').hidden=true;$('#robePop').hidden=true;$('#setPop').hidden=true;$('#sndPop').hidden=true}};
@@ -1102,7 +1104,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rankPop').hidd
 /* ---------- 다인 순위 ---------- */
 const LB_TABS=[['ilpum','일품 잔 수','잔'],['best','최고 점수','점'],['gifts','모은 선물','개'],['cups','마신 잔','잔']];
 let lbTab='ilpum',DB=null,ME=null,lbReady=null,lbBusy=false,lbAgain=false,lbLastPush='',lbRemote=null,lbSeeded=false,lbWriteErr=false,lbTok=0,lbRename=false;
-let myName='';try{myName=localStorage.getItem('nekoTea.name')||''}catch(e){}{const e=$('#rec .rk-n');if(e)e.textContent=myName}
+let myName='';try{myName=localStorage.getItem('nekoTea.name')||''}catch(e){}{const e=$('#rec .rk-n');if(e)e.textContent=myName}if(typeof renderStat==='function')renderStat();
 const wt=(p,ms=10000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
 const FB_CFG={apiKey:"AIzaSyCvqy1Ts2CSYbuswPf5n7UT08kCN49lrCA",authDomain:"teacat-5481c.firebaseapp.com",projectId:"teacat-5481c",storageBucket:"teacat-5481c.firebasestorage.app",messagingSenderId:"1076484061120",appId:"1:1076484061120:web:10e5d70ce5418575287a25"};
 let fbP=null,FBA=null,cloudT=0,cloudLast='';
@@ -1129,7 +1131,7 @@ function recMerge(a,b){const r=Object.assign({},b,a);r.cups=Math.max(a.cups||0,b
  r.gifts=[...new Set([...(b.gifts||[]),...(a.gifts||[])])];r.visits=Object.assign({},b.visits||{});for(const k in a.visits||{})r.visits[k]=Math.max(a.visits[k]||0,r.visits[k]||0);
  r.deco=Object.assign({},b.deco||{},a.deco||{});return r}
 async function cloudPull(){if(!ME||!DB)return;try{const d=await wt(DB.doc('saves/'+ME).get());if(d.exists){const v=d.data();let rem={};try{rem=JSON.parse(v.rec||'{}')}catch(_){}
-  const before=JSON.stringify(REC);REC=recMerge(REC,rem);REC.gifts=REC.gifts.filter(id=>COLL.some(c=>c.id===id));if(!myName&&v.name){myName=String(v.name).slice(0,12);{const e=$('#rec .rk-n');if(e)e.textContent=myName}try{localStorage.setItem('nekoTea.name',myName)}catch(_){}}
+  const before=JSON.stringify(REC);REC=recMerge(REC,rem);REC.gifts=REC.gifts.filter(id=>COLL.some(c=>c.id===id));if(!myName&&v.name){myName=String(v.name).slice(0,12);{const e=$('#rec .rk-n');if(e)e.textContent=myName}if(typeof renderStat==='function')renderStat();try{localStorage.setItem('nekoTea.name',myName)}catch(_){}}
   if(JSON.stringify(REC)!==before){try{localStorage.setItem('nekoTea.v1',JSON.stringify(REC))}catch(_){}decorate();renderStat();if(st.phase==='menu')goMenu()}}
  cloudPush(true);lbLastPush='';if(myName)lbPush();forestSync(REC.cups>0)}catch(e){console.warn('cloudPull',e)}}
 function cloudPush(now){if(!OFFC||!ME||!DB)return;clearTimeout(cloudT);cloudT=setTimeout(async()=>{const rec=JSON.stringify(REC);if(rec===cloudLast)return;try{await wt(DB.doc('saves/'+ME).set({rec,name:myName||'',at:Date.now()}));cloudLast=rec}catch(e){}},now?0:1500)}
@@ -1167,7 +1169,7 @@ $('#lbBtn').onclick=e=>{e.stopPropagation();lbOpen(true)};
 $('#lbOv').addEventListener('click',e=>{if(e.target===$('#lbOv')){lbOpen(false);return}const b=e.target.closest('[data-lb]');if(!b)return;const a=b.dataset.lb;
  if(a==='close')lbOpen(false);else if(a==='login'){fbLogin().then(()=>{if(ME)renderLB()})}else if(a==='rename'){lbRename=true;renderLB()}else if(a==='cancel'){lbRename=false;renderLB()}else if(a.startsWith('tab:')){lbTab=a.slice(4);renderLB()}});
 $('#lbOv').addEventListener('submit',e=>{e.preventDefault();const v=($('#lbNameIn').value||'').replace(/\s+/g,' ').trim().slice(0,12);if(!v){$('#lbNameIn').focus();return}
- myName=v;try{localStorage.setItem('nekoTea.name',v)}catch(_){}{const e=$('#rec .rk-n');if(e)e.textContent=v}cloudLast='';cloudPush(true);lbRename=false;lbLastPush='';renderLB()});
+ myName=v;try{localStorage.setItem('nekoTea.name',v)}catch(_){}{const e=$('#rec .rk-n');if(e)e.textContent=v}renderStat();cloudLast='';cloudPush(true);lbRename=false;lbLastPush='';renderLB()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lbOv').classList.contains('on'))lbOpen(false)});
 
 /* ---------- 숲의 공동 목표 ---------- */
