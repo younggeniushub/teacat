@@ -265,7 +265,9 @@ body>#hint{width:max-content;max-width:min(80%,820px);margin:10px auto 0;flex:no
 .sIn{animation:sIn .6s ease-out both}@keyframes sIn{from{opacity:0}}
 .gIn{animation:gIn .5s ease-out both}@keyframes gIn{from{opacity:0;translate:0 10px}}
 @media(prefers-reduced-motion:reduce){.sIn,.gIn{animation:none}}
-.tyh{position:relative}.tyh .ty-g{visibility:hidden}.tyh .ty{position:absolute;left:0;top:0}
+.tyh{position:relative;word-break:keep-all}.tyh .ty-g{visibility:hidden}.tyh .ty{position:absolute;left:0;right:0;top:0}
+@media(max-width:560px){.card h2.tyh{font-size:clamp(20px,6.2vw,27px)}.moods{flex-wrap:wrap;overflow:visible}.mood{flex:1 1 auto}}
+#prepCard,.moodsay{word-break:keep-all}
 .taste{margin:2px 0 10px}.taste-l{font:400 18px/1.35 var(--brush);margin:0 0 6px;text-wrap:balance}.taste-n{margin:0;color:var(--ink2);line-height:1.75}
 .taste-l{font-size:23px;line-height:1.3;color:var(--ink);margin:0 0 10px}
 .taste .taste-n{display:grid;gap:4px;font-size:14px;line-height:1.5}
