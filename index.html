@@ -21,7 +21,7 @@
    PICTURE: 탁자 뒤 얼룩 고양이, 무쇠 주전자와 화로, 다관, 찻잔, 달창과 족자
    COLOUR and TYPE: 미색 종이, 먹선과 번짐, 낙관 주홍 한 점, 찻물만 따뜻한 색 / 나눔 붓글씨 + 고운바탕
    LAYOUT: 위 얇은 띠(제목, 음악), 가운데 그림 무대, 아래 손글씨 안내 한 줄 */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
  --paper:light-dark(#f2ebdc,#1e1c19);--paper2:light-dark(#e7ddc8,#2b2824);
  --ink:light-dark(#2b2723,#ebe3d2);--ink2:light-dark(#71675c,#a99f8f);--line:light-dark(#cdbfa6,#4a443c);
  --seal:light-dark(#b13a27,#d65a42);--glow:light-dark(#d4552c,#f07a45);
@@ -1156,7 +1156,7 @@ function giftArt(id){
 function giveGift(gid){const g=COLL.find(c=>c.by===gid&&!has(c.id));if(!g)return null;REC.gifts.push(g.id);saveRec();decorate();return g}
 function giftBody(g){return (g.desc?`<p>${esc(g.desc)}</p>`:'')+(g.poem?`<p class="poem">${esc(g.poem)}</p>`:'')+(g.letter?`<p class="letter">${esc(g.letter)}<br>— 할머니가</p>`:'')}
 function renderColl(){$('#collN').textContent=`${REC.gifts.length} / ${COLL.length}`;
- $('#coll').innerHTML=COLL.map(c=>{const gg=GUESTS.find(x=>x.id===c.by)||{name:'할머니',rank:300},gn=esc(gg.name);if(!has(c.id)&&gg.rank&&(REC.ilpum||0)<gg.rank){const rn=esc(RANKS.find(r=>r[0]===gg.rank)[1]);return `<div class="slot no" title="「${rn}」이 되면 공개돼요"><i aria-hidden="true">?</i><span>「${rn}」이 되면 공개돼요</span></div>`}const k=DKEY(c.id),off=k&&!shown(k);return has(c.id)?`<button class="slot has${off?' off':''}" data-gift="${c.id}" title="${esc(c.name)}${off?' · 넣어 둠':''}"><svg viewBox="-60 -62 120 124" aria-hidden="true">${giftArt(c.id)}</svg><span>${esc(c.name)}</span></button>`:`<div class="slot no" title="${gn}에게 맛있는 차를 대접해 보세요"><i aria-hidden="true">?</i><span>${gn}의 선물</span></div>`}).join('')}
+ $('#coll').innerHTML=[...COLL].sort((a,b)=>has(b.id)-has(a.id)).map(c=>{const gg=GUESTS.find(x=>x.id===c.by)||{name:'할머니',rank:300},gn=esc(gg.name);if(!has(c.id)&&gg.rank&&(REC.ilpum||0)<gg.rank){const rn=esc(RANKS.find(r=>r[0]===gg.rank)[1]);return `<div class="slot no" title="「${rn}」이 되면 공개돼요"><i aria-hidden="true">?</i><span>「${rn}」이 되면 공개돼요</span></div>`}const k=DKEY(c.id),off=k&&!shown(k);return has(c.id)?`<button class="slot has${off?' off':''}" data-gift="${c.id}" title="${esc(c.name)}${off?' · 넣어 둠':''}"><svg viewBox="-60 -62 120 124" aria-hidden="true">${giftArt(c.id)}</svg><span>${esc(c.name)}</span></button>`:`<div class="slot no" title="${gn}에게 맛있는 차를 대접해 보세요"><i aria-hidden="true">?</i><span>${gn}의 선물</span></div>`}).join('')}
 function openGift(id){const g=COLL.find(c=>c.id===id),k=DKEY(id),on=k&&shown(k),what=k==='poem'?'시 족자':k==='letter'?'편지':'선물';
  viewBack='menu';$('#viewCard').innerHTML=`<p class="who">${esc((GUESTS.find(x=>x.id===g.by)||{name:'할머니'}).name)}의 선물</p><h2>${esc(g.name)}</h2><svg class="gart" style="display:block;margin:6px 0 10px" viewBox="-60 -62 120 124" aria-hidden="true">${giftArt(g.id)}</svg>${giftBody(g)}`+
   (k?`<p class="rec" style="margin:4px 0 0">${on?'지금 다실에 장식되어 있어요.':'지금은 선물 주머니에 넣어 두었어요.'}${k==='poem'||k==='letter'?` 받은 ${what}는 다실에 하나로 함께 걸려요.`:''}</p>`:'')+
