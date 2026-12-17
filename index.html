@@ -826,7 +826,7 @@ const GEN={
    wind(t,m,spb*(p===0?2.6:1.6),.045,{breath:.25,buzz:.3,nf:2.4,nq:2,tri:.25,vr:6,vdepth:.009,vd:.25,scoop:2,scoopT:.06,chiff:1.2,att:.05,rel:.3})}}}};
 function tick(){if(!A.ctx||A.genre==='off')return;const G=GEN[A.genre],spb=60/G.bpm;if(seq.next<A.ctx.currentTime)seq.next=A.ctx.currentTime+.05;
  while(seq.next<A.ctx.currentTime+.35){try{G.beat(seq.next,seq.beat,spb)}catch(e){}seq.next+=spb;seq.beat++}}
-const BGMS=[['gayageum','가야금·퉁소','한국 · 장구 굿거리장단에 맞춘 가야금 농현과 퉁소'],['shaku','샤쿠하치','일본 · 박자 없이 흐르는 숨결, 고토와 맑은 린 소리'],['guqin','고금·고쟁','중국 · 쇠줄 고쟁의 글리산도와 트레몰로, 밝은 디즈'],['jazz','재즈','카페처럼 느긋한 피아노 재즈'],['classic','클래식','잔잔한 피아노 소품'],['afro','테크노','디트로이트 테크노와 아프로비트가 섞인 춤추는 찻자리'],['off','끄기','음악 없이 물소리만']];
+const BGMS=[['gayageum','가야금·퉁소','한국 · 장구 굿거리장단에 맞춘 가야금 농현과 퉁소'],['shaku','샤쿠하치','일본 · 박자 없이 흐르는 숨결, 고토와 맑은 린 소리'],['guqin','고금·고쟁','중국 · 쇠줄 고쟁의 글리산도와 트레몰로, 밝은 디즈'],['jazz','재즈','카페처럼 느긋한 피아노 재즈'],['classic','클래식','조용한 피아노 독주'],['afro','테크노','디트로이트 테크노와 아프로비트가 섞인 춤추는 찻자리'],['off','끄기','음악 없이 물소리만']];
 function setGenre(g){if(!GEN[g]&&g!=='off')g='guqin';A.genre=g;try{localStorage.setItem('nekoTea.music',g)}catch(e){}
  document.querySelectorAll('.bgmo').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));$('#bgmName').textContent=BGMS.find(x=>x[0]===g)[1];updMute();
  if(A.ctx){mIn.gain.setTargetAtTime(g==='off'?0:A.vol,A.ctx.currentTime,.2);seq.beat=0;seq.next=A.ctx.currentTime+.3}}
