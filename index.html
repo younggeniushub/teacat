@@ -62,7 +62,7 @@ input[type=range]{width:90px;accent-color:var(--ink)}
 .hint{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto;padding:12px max(3vw,16px) 14px}
 #hint{font:400 19px/1.3 var(--brush);margin:0;flex:1 1 420px;color:var(--ink)}
 body>#hint{width:max-content;max-width:min(80%,820px);margin:10px auto 0;flex:none;text-align:center}
-.stage>#hint{margin:8px 0 2px}
+.stage>#hint{margin:8px 0 2px}#hint:empty::before{content:'\00a0'}
 .hint .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
 #goal{font-size:14px;color:var(--ink2);white-space:nowrap}
 #setup{font-size:15px;font-weight:700;white-space:nowrap}
@@ -1959,7 +1959,7 @@ function hint(){
  if(st.phase==='menu'||st.phase==='prep')return '찻자리를 준비하고 있어요.';
  if(st.phase==='result')return '오늘의 한 잔을 돌아봐요.';
  const t=st.tea,I=ideal();
- if(st.served)return josa(st.guest.name,'이','가')+' 차를 맛보고 있어요.';
+ if(st.served)return st.sip&&st.sip.stage==='rest'?'':josa(st.guest.name,'이','가')+' 차를 맛보고 있어요.';
  if(st.phase==='done')return '후, 따뜻하다…';
  if(st.putting)return '카아, 다 마셨어요.';
  if(C.snap)return '호로록… 한 번에 죽 마셔요.';
