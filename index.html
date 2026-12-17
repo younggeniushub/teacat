@@ -170,7 +170,7 @@ input[type=range]{width:90px;accent-color:var(--ink)}
 .sw{display:inline-block;width:42px;height:13px;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:7px;border-radius:7px}
 .ic-sec{margin:0;border-top:2px solid var(--ink);padding:8px 16px 3px;font-size:12px;letter-spacing:.12em;color:var(--ink2)}
 .ic-fit{padding:2px 16px 10px;display:grid;gap:6px}.ic-fit div{display:flex;gap:9px;align-items:baseline;font-size:14px}.ic-fit .tag{flex:none;width:40px;text-align:center}
-.ic-foot{border-top:2px solid var(--ink);padding:9px 16px;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;gap:10px;align-items:center}.ic-foot em{font-style:normal;color:var(--ink)}
+.ic-foot{border-top:2px solid var(--ink);padding:9px 16px;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;gap:10px;align-items:center}.ic-foot em{font-style:normal;color:var(--ink);font-weight:700}.ick{display:inline-block;margin-right:10px;padding-right:10px;border-right:1.5px solid var(--line)}
 .meters{display:grid;gap:9px;margin:20px 0 6px}
 .m{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
 .m i{display:block;height:8px;border-radius:4px;background:var(--paper2);overflow:hidden}
@@ -1690,7 +1690,7 @@ function infoCard(grp,k){const fitL=(lv,txt)=>`<div><span class="tag t-${lv==='b
   return `<div class="ic-art">${art}</div><div class="ic-head"><div><h3>${esc(t.name)}</h3><p>${esc(t.sub)}</p></div><div class="ic-seal"><i>${t.han}</i></div></div><p class="ic-line">${esc(line)}</p>`+
    `<table><tr><td>분류</td><td>${esc(cls)}</td></tr><tr><td>산지</td><td>${esc(orig)}</td></tr><tr><td>물 온도</td><td><b>${t.lo} – ${t.hi}°</b></td></tr><tr><td>우리는 시간</td><td><b>${fmtI(t.time)}</b> <small style="color:var(--ink2)">· 두 번째 ×1.35 · 세 번째 ×1.8</small></td></tr><tr><td>찻잎 양</td><td><b>${t.leaves}술</b></td></tr><tr><td>찻빛 (수색)</td><td><span class="sw" style="background:${t.color}"></span>${esc(cn)}</td></tr></table>`+
    `<p class="ic-sec">차와 다기의 조화</p><div class="ic-fit">${best.length?fitL('best',best.map(v=>VES[v].name).join(' · ')):''}${mid.length?fitL('mid',mid.map(v=>VES[v].name).join(' · ')):''}${warn.length?fitL('warn',warn.map(v=>VES[v].name).join(' · ')):''}</div>`+
-   `<div class="ic-foot"><span>${fans.length?`좋아하는 손님 <em>${esc(fans.join(', '))}</em>`:esc(t.flavor)}</span></div>`}
+   `<div class="ic-foot"><span>${fans.length?`<span class="ick">좋아하는 손님</span><em>${fans.map(esc).join(' · ')}</em>`:esc(t.flavor)}</span></div>`}
  if(grp==='vt'){const v=VES[k],I=VINFO[k],pr=v.pair||{good:[],bad:[]},ts=TEAS.filter(unlocked),nm=a=>a.map(t=>t.name).join(' · ');
   const best=ts.filter(t=>pr.good.includes(t.id)),warn=ts.filter(t=>pr.bad.includes(t.id)),mid=ts.filter(t=>!pr.good.includes(t.id)&&!pr.bad.includes(t.id));
   return `<div class="ic-art"><svg viewBox="-150 -80 300 136" aria-hidden="true">${vesselSVG(k,1).replace(/ id="[^"]*"/g,'')}</svg></div><div class="ic-head"><div><h3>${esc(v.name)}</h3><p>${esc(I.orig)}</p></div><div class="ic-seal"><i>${I.han}</i></div></div><p class="ic-line">${esc(I.line)}</p>`+
