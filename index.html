@@ -750,6 +750,20 @@ function wind(t,m,dur,v,o){const c=A.ctx,f=mf(m),g=c.createGain(),att=o.att||.15
  const s=c.createBufferSource();s.buffer=noiseBuf;s.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*(o.nf||2);bp.Q.value=o.nq||2;const ng=c.createGain();ng.gain.value=o.breath||.2;s.connect(bp).connect(ng).connect(g);s.start(t,Math.random());s.stop(end);
  if(o.chiff)noise(t,v*o.chiff,'bandpass',f*2.5,1.1,.14)}
 const AF=[[45,[57,60,64,67,71]],[41,[57,60,64,67]],[38,[57,60,62,65,69]],[40,[55,59,62,64]]],AFS=[69,72,74,76,79,81,84];let afi=3;
+let AFX=null;
+function afFx(spb){const c=A.ctx;if(AFX&&AFX.c===c)return AFX;const out=c.createGain();out.gain.value=1;out.connect(mIn);
+ const dly=c.createGain(),hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=350;const dl=c.createDelay(2),dr=c.createDelay(2);dl.delayTime.value=spb*3;dr.delayTime.value=spb*3;
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2300;const fb=c.createGain();fb.gain.value=.5;const pl=c.createStereoPanner(),pr=c.createStereoPanner();pl.pan.value=-.85;pr.pan.value=.85;const dw=c.createGain();dw.gain.value=.55;
+ dly.connect(hp).connect(dl);dl.connect(pl).connect(dw);dl.connect(lp).connect(dr);dr.connect(pr).connect(dw);dr.connect(fb).connect(dl);dw.connect(out);
+ const verb=c.createConvolver(),len=c.sampleRate*5.5,ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2)*(i<c.sampleRate*.04?i/(c.sampleRate*.04):1)}verb.buffer=ir;const vin=c.createGain(),vw=c.createGain();vw.gain.value=.6;vin.connect(verb).connect(vw).connect(out);
+ return AFX={c,dly,verb:vin}}
+// 오르간: 드로바 배음 + 로터리 스피커(레슬리)의 떨림
+function organ(t,ms,dur,v,F,from,swell){const c=A.ctx,g=c.createGain(),end=t+dur+.5;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(swell?dur*.6:.012));g.gain.setValueAtTime(v,t+dur);g.gain.exponentialRampToValueAtTime(.0001,t+dur+(swell?1.2:.12));
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;const trem=c.createGain();trem.gain.value=1;const pan=c.createStereoPanner();
+ const lfo=c.createOscillator();lfo.frequency.setValueAtTime(swell?1.1:6.4,t);if(swell)lfo.frequency.linearRampToValueAtTime(6.4,t+dur);const ld=c.createGain();ld.gain.value=.22;lfo.connect(ld).connect(trem.gain);const lp2=c.createGain();lp2.gain.value=.6;lfo.connect(lp2).connect(pan.pan);const vb=c.createGain();vb.gain.value=7;lfo.connect(vb);lfo.start(t);lfo.stop(end);
+ g.connect(lp).connect(trem).connect(pan);pan.connect(mIn);const sd=c.createGain();sd.gain.value=.5;pan.connect(sd);sd.connect(F.dly);sd.connect(F.verb);
+ ms.forEach(m=>[[.5,.55],[1,1],[1.5,.5],[2,.45],[3,.22],[4,.18]].forEach(([k,a])=>{const o=c.createOscillator();o.type='sine';const f=mf(m)*k;if(from){o.frequency.setValueAtTime(mf(from)*k,t);o.frequency.exponentialRampToValueAtTime(f,t+.09)}else o.frequency.value=f;vb.connect(o.detune);const og=c.createGain();og.gain.value=a;o.connect(og).connect(g);o.start(t);o.stop(end)}));
+ if(!swell)noise(t,v*1.2,'bandpass',2400,1,.012)}
 const GEN={
  jazz:{bpm:84,beat(t,b,spb){const bar=Math.floor(b/4)%8,bt=b%4,[r,v]=JP[bar],nr=JP[(bar+1)%8][0],sw=spb*.66;
   let bm=bt===0?r:bt===1?r+(Math.random()<.5?7:4):bt===2?r+(Math.random()<.5?12:7):nr+(Math.random()<.5?1:-1);if(bm>52)bm-=12;bass(t,bm,spb*.95,.24);
@@ -762,21 +776,23 @@ const GEN={
   pno(t,pat[i%4],spb*.5,.045);pno(t+spb/2,pat[(i+1)%4],spb*.5,.035);if(bt===0)pno(t,r-12,spb*3,.045);
   if(bt%2===0||Math.random()<.3){const pcs=bt%2===0?pc:[0,2,4,5,7,9,11];const cand=[];for(let m=67;m<=84;m++)if(pcs.includes(m%12)&&m!==mel)cand.push(m);
    cand.sort((a,b)=>Math.abs(a-mel)-Math.abs(b-mel));mel=cand[Math.floor(Math.random()*Math.min(3,cand.length))];pno(t,mel,spb*1.6,.08)}}},
- // 테크노: 디트로이트의 따뜻한 패드와 사인 킥 위에, 아프로비트의 쉐케레·종·콩가와 맞물리는 기타
- afro:{bpm:472,beat(t,b,spb){const s=b%16,bar=Math.floor(b/16),sec=Math.floor(bar/8)%4,ch=AF[bar%4],r=ch[0],c=A.ctx,sw=s%2?spb*.16:0,T=t+sw;
+ // 테크노: 디트로이트의 사인 킥과 출렁이는 패드, 아프로비트의 쉐케레·종·콩가와 맞물리는 기타, 토니 알렌풍 고스트 스네어, 레슬리 오르간과 핑퐁 메아리
+ afro:{bpm:432,beat(t,b,spb){const s=b%16,bar=Math.floor(b/16),sec=Math.floor(bar/8)%4,ch=AF[bar%4],r=ch[0],c=A.ctx,sw=(s%2?spb*.16:0)+(Math.random()-.5)*.012,T=t+sw,F=afFx(spb);
   if(s%4===0){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(46,t+.11);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.38);o.connect(g).connect(mIn);o.start(t);o.stop(t+.4)}
   noise(T,[.05,.018,.034,.02][s%4]*(sec?1:.8),'highpass',7000,.7,.045);
-  if([0,3,6,10,12].includes(s)){osc('square',mf(81),T,T+.12,env(T,.012,.002,.09));osc('square',mf(81)*1.505,T,T+.1,env(T,.006,.002,.07))}
+  if([0,3,6,10,12].includes(s)){const be=env(T,.012,.002,.09);be.connect(F.dly);osc('square',mf(81),T,T+.12,be);osc('square',mf(81)*1.505,T,T+.1,env(T,.006,.002,.07))}
   const BL=[[0,0],[3,0],[6,7],[8,12],[11,10],[14,7]].find(x=>x[0]===s);
   if(BL){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(900,T);lp.frequency.exponentialRampToValueAtTime(220,T+.18);lp.Q.value=4;lp.connect(env(T,.12,.006,spb*1.6));osc('sawtooth',mf(r+BL[1]),T,T+spb*2,lp);osc('sine',mf(r+BL[1]),T,T+spb*2,env(T,.075,.006,spb*1.6))}
-  if(s===0){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=sec===0?700:1300;lp.Q.value=.6;const g=c.createGain(),L=spb*16;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.018,t+L*.35);g.gain.exponentialRampToValueAtTime(.0001,t+L+.4);lp.connect(g).connect(mIn);
+  if(s===0){const lp=c.createBiquadFilter();lp.type='lowpass';const L=spb*16,f0=sec===0?700:1200;lp.frequency.setValueAtTime(f0,t);lp.frequency.linearRampToValueAtTime(f0*(bar%2?.6:2.2),t+L);lp.Q.value=5;const g=c.createGain();g.connect(F.verb);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.018,t+L*.35);g.gain.exponentialRampToValueAtTime(.0001,t+L+.4);lp.connect(g).connect(mIn);
    ch[1].forEach(m=>[-7,7].forEach(d=>{const o=osc('sawtooth',mf(m),t,t+L+.5,lp);o.detune.value=d}))}
-  if(sec>=1){if(s===4||s===12)noise(T,.06,'bandpass',1700,1.1,.09);
+  if(sec>=1){if(s===4||s===12)noise(T,.06,'bandpass',1700,1.1,.09);if([2,7,9,10,15].includes(s)&&Math.random()<.55)noise(T,.012+Math.random()*.01,'bandpass',1900,1.4,.05);if(bar%8===7&&s>=10&&Math.random()<.75){const f=[150,150,120,120,96,96][s-10],o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(f*1.25,T);o.frequency.exponentialRampToValueAtTime(f,T+.05);g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(.13,T+.004);g.gain.exponentialRampToValueAtTime(.0001,T+.28);o.connect(g).connect(mIn);g.connect(F.verb);o.start(T);o.stop(T+.3)}
    if(s%4===2)noise(T,.03,'highpass',8500,.8,.16);
    const CG={7:[196,.12],11:[330,.1],13:[262,.11],14:[262,.08],15:[196,.1]}[s];if(CG){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(CG[0]*1.3,T);o.frequency.exponentialRampToValueAtTime(CG[0],T+.03);g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(CG[1],T+.004);g.gain.exponentialRampToValueAtTime(.0001,T+.2);o.connect(g).connect(mIn);o.start(T);o.stop(T+.22)}
-   if(s%2===1){const v=ch[1],m=v[[2,3,1,3,2,4,3,1][(s-1)/2]%v.length]+12,src=c.createBufferSource();src.buffer=ksBuf(m,true);const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=400;src.connect(hp).connect(env(T,.07,.002,.11));src.start(T);src.stop(T+.2)}}
+   if(s%2===1){const v=ch[1],m=v[[2,3,1,3,2,4,3,1][(s-1)/2]%v.length]+12,src=c.createBufferSource();src.buffer=ksBuf(m,true);const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=400;const ge=env(T,.07,.002,.11);ge.connect(F.dly);src.connect(hp).connect(ge);src.start(T);src.stop(T+.2)}}
   if(sec>=2&&(s===6||s===14)&&(bar%2||s===14))ch[1].forEach(m=>ep(T+Math.random()*.01,m,spb*.6,.022));
-  if(sec===2&&(s%2===0?Math.random()<.22:Math.random()<.1)){afi=clamp(afi+[-2,-1,-1,1,1,2][Math.floor(Math.random()*6)],0,AFS.length-1);ep(T,AFS[afi],spb*(Math.random()<.3?3:1.2),.05)}
+  if(sec===2&&(s%2===0?Math.random()<.2:Math.random()<.08)){const p=AFS[afi];afi=clamp(afi+[-2,-1,-1,1,1,2][Math.floor(Math.random()*6)],0,AFS.length-1);organ(T,[AFS[afi]],spb*(Math.random()<.35?4:1.4),.03,F,Math.random()<.3?p:0)}
+  if(sec>=1&&(s===6||s===14)&&!(sec===2&&s===6))organ(T,ch[1].slice(0,4),spb*1.1,.009,F);
+  if(sec>=1&&bar%4===3&&s===0)organ(t,ch[1].map(m=>m+12).slice(1,4),spb*15,.012,F,0,true);
   if(sec===3&&bar%2===1&&(s===10||s===11||s===13)){const v=ch[1].slice(1,4).map(m=>m+12),dur=s===13?spb*2.4:spb*.7;v.forEach(m=>{const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=mf(m)*2.2;bp.Q.value=1.2;bp.connect(env(T,.045,.015,dur));osc('sawtooth',mf(m),T,T+dur+.1,bp)})}
   if(sec===3&&s%2===0&&Math.random()<.14){afi=clamp(afi+[-1,1,2,-2][Math.floor(Math.random()*4)],0,AFS.length-1);ep(T,AFS[afi],spb*1.5,.04)}}},
  // 한국: 장구 굿거리장단(12/8) 위에 계면조 가야금, 퉁소
