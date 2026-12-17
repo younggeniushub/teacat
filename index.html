@@ -1294,7 +1294,7 @@ const STORY=[
   `<g stroke="var(--ink)" fill="none" opacity=".45" filter="url(#dry)" stroke-linecap="round" transform="translate(-92 0)"><path d="M120 260 C118 180 124 100 122 24" stroke-width="5"/><path d="M150 260 C152 190 148 120 152 60" stroke-width="4"/><path d="M122 110 c18 -8 34 -8 50 -2 M151 150 c-16 -8 -30 -8 -44 -2" stroke-width="3"/></g>`+GRANNY},
  {t:'어느 가을, 할머니는 \'세상의 차 맛을 보고 오마\'\n하고 긴 여행을 떠났어요.',s:'다실 열쇠와 쪽지 한 장만 남기고요.',art:()=>`<g filter="url(#rough)"><rect x="150" y="40" width="240" height="170" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.6" transform="rotate(-3 270 125)"/></g><g transform="rotate(-3 270 125)"><text x="176" y="96" font-family="'Nanum Brush Script',cursive" font-size="30" fill="var(--ink)">찻물은 서두르지 말고,</text><text x="176" y="136" font-family="'Nanum Brush Script',cursive" font-size="30" fill="var(--ink)">손님은 마음으로 맞으렴.</text><text x="368" y="186" text-anchor="end" font-family="'Nanum Brush Script',cursive" font-size="26" fill="var(--ink2)">— 할머니가</text></g>`+
   `<g transform="translate(450 150) rotate(-28)" filter="url(#rough)"><circle cx="-22" r="14" fill="none" stroke="var(--seal)" stroke-width="3.2"/><circle r="20" fill="none" stroke="var(--paper2)" stroke-width="12"/><circle r="20" fill="none" stroke="var(--ink)" stroke-width="7"/><path d="M20 0 H92 M72 0 V16 M86 0 V12" stroke="var(--ink)" stroke-width="7" stroke-linecap="square"/><path d="M-10.67 -8.23 A14 14 0 0 0 -22.49 -13.99" fill="none" stroke="var(--seal)" stroke-width="3.2" stroke-linecap="round"/></g>`},
- {t:'남겨진 건 털이 먹물처럼 까만\n손녀 고양이 \'먹순이\'.',s:'주전자를 처음 잡아 보는 서툰 앞발이지만, 오늘 다시 다실 문을 열어요.',art:()=>`<rect x="0" y="222" width="600" height="38" fill="var(--ink)" opacity=".06"/><path d="M0 223 C200 219 400 226 600 221" stroke="var(--ink)" stroke-width="3" fill="none" filter="url(#rough)"/>`+catPic(300,30,.62)+`<g fill="none" stroke="var(--ink2)" stroke-width="2.4" stroke-linecap="round" opacity=".6"><path d="M440 150 c-8 -10 8 -16 0 -28 c-6 -9 4 -14 2 -20"/></g><text x="452" y="96" font-family="'Noto Serif KR',serif" font-size="24" fill="var(--seal)">할 수 있어!</text>`},
+ {t:'남겨진 건 털이 먹물처럼 까만\n손녀 고양이 \'먹순이\'.',s:'주전자를 처음 잡아 보는 서툰 앞발이지만, 오늘 다시 다실 문을 열어요.',art:()=>`<rect x="0" y="222" width="600" height="38" fill="var(--ink)" opacity=".06"/><path d="M0 223 C200 219 400 226 600 221" stroke="var(--ink)" stroke-width="3" fill="none" filter="url(#rough)"/>`+catPic(300,30,.62)+`<text x="452" y="96" font-family="'Nanum Brush Script',cursive" font-size="34" fill="var(--ink)">할 수 있어!</text>`},
  {t:'차 향기가 퍼지면 숲의 이웃들이\n하나둘 찾아올 거예요.',s:'맛있는 한 잔을 대접하면 저마다 고마운 선물을 두고 가요. 할머니 소식도 들을 수 있을지 몰라요.',art:()=>`<rect x="0" y="222" width="600" height="38" fill="var(--ink)" opacity=".06"/>`+GUESTS.filter(g=>!g.rank).map((g,i)=>{const sc=.31,x=40+i*57,y=136+(i%2)*2;return `<g transform="translate(${x} ${y}) scale(${sc}) translate(-1010 -200)" filter="url(#rough)">${guestSVG(g).replace(/ id="g[OC]"/g,'')}</g>`}).join('')+`<path d="M0 223 C200 219 400 226 600 221" stroke="var(--ink)" stroke-width="3" fill="none" filter="url(#rough)"/>`}];
 let storyI=0;
 function showStory(i){storyI=i;const S=STORY[i],last=i===STORY.length-1;
@@ -1447,7 +1447,7 @@ function hit(p){const f=TOUCH?1.35:1;
  if(Math.abs(p.x-330)<44*f&&p.y>486-20*(f-1)/.35&&p.y<598)return'jar';
  if(Math.abs(p.x-150)<62*f&&p.y>520&&p.y<610+20*(f-1)/.35)return'stove';return null}
 svg.addEventListener('pointerdown',e=>{TOUCH=e.pointerType==='touch';ensureAudio();if(STAY){const p=svgPt(e);P=p;if(cupHit(p)){aromaStart(p);try{svg.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}else if(bowlHit(p)){strikeBowl();e.preventDefault()}else if(headHit(p)){PET.down=true;petTick();e.preventDefault()}else if(kneadTap(p))e.preventDefault();else if(!napping()&&pounce(p))e.preventDefault();return}if(st.phase!=='brew')return;const p=svgPt(e);P=p;const h=hit(p);if(!h){const dg=e.target.closest&&e.target.closest('.dg');if(dg){e.preventDefault();decoStart(e,dg,p);return}if(headHit(p)){PET.down=true;petTick();e.preventDefault();return}if(pounce(p))e.preventDefault();return}e.preventDefault();
- if(h==='recipe'){FOLD=!FOLD;try{localStorage.setItem('nekoTea.fold',FOLD?'1':'0')}catch(_){}applyFold();return}if(h==='jar'){addLeaf();return}if(h==='stove'){st.fire=!st.fire;whoosh();texts.push({x:150,y:500,s:st.fire?'불을 켰어요':'불을 껐어요',t:now});return}
+ if(h==='recipe'){FOLD=!FOLD;try{localStorage.setItem('nekoTea.fold',FOLD?'1':'0')}catch(_){}applyFold();return}if(h==='jar'){addLeaf();return}if(h==='stove'){st.fire=!st.fire;whoosh();texts.push({x:150,y:500,s:st.fire?'불을 켰어요':'불을 껐어요',t:now,n:1});return}
  const o=h==='kettle'?K:h==='vessel'?V:C;o.drag=true;o.snap=false;o.away=true;drag={o,ox:o.x-p.x,oy:o.y-p.y-(TOUCH?70:0)};
  try{svg.setPointerCapture(e.pointerId)}catch(_){}});
 svg.addEventListener('pointermove',e=>{P=svgPt(e);if(drag){svg.style.cursor='grabbing';return}
@@ -1491,10 +1491,10 @@ function scoopStep(){if(SC.on){const t=now-SC.t0;
   if(!SC.added&&t>1.12){SC.added=true;leafSound(.02);const p=scoopP(),r=p.a*Math.PI/180,bx=p.x+Math.cos(r)*30,by=p.y+Math.sin(r)*30,m=vMouth();for(let i=0;i<5;i++)fly.push({t0:now+i*.03,x0:bx+rnd(-4,4),y0:by,x1:m.x+rnd(-16,16),y1:m.y+6,r:rnd(0,360),add:i<3,dur:.32,arc:6})}
   if(t>1.6)SC.on=false}
  if(!SC.on&&st.scoopQ>0&&st.phase==='brew'&&!K.drag&&!V.drag){st.scoopQ--;Object.assign(SC,{on:true,t0:now,added:false,dipped:false})}}
-function addLeaf(){if(V.leaves>=6){texts.push({x:330,y:470,s:'이미 넉넉해요',t:now});return}
- st.scoopQ=(st.scoopQ||0)+1;V.leaves++;texts.push({x:330,y:474,s:'+1술',t:now});return;const m=vMouth();
+function addLeaf(){if(V.leaves>=6){texts.push({x:330,y:470,s:'이미 넉넉해요',t:now,n:1});return}
+ st.scoopQ=(st.scoopQ||0)+1;V.leaves++;texts.push({x:330,y:474,s:'+1술',t:now,n:1});return;const m=vMouth();
  for(let i=0;i<5;i++)fly.push({t0:now+i*.05,x0:330+rnd(-8,8),y0:500,x1:m.x+rnd(-18,18),y1:m.y+6,r:rnd(0,360),add:i<3});
- texts.push({x:330,y:474,s:'+1술',t:now})}
+ texts.push({x:330,y:474,s:'+1술',t:now,n:1})}
 const LEAF={green:['M-8 0 Q-2 -3.2 8 -.5 Q0 2.4 -8 0Z','#6f7d3a'],white:['M-7 0 Q0 -3.6 7 0 Q0 3.6 -7 0Z','#cfccb8'],oolong:['M-3.8 0 A3.8 3.6 0 1 0 3.8 0 A3.8 3.6 0 1 0 -3.8 0Z','#55622f'],
  earl:['M-4 -2 L3 -3.2 L4.4 1.6 L-3 3Z','#2e2420'],puer:['M-5 -2 L1 -4 L5.4 0 L2 4 L-4.4 3Z','#3d2616'],darj:['M-7 1 Q-2 -4 3 -1 Q6 1 7.4 -1.4 Q3 3.4 -7 1Z','#7d6c3a'],jasmine:['M-3.4 0 A3.4 3.4 0 1 0 3.4 0 A3.4 3.4 0 1 0 -3.4 0Z','#7d8a4a']};
 const leafOf=()=>LEAF[st.tea&&st.tea.id]||LEAF.green;
@@ -1549,7 +1549,7 @@ function update(dt){ambStep(dt);scoopStep();
   moveSrc(K,vMouth(),dt);moveSrc(V,cMouth(),dt);
   streams=[];pK=0;pV=0;
   const fk=flowOf(K,K.water/K.cap);
-  if(fk>0&&K.water>0&&V.water<.01&&!st.dropShown&&V.g.dT<0){st.dropShown=true;texts.push({x:V.x-60,y:V.y+V.g.top-40,s:`${josa(VES[st.vt].name,'이','가')} 열을 ${-V.g.dT}° 가져가요`,t:now})}
+  if(fk>0&&K.water>0&&V.water<.01&&!st.dropShown&&V.g.dT<0){st.dropShown=true;texts.push({x:V.x-60,y:V.y+V.g.top-40,s:`${josa(VES[st.vt].name,'이','가')} 열을 ${-V.g.dT}° 가져가요`,t:now,n:1})}
   if(fk>0&&K.water>0){const amt=Math.min(K.water,Math.pow(fk,1.25)*.34*dt),tin=K.temp+V.g.dT;K.water-=amt;st.pourHeat+=K.temp*amt;st.pourAmt+=amt;
    V.temp=V.water>.001?(V.temp*V.water+tin*amt)/(V.water+amt):tin;V.water+=amt;pK=fk;fillK=V.water;
    const m=vMouth();if(V.water>1){st.spills+=V.water-1;V.water=1;oops(m.x+40);splash(m.x+(Math.random()<.5?-50:50),m.y,WATER,1)}
@@ -1858,7 +1858,7 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
  if((isIdle()&&now-lastAct>22)||napping()){for(let i=0;i<3;i++){const ph=(now*.35+i/3)%1;s+=`<text x="${(catX+70+ph*40+i*4).toFixed(1)}" y="${(210-ph*70).toFixed(1)}" font-family="'Noto Serif KR',serif" font-size="${(14+ph*11).toFixed(0)}" fill="var(--ink2)" opacity="${Math.sin(Math.PI*ph).toFixed(2)}">z</text>`}}
  for(const p of fx)s+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${p.c}" stroke="var(--ink2)" stroke-width=".8" opacity="${(1-(now-p.t)/.7).toFixed(2)}"/>`;
  for(const f of fly){const q=clamp((now-f.t0)/(f.dur||.55),0,1);if(q<=0)continue;const x=lerp(f.x0,f.x1,q),y=lerp(f.y0,f.y1,q*q)-Math.sin(Math.PI*q)*(f.arc??90);s+=leafPath(x,y,f.r+q*160,.95)}
- for(const t of texts){const q=(now-t.t)/1.3;s+=`<text x="${t.x}" y="${(t.y-q*30).toFixed(1)}" text-anchor="middle" font-family="'Noto Serif KR',serif" font-size="22.4" fill="var(--seal)" opacity="${(1-q).toFixed(2)}">${esc(t.s)}</text>`}
+ for(const t of texts){const q=(now-t.t)/1.3;s+=`<text x="${t.x}" y="${(t.y-q*30).toFixed(1)}" text-anchor="middle" ${t.n?`font-family="'Noto Serif KR',serif" font-size="19"`:`font-family="'Nanum Brush Script',cursive" font-size="32"`} fill="var(--ink)" stroke="var(--paper)" stroke-width="${t.n?4:5}" stroke-linejoin="round" paint-order="stroke" opacity="${(1-q).toFixed(2)}">${esc(t.s)}</text>`}
  el.fx.innerHTML=s+(STAY||($('#dragTip')||{}).classList?.contains('on')?'':ktag+tmp);{const u=$('#under');if(u.innerHTML!==UND)u.innerHTML=UND}UND='';$('#bfly').innerHTML=bflySVG();
  recipeChecks();mobiRender();
  const h=hint();if(h!==hintTxt){hintTxt=h;$('#hint').textContent=h}}
