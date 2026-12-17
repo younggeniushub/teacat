@@ -1708,7 +1708,7 @@ const GSTORY={
  turtle:'네 할머니와 나는 누가 더 천천히 차를 마시나 내기를 하곤 했단다.\n늘 내가 이겼지. 그 사람은 차가 식기 전에 다 마셔 버렸거든.\n너도 꼭 그렇구나.',
  squirrel:'도토리를 숨긴 곳을 자꾸 까먹어요.\n그런데 할머니가 제가 잊어버린 도토리를 주워 차를 우려 주신 적이 있어요.\n조금 떫었지만, 제 도토리라 맛있었어요!'};
 function storyCard(g){return `<p class="who">${esc(g.name)} · 세 번째 찻자리</p><p class="cele-t">이야기를 하나 들려주었어요</p><svg class="gart big" viewBox="900 160 250 330" aria-hidden="true">${guestSVG(g).replace(/ id="g[OC]"/g,'')}</svg><p class="letter">${esc(GSTORY[g.id]||'')}</p><div class="row"><button class="btn main" data-act="ok">고마워요</button></div>`}
-function ordLine(){const g=st.mode==='guest'?st.guest:null;if(!g)return'';const p=g.pref,o=[];if(p.T)o.push(`기준보다 <b>${Math.abs(p.T)}° ${p.T>0?'뜨겁게':'낮게'}</b>`);if(p.time!==1)o.push(`<b>${p.time<1?'짧게':'길게'}(×${p.time})</b>`);if(p.leaves)o.push(`찻잎 <b>${p.leaves>0?'+':''}${p.leaves}술</b>`);
+function ordLine(){const g=st.mode==='guest'?st.guest:null;if(!g)return'';const p=g.pref,o=[],dT=ideal().time-Math.round(st.tea.time*[1,1.35,1.8][st.inf||0]/5)*5;if(p.T)o.push(`<b>${Math.abs(p.T)}° ${p.T>0?'뜨겁게':'낮게'}</b>`);if(dT)o.push(`<b>${fmtI(Math.abs(dT))} ${dT<0?'짧게':'길게'}</b>`);if(o.length)o[0]='기준보다 '+o[0];if(p.leaves)o.push(`찻잎 <b>${p.leaves>0?'+':''}${p.leaves}술</b>`);
  return `<p class="ordl"><span class="ord">주문서</span>“${esc(g.order.replace('\n',' '))}”${o.length?` → ${o.join(', ')}`:''}</p>`}
 function resTable(R){const t=st.tea,g=st.mode==='guest'?st.guest:null,p=g?g.pref:null,ord=x=>`<span class="ord">주문</span>${esc(g.want)} → ${x}`,mul=[1,1.35,1.8][st.inf||0];
  const baseT=Math.round(t.time*mul/5)*5,col=r=>r>=.9?'var(--ok)':r>=.6?'#b89a4a':'var(--warn)';
@@ -1716,7 +1716,7 @@ function resTable(R){const t=st.tea,g=st.mode==='guest'?st.guest:null,p=g?g.pref
  const [hw]=heatOf(R.loss);
  const rows=[
   row('물 온도',R.n?`다관 안 평균 ${Math.round(R.T)}°`:'—',`기준 ${t.lo}–${t.hi}°`+(p&&p.T?` · ${ord(`${R.I.lo}–${R.I.hi}°`)}`:''),R.parts[0],26),
-  row('우리는 시간',R.n&&R.tm>0?fmt(R.tm):'—',`기준 ${fmtI(baseT)}`+(st.inf?` (${['','두','세'][st.inf]} 번째 잔 ×${mul})`:'')+(p&&p.time!==1?` · ${ord(fmtI(R.I.time))}`:''),R.parts[1],26),
+  row('우리는 시간',R.n&&R.tm>0?fmt(R.tm):'—',`기준 ${fmtI(baseT)}`+(st.inf?` (${['','두','세'][st.inf]} 번째 잔은 ${fmtI(baseT-Math.round(t.time/5)*5)} 더)`:'')+(p&&p.time!==1?` · ${ord(fmtI(R.I.time))}`:''),R.parts[1],26),
   row('찻잎',`${R.n}술`,`기준 ${t.leaves}술`+(p&&p.leaves?` · ${ord(R.I.leaves+'술')}`:''),R.parts[2],14),
   row('다관 물',`${Math.round(Math.min(R.W,1)*100)}%${st.spills>.01?' · 넘침':''}`,'8부 이상 넉넉히',R.parts[3],12),
   row('잔 채움',`${Math.round(Math.min(R.f,1)*100)}%`,'7–9부',R.parts[4],12),
@@ -1802,7 +1802,7 @@ function infoCard(grp,k){const fitL=(lv,txt)=>`<div><span class="tag t-${lv==='b
   const fans=GUESTS.filter(g=>g.tea===k&&(g.rank||0)<=(REC.ilpum||0)).map(g=>g.name);
   const art=`<svg viewBox="0 0 440 170" aria-hidden="true"><rect width="440" height="170" fill="#efe3c9"/><path d="M0 128 C60 102 110 118 160 100 C220 78 270 108 330 88 C380 72 410 84 440 78 V170 H0Z" fill="#dcc79c"/><path d="M0 146 C80 128 150 144 230 128 C300 116 370 134 440 124 V170 H0Z" fill="#cbb07c"/><circle cx="250" cy="40" r="18" fill="none" stroke="var(--ink)" stroke-width="2.2"/><g transform="translate(160 118) scale(1.25)">${cupSVG('baekja',1)}<ellipse cx="0" cy="-17" rx="37" ry="4.6" fill="${t.color}" opacity=".95"/></g><g transform="translate(292 108) scale(.68)">${leafPlate(k)}</g></svg>`;
   return `<div class="ic-art">${art}</div><div class="ic-head"><div><h3>${esc(t.name)}</h3><p>${esc(t.sub)}</p></div><div class="ic-seal"><i>${t.han}</i></div></div><p class="ic-line">${esc(line)}</p>`+
-   `<table><tr><td>분류</td><td>${esc(cls)}</td></tr><tr><td>산지</td><td>${esc(orig)}</td></tr><tr><td>물 온도</td><td><b>${t.lo} – ${t.hi}°</b></td></tr><tr><td>우리는 시간</td><td><b>${fmtI(t.time)}</b> <small style="color:var(--ink2)">· 두 번째 ×1.35 · 세 번째 ×1.8</small></td></tr><tr><td>찻잎 양</td><td><b>${t.leaves}술</b></td></tr><tr><td>찻빛 (수색)</td><td><span class="sw" style="background:${t.color}"></span>${esc(cn)}</td></tr></table>`+
+   `<table><tr><td>분류</td><td>${esc(cls)}</td></tr><tr><td>산지</td><td>${esc(orig)}</td></tr><tr><td>물 온도</td><td><b>${t.lo} – ${t.hi}°</b></td></tr><tr><td>우리는 시간</td><td><b>${fmtI(t.time)}</b> <small style="color:var(--ink2)">· 두 번째 잔 ${fmtI(Math.round(t.time*1.35/5)*5-t.time)} 더 · 세 번째 잔 ${fmtI(Math.round(t.time*1.8/5)*5-t.time)} 더</small></td></tr><tr><td>찻잎 양</td><td><b>${t.leaves}술</b></td></tr><tr><td>찻빛 (수색)</td><td><span class="sw" style="background:${t.color}"></span>${esc(cn)}</td></tr></table>`+
    `<p class="ic-sec">차와 다기의 조화</p><div class="ic-fit">${best.length?fitL('best',best.map(v=>VES[v].name).join(' · ')):''}${mid.length?fitL('mid',mid.map(v=>VES[v].name).join(' · ')):''}${warn.length?fitL('warn',warn.map(v=>VES[v].name).join(' · ')):''}</div>`+
    `<div class="ic-foot"><span>${fans.length?`<span class="ick">좋아하는 손님</span><em>${fans.map(esc).join(' · ')}</em>`:esc(t.flavor)}</span></div>`}
  if(grp==='vt'){const v=VES[k],I=VINFO[k],pr=v.pair||{good:[],bad:[]},ts=TEAS.filter(unlocked),nm=a=>a.map(t=>t.name).join(' · ');
