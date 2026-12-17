@@ -62,9 +62,11 @@ input[type=range]{width:90px;accent-color:var(--ink)}
 .hint{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto;padding:12px max(3vw,16px) 14px}
 #hint{font:400 19px/1.3 var(--brush);margin:0;flex:1 1 420px;color:var(--ink);padding:7px 14px 7px 12px;border-left:4px solid var(--seal);border-radius:3px 10px 10px 3px;background:var(--paper);box-shadow:2px 2px 0 color-mix(in srgb,var(--ink) 9%,transparent)}
 #hint.pulse{animation:hintIn 1.6s ease-out}
+body>#hint{width:max-content;max-width:min(94%,980px);margin:4px auto 8px;flex:none}
+.stage>#hint{margin:8px 0 2px}
 @keyframes hintIn{0%,30%{background:color-mix(in srgb,var(--seal) 16%,var(--paper))}100%{background:var(--paper)}}
 @media(prefers-reduced-motion:reduce){#hint.pulse{animation:none}}
-.hint .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hint .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
 #goal{font-size:14px;color:var(--ink2);white-space:nowrap}
 #setup{font-size:15px;font-weight:700;white-space:nowrap}
 .btn{border:1.5px solid var(--ink);background:transparent;border-radius:6px;padding:8px 16px;min-height:44px;cursor:pointer}
@@ -374,9 +376,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 /* 큰 모니터: 화면 높이에 맞춰 찻자리와 위아래 줄을 함께 넓혀요 */
 @media (min-width:1000px) and (min-height:521px){
- :root{--W:min(96vw,calc((100svh - 140px)*1.739),2000px)}
+ :root{--W:min(96vw,calc((100svh - 210px)*1.739),2000px)}
  .bar,.stage,.hint{max-width:max(1240px,var(--W))}
- #stage{width:min(100%,calc((100svh - 140px)*1.739))}
+ #stage{width:min(100%,calc((100svh - 210px)*1.739))}
 }
 /* 휴대폰: 처음 고르는 화면에서는 위쪽 버튼 줄을 숨기고, 선물 칸을 작게 */
 @media (max-width:700px),(max-height:520px){
@@ -1357,6 +1359,8 @@ function showStory(i){storyI=i;const S=STORY[i],last=i===STORY.length-1;
  `<div class="dots" aria-hidden="true">${STORY.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`+
  `<div class="row"><button class="btn sm" data-act="skip">${last?'':'건너뛰기'}</button><button class="btn main" data-act="next">${last?'다실 문 열기':'다음'}</button></div>`;
  $('#storyCard').querySelector('[data-act=skip]').hidden=last;$('#storyCard .row').style.justifyContent=last?'flex-end':'';showOv('story');{const c=$('#storyCard');if(i===0||!c.style.minHeight){if(i===0)c.style.minHeight='';const h=c.offsetHeight;if(h&&i===0){c.style.minHeight=h+'px';c.dataset.w=innerWidth}}}$('#storyCard').querySelector('[data-act=next]').focus()}
+/* 안내 문구: 찻자리 화면 바로 위(세로 휴대폰은 그림 바로 아래, 가로 휴대폰은 오른쪽 칸) */
+{const mq=matchMedia('(orientation:landscape) and (max-height:520px)'),mp=matchMedia('(orientation:portrait) and (max-width:700px)'),place=()=>{const h=$('#hint');if(mq.matches)$('.hint').prepend(h);else if(mp.matches)$('#stage').after(h);else $('.stage').before(h)};place();mq.addEventListener('change',place);mp.addEventListener('change',place);addEventListener('resize',place)}
 addEventListener('resize',()=>{const c=$('#storyCard');if(c&&c.dataset.w&&+c.dataset.w!==innerWidth){c.style.minHeight='';c.dataset.w=''}});
 $('#story').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
  if(b.dataset.act==='next'&&storyI<STORY.length-1){showStory(storyI+1);return}
