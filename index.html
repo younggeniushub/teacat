@@ -1460,7 +1460,7 @@ function showResult(){const R=st.result,TR=TIERS[R.tier];st.phase='result';let v
  `<details class="rs-tab"${RESOPEN?' open':''}><summary><span>채점표</span><small>무엇이 잘 됐는지 하나씩 살펴봐요</small></summary>${resTable(R)}</details>`+
  `<section class="rs-log"><h3>${myName?esc(myName)+'의':'나의'} 찻자리</h3>`+
  (rkUp?`<p class="ilp">새 칭호 「${rankOf(REC.ilpum)[1]}」를 얻었어요.</p>`:'')+
- (vis?`<p class="bond">${esc(josa(st.guest.name,'과','와'))} ${vis}번째 찻자리<span aria-hidden="true">${'♥'.repeat(Math.min(vis,5))}${'♡'.repeat(5-Math.min(vis,5))}</span></p>`:'')+
+ (vis?`<p class="bond">${esc(josa(st.guest.name,'과','와'))} ${vis}번째 만남<span aria-hidden="true">${'♥'.repeat(Math.min(vis,5))}${'♡'.repeat(5-Math.min(vis,5))}</span></p>`:'')+
  `<ul class="rs-nums"><li><span>${esc(st.tea.name)} 최고 점수</span><b>${REC.best[st.tea.id]}점</b></li><li><span>지금까지 우린 차</span><b>${REC.cups}잔</b></li><li><span>일품</span><b>${REC.ilpum||0}잔</b></li><li><span>선물</span><b>${REC.gifts.length}/${COLL.length}</b></li></ul><dl class="rs-goal">${(nx=>nx?`<div><dt>다음 칭호</dt><dd>「${nx[1]}」까지 일품 ${nx[0]-(REC.ilpum||0)}잔</dd></div>`:'')(nextRank(REC.ilpum||0))}<div class="rg-f"><dt>숲의 찻자리</dt><dd id="resForest"></dd></div></dl></section>`+
  `<div class="share" id="share" hidden><p class="sh-t">친구에게 보낼 글</p><textarea id="shareTxt" readonly rows="6"></textarea><p class="sh-s" id="shareMsg" aria-live="polite"></p><p class="sh-s"><button class="btn sm" id="shareImg" hidden>사진 저장하기</button></p></div>`+
  `<div class="res-act">${st.inf<2&&R.n?`<button class="btn" data-act="steep">같은 찻잎으로 ${['두','세'][st.inf]} 번째 잔 우리기</button>`:''}<button class="btn main" data-act="again">${st.mode==='guest'?'다음 손님 맞이':'새 찻잎으로 한 잔 더'}</button>`+
