@@ -170,7 +170,9 @@ input[type=range]{width:90px;accent-color:var(--ink)}
 .sw{display:inline-block;width:42px;height:13px;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:7px;border-radius:7px}
 .ic-sec{margin:0;border-top:2px solid var(--ink);padding:8px 16px 3px;font-size:12px;letter-spacing:.12em;color:var(--ink2)}
 .ic-fit{padding:2px 16px 10px;display:grid;gap:6px}.ic-fit div{display:flex;gap:9px;align-items:baseline;font-size:14px}.ic-fit .tag{flex:none;width:40px;text-align:center}
-.ic-foot{border-top:2px solid var(--ink);padding:9px 16px;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;gap:10px;align-items:center}.ic-foot em{font-style:normal;color:var(--ink);font-weight:700}.ick{display:inline-block;margin-right:10px;padding-right:10px;border-right:1.5px solid var(--line)}
+.ic-foot{border-top:2px solid var(--ink);padding:9px 16px;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;gap:10px;align-items:center}.ic{position:relative}.ic-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:1.6px solid var(--ink);background:var(--paper);color:var(--ink);font:400 22px/1 serif;cursor:pointer;display:grid;place-items:center;padding:0 0 2px;z-index:1}.ic-x:hover{color:var(--seal);border-color:var(--seal)}
+.ic-nav{border-top:2px solid var(--ink);padding:10px 12px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.ic-nav span{font-size:12.5px;color:var(--ink2);text-align:center}.ic-nav button:first-child{justify-self:start}.ic-nav button:last-child{justify-self:end}.ic-nav .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic-foot em{font-style:normal;color:var(--ink);font-weight:700}.ick{display:inline-block;margin-right:10px;padding-right:10px;border-right:1.5px solid var(--line)}
 .meters{display:grid;gap:9px;margin:20px 0 6px}
 .m{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
 .m i{display:block;height:8px;border-radius:4px;background:var(--paper2);overflow:hidden}
@@ -1700,9 +1702,14 @@ function infoCard(grp,k){const fitL=(lv,txt)=>`<div><span class="tag t-${lv==='b
  return `<div class="ic-art"><svg viewBox="-90 -52 180 96" aria-hidden="true">${cupSVG(k,1)}</svg></div><div class="ic-head"><div><h3>${esc(c.name)}</h3><p>${esc(I.orig)}</p></div><div class="ic-seal"><i>${I.han}</i></div></div><p class="ic-line">${esc(I.line)}</p>`+
   `<table><tr><td>재질</td><td>${esc(I.mat)}</td></tr><tr><td>열 보존</td><td>${dots(...I.heat)}</td></tr><tr><td>찻빛 (수색)</td><td>${dots(...I.see)}</td></tr><tr><td>크기</td><td>${dots(...I.size)}</td></tr></table>`+
   `<p class="ic-sec">어울리는 자리</p><div class="ic-fit">${fitL('best',esc(f.bt))}${f.wt?fitL('warn',esc(f.wt)):''}</div>`}
-function openInfo(grp,k){const o=$('#info');o.innerHTML=`<div class="ic">${infoCard(grp,k)}<div class="ic-foot" style="justify-content:flex-end"><button class="btn sm" data-x>닫기</button></div></div>`;o.hidden=false;o.querySelector('[data-x]').focus()}
-$('#info').addEventListener('click',e=>{if(e.target.id==='info'||e.target.closest('[data-x]'))$('#info').hidden=true});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#info').hidden){$('#info').hidden=true;e.stopPropagation()}},true);
+function infoList(grp){return grp==='tea'?TEAS.filter(unlocked).map(t=>t.id):Object.keys(grp==='vt'?VES:CUPS).filter(k=>unlocked((grp==='vt'?VES:CUPS)[k]))}
+function openInfo(grp,k,focus){const o=$('#info'),L=infoList(grp),i=Math.max(0,L.indexOf(k)),n=L.length,nm=j=>{const x=L[(j+n)%n];return grp==='tea'?TEAS.find(t=>t.id===x).name:(grp==='vt'?VES:CUPS)[x].name};
+ o.dataset.g=grp;o.dataset.k=k;
+ o.innerHTML=`<div class="ic"><button class="ic-x" data-x aria-label="닫기">×</button>${infoCard(grp,k)}<div class="ic-nav">${n>1?`<button class="btn sm" data-nav="-1" aria-label="이전: ${esc(nm(i-1))}">‹ ${esc(nm(i-1))}</button><span>${i+1} / ${n}</span><button class="btn sm" data-nav="1" aria-label="다음: ${esc(nm(i+1))}">${esc(nm(i+1))} ›</button>`:`<span></span><button class="btn sm" data-x>닫기</button>`}</div></div>`;
+ o.hidden=false;(o.querySelector(focus?`[data-nav="${focus}"]`:'[data-nav="1"]')||o.querySelector('[data-x]')).focus()}
+function stepInfo(d){const o=$('#info'),L=infoList(o.dataset.g),i=L.indexOf(o.dataset.k);openInfo(o.dataset.g,L[(i+d+L.length)%L.length],String(d))}
+$('#info').addEventListener('click',e=>{const nv=e.target.closest('[data-nav]');if(nv){stepInfo(+nv.dataset.nav);return}if(e.target.id==='info'||e.target.closest('[data-x]'))$('#info').hidden=true});
+addEventListener('keydown',e=>{if($('#info').hidden)return;if(e.key==='Escape'){$('#info').hidden=true;e.stopPropagation()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){stepInfo(e.key==='ArrowLeft'?-1:1);e.preventDefault();e.stopPropagation()}},true);
 function tasteHTML(R){const fl=st.tea.flavor,lead=R.notes.includes(fl)?fl:['향긋하고 깊은 한 잔이었어요.','따뜻하고 기분 좋은 한 잔이었어요.','소박하지만 마음이 편안해지는 한 잔이었어요.','아직 서툴지만 정성은 가득 담았어요.'][R.tier];
  return `<p class="taste-l">${esc(lead)}</p><ul class="taste-n">${R.notes.filter(n=>n!==fl).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`}
 
