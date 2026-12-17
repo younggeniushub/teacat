@@ -1354,7 +1354,8 @@ function evaluate(){
  return{avg:Math.abs(tm-st.steepLast)>2,sc,tier,notes,I,T,tm,n,f,W,tempS,timeS,leafS,waterS,fillS,serveS,serveT,loss,hot,parts,base:Math.round(base),pen,vfit,vp,cf,cp,spec,wp,say,wrong}}
 const HEART='M0 4 C-5 -4 -13 1 -9 8 C-6 12 -2 15 0 17 C2 15 6 12 9 8 C13 1 5 -4 0 4 Z';
 function fixV(h){const pr=document.createElement('i');document.body.appendChild(pr);const out=h.replace(/var\(--(sleeve|robe2|hb|hb2|hbt|hf)\)/g,m=>{pr.style.color='';pr.style.color=m;return getComputedStyle(pr).color});pr.remove();return out}
-function photoSVG(R){const t=R.tier,TR=TIERS[t],guest=st.mode==='guest',cx=guest?230:320,s=.68;
+function photoSVG(R){return photoRaw(R).replace(/ filter="url\(#(?:wash|dry|rough|sumi|grain|inkdrop)\)"/g,'')}
+function photoRaw(R){const t=R.tier,TR=TIERS[t],guest=st.mode==='guest',cx=guest?230:320,s=.68;
  const c=$('#cat').cloneNode(true);c.querySelectorAll('filter,#eyesO,#eyesC').forEach(n=>n.remove());c.querySelectorAll('[id]').forEach(n=>{n.removeAttribute('transform');n.removeAttribute('id')});
  const f=$('#catFront').cloneNode(true);f.querySelectorAll('[id]').forEach(n=>{n.removeAttribute('transform');n.removeAttribute('style');n.removeAttribute('id')});[c,f].forEach(n=>n.querySelectorAll('.cuff').forEach(q=>q.removeAttribute('class')));
  const happy=t<=1;
