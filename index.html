@@ -767,6 +767,11 @@ function organ(t,ms,dur,v,F,from,swell){const c=A.ctx,g=c.createGain(),end=t+dur
  g.connect(lp).connect(trem).connect(pan);pan.connect(mIn);const sd=c.createGain();sd.gain.value=.5;pan.connect(sd);sd.connect(F.dly);sd.connect(F.verb);
  ms.forEach(m=>[[.5,.55],[1,1],[1.5,.5],[2,.45],[3,.22],[4,.18]].forEach(([k,a])=>{const o=c.createOscillator();o.type='sine';const f=mf(m)*k;if(from){o.frequency.setValueAtTime(mf(from)*k,t);o.frequency.exponentialRampToValueAtTime(f,t+.09)}else o.frequency.value=f;vb.connect(o.detune);const og=c.createGain();og.gain.value=a;o.connect(og).connect(g);o.start(t);o.stop(end)}));
  if(!swell)noise(t,v*1.2,'bandpass',2400,1,.012)}
+// 캐롤: 글로켄슈필 선율, 썰매 방울, 피치카토 베이스, 첼레스타 화음 (새로 지은 선율)
+const CRM=[[0,76,2],[2,79,2],[4,81,2],[6,79,2],[8,76,3],[11,74,1],[12,72,4],[16,77,2],[18,81,2],[20,84,2],[22,81,2],[24,79,6],[32,76,2],[34,79,2],[36,81,2],[38,79,2],[40,77,2],[42,76,2],[44,74,2],[46,76,2],[48,72,2],[50,74,2],[52,76,2],[54,79,2],[56,72,6]],
+ CRC=[['C','C'],['Am','Am'],['F','F'],['G','G'],['C','C'],['Dm','G'],['F','G'],['C','C']],CRK={C:[48,[60,64,67]],Am:[45,[60,64,69]],F:[41,[60,65,69]],G:[43,[59,62,67]],Dm:[38,[62,65,69]]};
+function glock(t,m,v){const f=mf(m);osc('sine',f,t,t+1.6,env(t,v,.002,1.4));osc('sine',f*2.76,t,t+.5,env(t,v*.32,.002,.4));osc('sine',f*5.4,t,t+.2,env(t,v*.12,.001,.15))}
+function jingle(t,v){noise(t,v,'highpass',7500,.7,.06);for(let i=0;i<3;i++){const tt=t+Math.random()*.03;osc('sine',rnd(5200,8400),tt,tt+.12,env(tt,v*.35,.001,.1))}}
 const GEN={
  jazz:{bpm:84,beat(t,b,spb){const bar=Math.floor(b/4)%8,bt=b%4,[r,v]=JP[bar],nr=JP[(bar+1)%8][0],sw=spb*.66;
   let bm=bt===0?r:bt===1?r+(Math.random()<.5?7:4):bt===2?r+(Math.random()<.5?12:7):nr+(Math.random()<.5?1:-1);if(bm>52)bm-=12;bass(t,bm,spb*.95,.24);
@@ -798,6 +803,14 @@ const GEN={
   if(sec>=1&&bar%4===3&&s===0)organ(t,ch[1].map(m=>m+12).slice(1,4),spb*15,.012,F,0,true);
   if(sec===3&&bar%2===1&&(s===10||s===11||s===13)){const v=ch[1].slice(1,4).map(m=>m+12),dur=s===13?spb*2.4:spb*.7;v.forEach(m=>{const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=mf(m)*2.2;bp.Q.value=1.2;bp.connect(env(T,.045,.015,dur));osc('sawtooth',mf(m),T,T+dur+.1,bp)})}
   if(sec===3&&s%2===0&&Math.random()<.14){afi=clamp(afi+[-1,1,2,-2][Math.floor(Math.random()*4)],0,AFS.length-1);ep(T,AFS[afi],spb*1.5,.04)}}},
+ carol:{bpm:216,beat(t,b,spb){const st8=b%128,half=st8>=64,s=st8%64,bar=Math.floor(s/8),q=s%8,ch=CRK[CRC[bar][q<4?0:1]],c=A.ctx;
+  jingle(t,q%4===2?.045:.02);if(q===7&&Math.random()<.5)jingle(t+spb*.5,.015);
+  if(q===0||q===4){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(env(t,.2,.004,.35));osc('triangle',mf(ch[0]+(q===4&&CRC[bar][0]===CRC[bar][1]?7:0)),t,t+.45,lp);osc('sine',mf(ch[0]+(q===4&&CRC[bar][0]===CRC[bar][1]?7:0)),t,t+.45,env(t,.12,.004,.35))}
+  if(q===2||q===6)ch[1].forEach((m,i)=>osc('sine',mf(m+12),t+i*.012,t+.6,env(t+i*.012,.018,.003,.5)));
+  if(q===0){const g=c.createGain(),L=spb*8;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.012,t+L*.4);g.gain.exponentialRampToValueAtTime(.0001,t+L+.3);g.connect(mIn);ch[1].forEach(m=>{const o=osc('sine',mf(m),t,t+L+.4,g);o.detune.value=Math.random()*8-4})}
+  const n=CRM.find(x=>x[0]===s);if(n){if(!half)glock(t,n[1],.075);else{ep(t,n[1]-12,spb*n[2]*.9,.06);glock(t,n[1]+12,.018)}}
+  if(half&&(q===3||q===7)&&!n&&Math.random()<.6)glock(t,ch[1][Math.floor(Math.random()*3)]+12,.03);
+  if(half&&s===63)for(let i=0;i<7;i++)glock(t+i*.05,[96,93,91,88,86,84,79][i],.03)}},
  // 한국: 장구 굿거리장단(12/8) 위에 계면조 가야금, 퉁소
  gayageum:{bpm:204,beat(t,b,spb){const p=b%12,cyc=Math.floor(b/12),pat=JG[p];if(pat)jg(t,pat,cyc%4===3&&p>8?1.15:1);
   if(p===0)gpluck(t,cyc%2?47:40,.3,{vib:.9});
@@ -827,7 +840,7 @@ const GEN={
    wind(t,m,spb*(p===0?2.6:1.6),.045,{breath:.25,buzz:.3,nf:2.4,nq:2,tri:.25,vr:6,vdepth:.009,vd:.25,scoop:2,scoopT:.06,chiff:1.2,att:.05,rel:.3})}}}};
 function tick(){if(!A.ctx||A.genre==='off')return;const G=GEN[A.genre],spb=60/G.bpm;if(seq.next<A.ctx.currentTime)seq.next=A.ctx.currentTime+.05;
  while(seq.next<A.ctx.currentTime+.35){try{G.beat(seq.next,seq.beat,spb)}catch(e){}seq.next+=spb;seq.beat++}}
-const BGMS=[['gayageum','가야금·퉁소','한국 · 장구 굿거리장단에 맞춘 가야금 농현과 퉁소'],['shaku','샤쿠하치','일본 · 박자 없이 흐르는 숨결, 고토와 맑은 린 소리'],['guqin','고금·고쟁','중국 · 쇠줄 고쟁의 글리산도와 트레몰로, 밝은 디즈'],['jazz','재즈','카페처럼 느긋한 피아노 재즈'],['classic','클래식','조용한 피아노 독주'],['afro','★테크노★','디트로이트 테크노와 아프로비트가 섞인 춤추는 찻자리'],['off','끄기','음악 없이 물소리만']];
+const BGMS=[['gayageum','가야금·퉁소','한국 · 장구 굿거리장단에 맞춘 가야금 농현과 퉁소'],['shaku','샤쿠하치','일본 · 박자 없이 흐르는 숨결, 고토와 맑은 린 소리'],['guqin','고금·고쟁','중국 · 쇠줄 고쟁의 글리산도와 트레몰로, 밝은 디즈'],['jazz','재즈','카페처럼 느긋한 피아노 재즈'],['classic','클래식','조용한 피아노 독주'],['afro','★테크노★','디트로이트 테크노와 아프로비트가 섞인 춤추는 찻자리'],['carol','★캐롤★','썰매 방울과 글로켄슈필이 반짝이는 겨울 찻자리'],['off','끄기','음악 없이 물소리만']];
 function setGenre(g){if(!GEN[g]&&g!=='off')g='guqin';A.genre=g;try{localStorage.setItem('nekoTea.music',g)}catch(e){}
  document.querySelectorAll('.bgmo').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));$('#bgmName').textContent=BGMS.find(x=>x[0]===g)[1];updMute();
  if(A.ctx){mIn.gain.setTargetAtTime(g==='off'?0:A.vol,A.ctx.currentTime,.2);seq.beat=0;seq.next=A.ctx.currentTime+.3}}
@@ -891,6 +904,15 @@ const OUTFITS={
    `<path d="M568 307 L598 356 M632 307 L606 345" stroke="var(--paper)" stroke-width="3.5" stroke-linecap="round" opacity=".9"/></g>`,
   hat:`<g filter="url(#dry)"><path d="M560 206 L565 170 C580 160 620 160 635 170 L640 206 C620 200 580 200 560 206 Z" fill="#2b2723" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M567 176 C585 170 615 170 633 176" stroke="var(--paper)" stroke-width="1.6" opacity=".35" fill="none"/></g>`,
   cuff:sd=>{const x=sd<0?516:624;return `<path d="M${x-4} 458 H${x+62} L${x+60} 471 H${x-2} Z" fill="#2b2723" stroke="var(--ink)" stroke-width="2"/>`}},
+ xmas:{name:'★산타★',sub:'빨간 산타 옷에 하얀 털, 방울 모자',sw:['#c8352e','#fbf6ec'],sleeve:'#c8352e',robe2:'#c8352e',
+  robe:robeBase('#c8352e')+`<path d="M520 356 C510 396 512 436 516 470 M684 356 C694 396 692 436 688 470" fill="none" stroke="#8f201b" stroke-width="3" opacity=".5"/>`+
+   `<path d="M600 312 L600 470" fill="none" stroke="var(--ink)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 312 L600 470" fill="none" stroke="#fbf6ec" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=".1 6.7"/><path d="M600 312 L600 470" fill="none" stroke="#fbf6ec" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`+`<path d="M552 306 C576 318 624 318 648 306" fill="none" stroke="var(--ink)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M552 306 C576 318 624 318 648 306" fill="none" stroke="#fbf6ec" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=".1 5.9"/><path d="M552 306 C576 318 624 318 648 306" fill="none" stroke="#fbf6ec" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`+band('M466 432 C540 444 660 444 734 432',14,'#1f1d1c')+
+   `<g stroke="var(--ink)" stroke-width="2.2"><rect x="584" y="426" width="32" height="24" rx="4" fill="#e2b445"/><rect x="592" y="432" width="16" height="12" rx="2" fill="#1f1d1c"/></g>`+
+   `<g fill="#1f1d1c"><circle cx="600" cy="390" r="3.4"/><circle cx="600" cy="465" r="3.4"/></g>`,
+  hat:`<g><path d="M548 204 C556 168 582 146 612 142 C646 140 684 156 700 190 C690 188 680 186 672 186 C664 176 650 168 636 170 C650 182 656 194 654 204 Z" fill="#c8352e" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"/>`+
+   `<path d="M566 176 C584 158 612 152 640 158" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" opacity=".3"/>`+
+   `<path d="M542 206 C570 196 630 196 658 206" fill="none" stroke="var(--ink)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M542 206 C570 196 630 196 658 206" fill="none" stroke="#fbf6ec" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=".1 6.7"/><path d="M542 206 C570 196 630 196 658 206" fill="none" stroke="#fbf6ec" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`+`<circle cx="702" cy="196" r="12" fill="#fbf6ec" stroke="var(--ink)" stroke-width="2.4"/><circle cx="698" cy="192" r="4" fill="#fff" opacity=".8"/></g>`,
+  cuff:sd=>{const x=sd<0?516:624;return `<path d="M${x} 463 H${x+58}" fill="none" stroke="var(--ink)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M${x} 463 H${x+58}" fill="none" stroke="#fbf6ec" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=".1 5.9"/><path d="M${x} 463 H${x+58}" fill="none" stroke="#fbf6ec" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`}},
  de:{name:'★베를린식★',sub:'광택 나는 검은 가죽 코트에 목폴라, 고양이 눈 선글라스',sw:['#1f1d1c','#2f4b55'],sleeve:'#1f1d1c',robe2:'#1f1d1c',
   robe:robeBase('#1f1d1c')+`<g filter="url(#dry)">`+
    `<path d="M500 352 C488 396 490 440 497 472 M532 330 C522 360 520 392 524 420 M688 344 C708 388 708 434 700 470 M664 326 C676 356 680 384 678 410" fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round" opacity=".3"/>`+
@@ -1112,7 +1134,7 @@ function anchorPop(p,b){if(!p||!b)return;if(LAND.matches||!b.offsetParent){p.sty
  const l=Math.max(8,Math.min(r.left-B.left,B.width-p.offsetWidth-8));p.style.right='auto';p.style.left=l+'px';p.style.top=(r.bottom-B.top+8)+'px'}
 const bgmOpen=o=>{$('#bgmPop').hidden=!o;$('#bgmBtn').setAttribute('aria-expanded',o);if(o){robeOpen(false);anchorPop($('#bgmPop'),$('#bgmBtn'))}};
 const robeOpen=o=>{$('#robePop').hidden=!o;$('#robeBtn').setAttribute('aria-expanded',o);if(o){bgmOpen(false);anchorPop($('#robePop'),$('#robeBtn'))}};
-$('#robeList').innerHTML=['kr','jp','cn','de'].map(k=>{const O=OUTFITS[k];return `<button class="bgmo rb" data-o="${k}" aria-pressed="false"><svg viewBox="0 0 54 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="${O.sw[0]}" stroke="var(--ink)" stroke-width="1.6"/><circle cx="40" cy="23" r="9" fill="${O.sw[1]}" stroke="var(--ink)" stroke-width="1.6"/></svg><b>${O.name}</b><small>${O.sub}</small></button>`}).join('');
+$('#robeList').innerHTML=['kr','jp','cn','de','xmas'].map(k=>{const O=OUTFITS[k];return `<button class="bgmo rb" data-o="${k}" aria-pressed="false"><svg viewBox="0 0 54 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="${O.sw[0]}" stroke="var(--ink)" stroke-width="1.6"/><circle cx="40" cy="23" r="9" fill="${O.sw[1]}" stroke="var(--ink)" stroke-width="1.6"/></svg><b>${O.name}</b><small>${O.sub}</small></button>`}).join('');
 $('#robeBtn').onclick=e=>{e.stopPropagation();robeOpen($('#robePop').hidden)};
 $('#robeList').onclick=e=>{const b=e.target.closest('.bgmo');if(!b)return;wear(b.dataset.o);robeOpen(false)};
 $('#bgmBtn').onclick=e=>{e.stopPropagation();bgmOpen($('#bgmPop').hidden)};
