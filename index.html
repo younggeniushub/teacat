@@ -925,7 +925,7 @@ function setupRound(keep){
 function subTxt(t){const x=62+t.name.length*30,p=t.sub.split(' · '),f="font:13px 'Gowun Batang',serif";
  if(x+t.sub.length*13<=256||p.length<2)return `<text x="${x}" y="104" style="${f}" fill="var(--ink2)">${esc(t.sub)}</text>`;
  return `<text x="${x}" y="88" style="${f}" fill="var(--ink2)">${esc(p[0])}</text><text x="${x}" y="104" style="${f}" fill="var(--ink2)">${esc(p.slice(1).join(' · '))}</text>`}
-function pourT(){const I=ideal(),g=VES[st.vt],c=Math.round(-g.dT+(I.T-20)*g.cool*(I.time/TS)/2);return{c,lo:Math.min(100,I.lo+c),hi:Math.min(100,I.hi+c)}}
+function pourT(){const I=ideal(),g=VES[st.vt],c=Math.round((I.T-20)*g.cool*(I.time/TS)/2);return{c,lo:Math.min(100,I.lo+c),hi:Math.min(100,I.hi+c)}}
 function buildRecipe(){const I=ideal(),t=st.tea,g=st.mode==='guest'?st.guest:null,P=pourT();st.rcPrev=[];
  const rows=[['찻잎',`${I.leaves}술`],['주전자',P.lo>=100?'펄펄 끓는 물':`${P.lo}~${P.hi}°`],['물 붓기','다관 8할 이상'],['다관 온도',`${I.lo}~${I.hi}°`],['우리기',fmtI(I.time)],['따르기','잔 7~9할']];st.rcRows=rows;
  const B="font-family=\"'Noto Serif KR',serif\"";
@@ -1551,8 +1551,7 @@ function update(dt){ambStep(dt);scoopStep();
   moveSrc(K,vMouth(),dt);moveSrc(V,cMouth(),dt);
   streams=[];pK=0;pV=0;
   const fk=flowOf(K,K.water/K.cap);
-  if(fk>0&&K.water>0&&V.water<.01&&!st.dropShown&&V.g.dT<0){st.dropShown=true;texts.push({x:V.x-60,y:V.y+V.g.top-40,s:`${josa(VES[st.vt].name,'이','가')} 열을 ${-V.g.dT}° 가져가요`,t:now,n:1})}
-  if(fk>0&&K.water>0){const amt=Math.min(K.water,Math.pow(fk,1.25)*.34*dt),tin=K.temp+V.g.dT;K.water-=amt;st.pourHeat+=K.temp*amt;st.pourAmt+=amt;
+  if(fk>0&&K.water>0){const amt=Math.min(K.water,Math.pow(fk,1.25)*.34*dt),tin=K.temp;K.water-=amt;st.pourHeat+=K.temp*amt;st.pourAmt+=amt;
    V.temp=V.water>.001?(V.temp*V.water+tin*amt)/(V.water+amt):tin;V.water+=amt;pK=fk;fillK=V.water;
    const m=vMouth();if(V.water>1){st.spills+=V.water-1;V.water=1;oops(m.x+40);splash(m.x+(Math.random()<.5?-50:50),m.y,WATER,1)}
    const s=W(K,K.spout),surf=V.g.liq?Math.max(m.y+3,V.y+V.g.bot-V.water*(V.g.bot-V.g.top)):m.y+3;streams.push({s,e:{x:m.x-2,y:surf},w:2+fk*6,c:WATER})}
