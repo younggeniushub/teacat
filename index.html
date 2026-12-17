@@ -92,9 +92,7 @@ input[type=range]{width:90px;accent-color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}
 .who{font-size:14px;color:var(--ink2);margin:0}
 .ordc{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:18px;align-items:center;margin:4px 0 14px}.ord-pic{background:var(--paper2);border:1px solid var(--line);border-radius:8px;overflow:hidden}.ord-pic svg{display:block;width:100%;height:auto}
-.ord-txt h2{margin:2px 0 10px}.ord-say{position:relative;margin:0 0 12px;padding:12px 16px;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);font:400 24px/1.35 'Nanum Brush Script',cursive}.ord-say span{display:block;-webkit-mask:linear-gradient(90deg,#000 42%,transparent 58%) 100% 0/240% 100% no-repeat;mask:linear-gradient(90deg,#000 42%,transparent 58%) 100% 0/240% 100% no-repeat;animation:ordIn 1.4s .3s cubic-bezier(.3,.1,.3,1) forwards}
-@keyframes ordIn{to{-webkit-mask-position:0 0;mask-position:0 0}}
-@media(prefers-reduced-motion:reduce){.ord-say span{animation:none;-webkit-mask:none;mask:none}}
+.ord-txt h2{margin:2px 0 10px}.ord-say{position:relative;margin:0 0 12px;padding:12px 16px;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);font:400 24px/1.35 'Nanum Brush Script',cursive}.ord-say .ty-g{visibility:hidden}.ord-say .ty{position:absolute;left:16px;right:16px;top:12px}
 .ord-say::before{content:"";position:absolute;left:-9px;top:22px;width:14px;height:14px;background:var(--paper);border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
 .ord-tea{margin:0;font-size:15px;color:var(--ink2)}.ord-tea b{color:var(--ink);font-size:17px}
 @media(max-width:600px){.ordc{grid-template-columns:1fr;gap:10px}.ord-pic{max-width:180px;margin:0 auto}.ord-say::before{left:40px;top:-9px;transform:rotate(135deg)}}
@@ -914,7 +912,8 @@ const SELF={junshan:'갓 찐 밤 같은 단내가 맑게 감돈다.',gyokuro:'�
 function catSay(R){const t=R.tier;return ['정말 맛있다…!','음~ 맛있다.','후, 괜찮은걸.','으음, 조금 아쉽다.'][t]+'\n'+(t<=1&&R.n?(SELF[st.tea.id]||st.tea.flavor):['따뜻하니 좋다.','따뜻하니 좋다.','다음엔 더 잘 우릴 수 있을 거야.','그래도 정성은 가득 담았어.'][t])}
 const BS=()=>{const w=svg.getBoundingClientRect().width||1200;return w<520?1:w<760?1.5:w<950?1.2:1};
 /* 말풍선 글자가 한 자씩 타이핑되듯 나타나요 */
-let bubTimer=0;
+let bubTimer=0,ordTimer=0;
+function typeEl(e,txt,delay=0){clearInterval(ordTimer);if(RM){e.textContent=txt;return}const ch=[...txt];let i=0;e.textContent='';setTimeout(()=>{clearInterval(ordTimer);ordTimer=setInterval(()=>{if(i>=ch.length){clearInterval(ordTimer);return}e.textContent+=ch[i++]},45)},delay)}
 function typeBub(){clearInterval(bubTimer);if(RM)return;const T=[...el.bub.querySelectorAll('text')],full=T.map(t=>[...t.textContent]);T.forEach(t=>t.textContent='');let li=0,ci=0;
  bubTimer=setInterval(()=>{if(li>=T.length){clearInterval(bubTimer);return}const c=full[li][ci++];if(c!==undefined)T[li].textContent+=c;if(ci>=full[li].length){li++;ci=0}},45)}
 function catBubble(text){st.bubTxt=text;const k=BS(),L=text.split('\n'),w=Math.max(230,Math.max(...L.map(l=>l.length))*20+40)*k,h=(L.length*30+24)*k,x=clamp(catX+70,300,1190-w),y=66,tx=catX+40;
@@ -989,8 +988,8 @@ $('#guide').addEventListener('click',e=>{if(e.target.id==='guide'||e.target.clos
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#guide').classList.contains('on'))closeGuide()});
 $('#guideBtn').onclick=openGuide;$('#guideChip').onclick=e=>{e.stopPropagation();openGuide()};
 function openOrder(){st.phase='prep';const g=st.guest,v=(REC.visits&&REC.visits[g.id])||0,t=TEAS.find(x=>x.id===g.tea);
- $('#prepCard').innerHTML=`<div class="ordc"><div class="ord-pic"><svg viewBox="895 168 230 270" aria-hidden="true">${guestSVG(g)}</svg></div><div class="ord-txt"><p class="who">${v?`${esc(josa(g.name,'이','가'))} 또 찾아왔어요`:'손님이 찾아왔어요'}</p><h2>${esc(g.name)}</h2><p class="ord-say"><span>“${esc(g.order.replace(/\n/g,' '))}”</span></p><p class="ord-tea"><span class="ms-k">주문</span><b>${esc(t.name)}</b> · ${esc(g.want)}</p></div></div><div class="row"><button class="btn" data-act="menu">처음으로</button><button class="btn main" data-act="order">주문 받기</button></div>`;
- showOv('prep');const b=$('#prepCard [data-act=order]');if(b)b.focus()}
+ $('#prepCard').innerHTML=`<div class="ordc"><div class="ord-pic"><svg viewBox="895 168 230 270" aria-hidden="true">${guestSVG(g)}</svg></div><div class="ord-txt"><p class="who">${v?`${esc(josa(g.name,'이','가'))} 또 찾아왔어요`:'손님이 찾아왔어요'}</p><h2>${esc(g.name)}</h2><p class="ord-say" aria-label="“${esc(g.order.replace(/\n/g,' '))}”"><span class="ty-g" aria-hidden="true">“${esc(g.order.replace(/\n/g,' '))}”</span><span class="ty" aria-hidden="true"></span></p><p class="ord-tea"><span class="ms-k">주문</span><b>${esc(t.name)}</b> · ${esc(g.want)}</p></div></div><div class="row"><button class="btn" data-act="menu">처음으로</button><button class="btn main" data-act="order">주문 받기</button></div>`;
+ showOv('prep');const ty=$('#prepCard .ord-say .ty');if(ty)typeEl(ty,$('#prepCard .ord-say .ty-g').textContent,300);const b=$('#prepCard [data-act=order]');if(b)b.focus()}
 function openPrep(){if(st.mode==='guest'&&st.guest&&!st.orderOK){openOrder();return}st.phase='prep';const g=st.guest,L=st.mode!=='guest'&&st.keepPick?(st.lastPick||{}):{};st.keepPick=false;st.pk={tea:!!L.tea,vt:!!L.vt,ct:!!L.ct};if(st.pk.tea)st.tea=TEAS.find(t=>t.id===L.tea);if(st.pk.vt)st.vt=L.vt;if(st.pk.ct)st.ct=L.ct;
  const head=st.mode==='guest'?`<p class="who">${esc(g.name)}의 주문</p><p class="order">“${esc(g.order.replace('\n',' '))}”</p>`:`<p class="who">혼자 마시는 차</p><h2>오늘은 어떤 차를 우릴까요?</h2><div class="moods">${MOODS.map(m=>`<button class="mood" data-mood="${m.id}" aria-pressed="${st.mood===m.id}">${m.l}</button>`).join('')}</div><p class="moodsay" id="moodSay" aria-live="polite">${moodBox()}</p>`;
  const mr=st.mode!=='guest'&&st.mood?MOODS.find(x=>x.id===st.mood).teas:[],opt=(grp,k,inner,on)=>`<div class="optw"><button class="opt${grp==='tea'&&mr.includes(k)?' rec':''}" data-grp="${grp}" data-k="${k}" aria-pressed="${on}">${inner}</button><button class="ib" data-info="${grp}:${k}" aria-label="설명 보기">i</button></div>`,lockOpt=(h,w)=>`<div class="opt lock" aria-disabled="true"><span class="jarico">?</span><b>숨은 ${w}</b><small>${esc(h)}</small></div>`;
