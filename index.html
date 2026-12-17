@@ -913,12 +913,16 @@ function guestSVG(g){
 const SELF={junshan:'갓 찐 밤 같은 단내가 맑게 감돈다.',gyokuro:'바다 내음 같은 감칠맛이 진하게 퍼진다.',dhp:'바위에서 우러난 듯한 여운이 길게 남는다.',green:'풋풋한 콩 내음 뒤로 단맛이 길게 남는다.',white:'꿀처럼 은은한 단내가 입안에 고인다.',oolong:'난초 같은 꽃향기가 코끝에 맴돈다.',earl:'베르가못 향이 산뜻하게 올라온다.',puer:'젖은 흙 내음과 묵직한 단맛이 깊다.',darj:'청포도 같은 향이 상큼하게 번진다.',jasmine:'재스민 꽃향기가 찻잔 위로 하얗게 피어오른다.'};
 function catSay(R){const t=R.tier;return ['정말 맛있다…!','음~ 맛있다.','후, 괜찮은걸.','으음, 조금 아쉽다.'][t]+'\n'+(t<=1&&R.n?(SELF[st.tea.id]||st.tea.flavor):['따뜻하니 좋다.','따뜻하니 좋다.','다음엔 더 잘 우릴 수 있을 거야.','그래도 정성은 가득 담았어.'][t])}
 const BS=()=>{const w=svg.getBoundingClientRect().width||1200;return w<520?1:w<760?1.5:w<950?1.2:1};
+/* 말풍선 글자가 한 자씩 타이핑되듯 나타나요 */
+let bubTimer=0;
+function typeBub(){clearInterval(bubTimer);if(RM)return;const T=[...el.bub.querySelectorAll('text')],full=T.map(t=>[...t.textContent]);T.forEach(t=>t.textContent='');let li=0,ci=0;
+ bubTimer=setInterval(()=>{if(li>=T.length){clearInterval(bubTimer);return}const c=full[li][ci++];if(c!==undefined)T[li].textContent+=c;if(ci>=full[li].length){li++;ci=0}},45)}
 function catBubble(text){st.bubTxt=text;const k=BS(),L=text.split('\n'),w=Math.max(230,Math.max(...L.map(l=>l.length))*20+40)*k,h=(L.length*30+24)*k,x=clamp(catX+70,300,1190-w),y=66,tx=catX+40;
  el.bub.innerHTML=`<path d="M${x} ${y} h${w} v${h} H${x+72} L${tx} ${y+h+40} L${x+32} ${y+h} H${x} Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" filter="url(#rough)"/>`+
- L.map((l,i)=>`<text x="${x+18*k}" y="${y+(34+i*30)*k}" style="font:${21*k}px 'Gowun Batang',serif" fill="var(--ink)">${esc(l)}</text>`).join('');el.bub.setAttribute('opacity',1)}
+ L.map((l,i)=>`<text x="${x+18*k}" y="${y+(34+i*30)*k}" style="font:${21*k}px 'Gowun Batang',serif" fill="var(--ink)">${esc(l)}</text>`).join('');el.bub.setAttribute('opacity',1);typeBub()}
 function bubble(text){st.bubTxt=text;const k=BS(),L=text.split('\n'),w=Math.max(250,Math.max(...L.map(l=>l.length))*20+40)*k,h=(L.length*30+24)*k,x=Math.min(930,1192-w),y=36;
  el.bub.innerHTML=`<path d="M${x} ${y} h${w} v${h} H1034 l-30 34 l4 -34 H${x} Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" filter="url(#rough)"/>`+
- L.map((l,i)=>`<text x="${x+18*k}" y="${y+(34+i*30)*k}" style="font:${21*k}px 'Gowun Batang',serif" fill="var(--ink)">${esc(l)}</text>`).join('');el.bub.setAttribute('opacity',1)}
+ L.map((l,i)=>`<text x="${x+18*k}" y="${y+(34+i*30)*k}" style="font:${21*k}px 'Gowun Batang',serif" fill="var(--ink)">${esc(l)}</text>`).join('');el.bub.setAttribute('opacity',1);typeBub()}
 
 /* ---------- 라운드 ---------- */
 function ideal(){const t=st.tea,p=st.mode==='guest'&&st.guest?st.guest.pref:{T:0,time:1,leaves:0};return{lo:Math.min(100,t.lo+p.T),hi:Math.min(100,t.hi+p.T),T:Math.min(100,t.T+p.T),time:Math.round(t.time*p.time*[1,1.35,1.8][st.inf||0]/5)*5,leaves:t.leaves+p.leaves}}
