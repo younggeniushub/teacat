@@ -116,7 +116,8 @@ input[type=range]{width:90px;accent-color:var(--ink)}
 .gift p{margin:0}
 .poem{white-space:pre-line;font:400 16px/1.45 var(--brush);margin:10px 0 0 !important;padding:10px 14px;border-left:3px solid var(--line)}
 .letter{white-space:pre-line;font:15.5px/1.8 var(--serif);margin:10px 0 0 !important;padding:14px 16px;background:var(--paper2);border-radius:4px}
-.story{text-align:center}.story svg{width:100%;display:block;border:1px solid var(--line);border-radius:4px;margin-bottom:16px}
+.story{text-align:center}
+#storyCard{display:flex;flex-direction:column}#storyCard>svg{margin-top:auto}#storyCard>h1+svg{margin-top:0}.story svg{width:100%;display:block;border:1px solid var(--line);border-radius:4px;margin-bottom:16px}
 .story .st{font:400 17.5px/1.5 var(--brush);margin:0 0 8px;text-wrap:balance;white-space:pre-line}
 .story .dots{display:flex;gap:6px;justify-content:center;margin:10px 0 0}.story .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.story .dots i.on{background:var(--ink)}
 .story .row{justify-content:space-between}
@@ -1301,7 +1302,8 @@ function showStory(i){storyI=i;const S=STORY[i],last=i===STORY.length-1;
  $('#storyCard').innerHTML=(i===0?'<h1 class="stTitle"><span class="logo logo2" role="img" aria-label="고양이 찻자리"></span></h1>':'')+`<svg viewBox="0 0 600 260" role="img" aria-label="이야기 그림 ${i+1}"><rect width="600" height="260" fill="var(--paper2)"/>${S.art()}</svg><p class="st">${esc(S.t)}</p><p class="lead" style="margin:0">${esc(S.s)}</p>`+
  `<div class="dots" aria-hidden="true">${STORY.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`+
  `<div class="row"><button class="btn sm" data-act="skip">${last?'':'건너뛰기'}</button><button class="btn main" data-act="next">${last?'다실 문 열기':'다음'}</button></div>`;
- $('#storyCard').querySelector('[data-act=skip]').hidden=last;$('#storyCard .row').style.justifyContent=last?'flex-end':'';showOv('story');$('#storyCard').querySelector('[data-act=next]').focus()}
+ $('#storyCard').querySelector('[data-act=skip]').hidden=last;$('#storyCard .row').style.justifyContent=last?'flex-end':'';showOv('story');{const c=$('#storyCard');if(i===0||!c.style.minHeight){if(i===0)c.style.minHeight='';const h=c.offsetHeight;if(h&&i===0){c.style.minHeight=h+'px';c.dataset.w=innerWidth}}}$('#storyCard').querySelector('[data-act=next]').focus()}
+addEventListener('resize',()=>{const c=$('#storyCard');if(c&&c.dataset.w&&+c.dataset.w!==innerWidth){c.style.minHeight='';c.dataset.w=''}});
 $('#story').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
  if(b.dataset.act==='next'&&storyI<STORY.length-1){showStory(storyI+1);return}
  try{localStorage.setItem('nekoTea.story','1')}catch(_){}goMenu()});
