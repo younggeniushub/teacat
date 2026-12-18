@@ -401,6 +401,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .slot.no i{width:22px;height:22px;font-size:13px;margin-bottom:2px}
  .slot span{font-size:10px;line-height:1.2}
 }
+
+.polar .ph{position:relative}
+.polar .ph .seal{position:absolute;right:22px;bottom:-30px;transform:rotate(-8deg);box-shadow:none;opacity:.94;mix-blend-mode:multiply}
+.polar{padding-bottom:20px}
+.polar .cap.capb{display:block;text-align:center;padding:4px 0 2px;margin-top:18px}
+.polar .capb h2{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:0 16px;letter-spacing:.02em}
+.polar .capb h2 i{display:block;align-self:center;width:1.5px;height:.8em;background:var(--line)}
+.polar .capb .pts{font:inherit;color:inherit}
+.polar .capb .nb{display:inline-block;margin:6px 0 0;font:700 12.5px/1 var(--serif);color:var(--seal);border:1.5px solid var(--seal);border-radius:999px;padding:4px 8px}
+.polar .capb .score{margin:7px 0 0;font-size:13px;letter-spacing:.04em;color:var(--ink2)}
+@media (max-width:560px){.polar{padding-bottom:16px}.polar .ph .seal{right:12px;bottom:-18px;width:46px;height:46px;font-size:28px;border-radius:6px}.polar .cap.capb{margin-top:14px}.polar .capb h2{gap:0 12px}.polar .capb .score{font-size:12px;margin-top:5px}}
 </style>
 </head>
 <body>
@@ -1530,6 +1541,7 @@ function evaluate(){
  return{avg:Math.abs(tm-st.steepLast)>2,sc,tier,notes,I,T,tm,n,f,W,tempS,timeS,leafS,waterS,fillS,serveS,serveT,loss,hot,parts,base:Math.round(base),pen,vfit,vp,cf,cp,spec,wp,say,wrong}}
 const HEART='M0 4 C-5 -4 -13 1 -9 8 C-6 12 -2 15 0 17 C2 15 6 12 9 8 C13 1 5 -4 0 4 Z';
 function fixV(h){const pr=document.createElement('i');document.body.appendChild(pr);const out=h.replace(/var\(--(sleeve|robe2|hb|hb2|hbt|hf)\)/g,m=>{pr.style.color='';pr.style.color=m;return getComputedStyle(pr).color});pr.remove();return out}
+const today=(d=new Date())=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
 function photoSVG(R){return photoRaw(R).replace(/ filter="url\(#(?:wash|dry|rough|sumi|grain|inkdrop)\)"/g,'')}
 function photoRaw(R){const t=R.tier,TR=TIERS[t],guest=st.mode==='guest',cx=guest?230:320,s=.68;
  const c=$('#cat').cloneNode(true);c.querySelectorAll('filter,#eyesO,#eyesC').forEach(n=>n.remove());c.querySelectorAll('[id]').forEach(n=>{n.removeAttribute('transform');n.removeAttribute('id')});
@@ -1548,8 +1560,8 @@ function photoRaw(R){const t=R.tier,TR=TIERS[t],guest=st.mode==='guest',cx=guest
  if(guest){gst=`<g filter="url(#rough)" transform="translate(470 44) scale(.66) translate(-1010 -160)">${guestSVG(st.guest).replace(/ id="g[OC]"/g,'')}</g>`;
   if(R.say){const L=[];R.say.split('\n').forEach(t=>{const w=t.trim().split(' ');let cur='';w.forEach(x=>{if((cur+' '+x).trim().length>12&&cur){L.push(cur);cur=x}else cur=(cur+' '+x).trim()});if(cur)L.push(cur)});const ln=L.slice(0,4),bw=Math.min(210,Math.max(110,Math.max(...ln.map(x=>x.length))*13+26)),bh=ln.length*21+18,bx=452-bw,by=Math.max(6,92-bh);
    gst+=`<g><path d="M${bx+8} ${by} H${bx+bw-8} Q${bx+bw} ${by} ${bx+bw} ${by+8} V${by+bh-8} Q${bx+bw} ${by+bh} ${bx+bw-8} ${by+bh} H${bx+bw-30} L${bx+bw+6} ${by+bh+16} L${bx+bw-48} ${by+bh} H${bx+8} Q${bx} ${by+bh} ${bx} ${by+bh-8} V${by+8} Q${bx} ${by} ${bx+8} ${by} Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>${ln.map((x,i)=>`<text x="${bx+bw/2}" y="${by+24+i*21}" text-anchor="middle" font-family="'Nanum Brush Script',cursive" font-size="19" fill="var(--ink)">${esc(x)}</text>`).join('')}</g>`}
-  fx+=t===0?hearts(1,512,70,'var(--seal)'):t===3?`<text x="520" y="70" font-size="24" fill="var(--ink2)" style="font-family:var(--brush)">…?</text>`:`<text x="514" y="66" font-size="22.4" fill="var(--ink2)" style="font-family:var(--brush)">음~</text>`}
- if(t===0)fx+=`<path d="${HEART}" fill="var(--seal)" opacity=".7" transform="translate(${cx+66} 64) scale(.8) rotate(12)"/>`;
+  fx+=t===0?'':t===3?`<text x="520" y="70" font-size="24" fill="var(--ink2)" style="font-family:var(--brush)">…?</text>`:`<text x="514" y="66" font-size="22.4" fill="var(--ink2)" style="font-family:var(--brush)">음~</text>`}
+
  const date=new Date(),ds=`${date.getFullYear()}.${String(date.getMonth()+1).padStart(2,'0')}.${String(date.getDate()).padStart(2,'0')}`;
  return `<svg viewBox="0 0 640 300" role="img" aria-label="${guest?esc(st.guest.name)+'과 함께 ':''}차 한 잔을 든 고양이">`+
   `<rect width="640" height="300" fill="var(--paper2)"/>`+
@@ -1558,14 +1570,14 @@ function photoRaw(R){const t=R.tier,TR=TIERS[t],guest=st.mode==='guest',cx=guest
   gst+cat+
   `<rect x="0" y="258" width="640" height="42" fill="color-mix(in srgb,var(--ink) 8%,var(--paper2))"/><path d="M0 259 C200 255 440 263 640 257" stroke="var(--ink)" stroke-width="3.5" fill="none" filter="url(#rough)"/>`+
   front+cup+steam+fx+(st.lastGift?`<g transform="translate(${guest?585:470} ${st.lastGift.id==='crane'?252:214}) scale(.8)" filter="url(#rough)">${giftArt(st.lastGift.id)}</g><text x="${guest?585:470}" y="${st.lastGift.id==='crane'?196:158}" text-anchor="middle" font-size="14.4" fill="var(--seal)" style="font-family:var(--brush)">선물!</text>`:'')+
-  `<text x="620" y="286" text-anchor="end" font-size="15" fill="var(--ink2)" style="font-family:var(--serif)">${ds}</text>`+`</svg>`}
+  `</svg>`}
 
 let RESOPEN=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('rs-tab'))RESOPEN=e.target.open},true);
 function showResult(){if($('#ordPop'))$('#ordPop').hidden=true;const R=st.result,TR=TIERS[R.tier];st.phase='result';let vis=0,story='';
  if(st.mode==='guest'&&!st.inf){REC.visits=REC.visits&&typeof REC.visits==='object'?REC.visits:{};vis=REC.visits[st.guest.id]=(REC.visits[st.guest.id]||0)+1;if(vis===3)story=storyCard(st.guest)}
  const gift=st.mode==='guest'&&R.tier<=1&&!R.wrong?giveGift(st.guest.id):null;st.lastGift=gift;
  const pb=REC.best[st.tea.id]||0,nb=pb>0&&R.sc>pb;REC.cups++;REC.best[st.tea.id]=Math.max(REC.best[st.tea.id]||0,R.sc);const rk0=rankOf(REC.ilpum||0);if(R.tier===0)REC.ilpum=(REC.ilpum||0)+1;const rkUp=rankOf(REC.ilpum||0)!==rk0;const gran=rkUp&&rankOf(REC.ilpum||0)[0]===300&&!has('grannypot')?(REC.gifts.push('grannypot'),decorate(),COLL.find(c=>c.id==='grannypot')):null;saveRec();
- $('#resCard').innerHTML=`<div class="polar">${photoSVG(R)}<div class="cap"><div><h2>${TR.title}</h2><p class="score">${esc(st.tea.name)} · ${VES[st.vt].name} · ${CUPS[st.ct].name}${st.inf?` · ${['','두','세'][st.inf]} 번째 잔`:''}</p>${nb?`<p class="nb">최고 기록!</p>`:''}</div><div class="pts" style="--sc:${TR.c}" aria-label="최종 점수 ${R.sc}점"><b>${R.sc}</b><span>점</span></div><div class="seal${R.tier===3?' out':''}" style="--sc:${TR.c}">${TR.k[0]}<br>${TR.k[1]}</div></div></div>`+
+ $('#resCard').innerHTML=`<div class="polar"><div class="ph">${photoSVG(R)}<div class="seal${R.tier===3?' out':''}" style="--sc:${TR.c}">${TR.k[0]}<br>${TR.k[1]}</div></div><div class="cap capb"><h2>${TR.title}<i aria-hidden="true"></i><span class="pts" aria-label="최종 점수 ${R.sc}점">${R.sc}점</span></h2>${nb?`<span class="nb">최고 기록!</span>`:''}<p class="score">${esc(st.tea.name)} · ${VES[st.vt].name} · ${CUPS[st.ct].name}${st.inf?` · ${['','두','세'][st.inf]} 번째 잔`:''} · ${today()}</p></div></div>`+
  (gift?`<div class="gift"><svg class="gart" viewBox="-60 -62 120 124" aria-hidden="true">${giftArt(gift.id)}</svg><div><p class="gift-t">선물을 받았어요!</p><p class="gift-n">${esc(gift.name)}</p><p>${esc(GIFT_SAY[st.guest.id])}</p>${giftBody(gift)}</div></div>`:st.mode==='guest'&&R.tier>1&&COLL.some(c=>c.by===st.guest.id&&!has(c.id))?`<p class="rec" style="margin:0 0 12px">${esc(st.guest.name)}에게 우수 이상의 한 잔을 대접하면 선물을 받을 수 있어요.</p>`:'')+
  `<div class="taste">${tasteHTML(R)}</div>`+(st.mode!=='guest'&&st.mood?(m=>`<p class="moodr"><span class="ms-k">오늘의 기분</span>${esc(m.l)}${m.teas.includes(st.tea.id)?` <span class="ms-q">“${moodLine(m,[st.tea.id])}”</span>`:''}</p>`)(MOODS.find(x=>x.id===st.mood)):'')+(R.say?`<p class="gsay">${esc(st.guest.name)}: “${esc(R.say.replace('\n',' '))}”</p>`:'')+
  `<details class="rs-tab"${RESOPEN?' open':''}><summary><span>채점표</span><small>무엇이 잘 됐는지 하나씩 살펴봐요</small></summary>${resTable(R)}</details>`+
@@ -1599,10 +1611,10 @@ async function photoPNG(){const src=$('#resCard .polar svg');if(!src)return null
  const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)});
  const W=1360,H=820,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const R=st.result,TR=TIERS[R.tier];
  g.fillStyle='#fffcf4';g.fillRect(0,0,W,H);g.drawImage(img,40,40,1280,600);g.strokeStyle='#cdbfa6';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2);
- g.fillStyle='#2b2723';g.font="51.2px 'Noto Serif KR',serif";g.fillText(TR.title,56,722);
- g.fillStyle='#71675c';g.font="32px 'Noto Serif KR',serif";g.fillText(`${R.sc}점 · ${st.tea.name} · ${VES[st.vt].name}${st.mode==='guest'?' · '+st.guest.name+'께 대접':''}`,58,778);
- g.save();g.translate(1236,740);g.rotate(-.07);g.fillStyle=TR.c;g.fillRect(-56,-56,112,112);g.fillStyle='#f7efe2';g.font="40px 'Noto Serif KR',serif";g.textAlign='center';g.fillText(TR.k[0],0,-6);g.fillText(TR.k[1],0,42);g.restore();
- g.fillStyle='#71675c';g.font="26px 'Gowun Batang',serif";g.textAlign='right';g.fillText('고양이 찻자리',1150,792);
+ {g.font="50px 'Noto Serif KR',serif";const a=TR.title,b2=`${R.sc}점`,wa=g.measureText(a).width,wb=g.measureText(b2).width,gap=34,x0=W/2-(wa+gap*2+wb)/2;g.fillStyle='#2b2723';g.textAlign='left';g.fillText(a,x0,724);g.fillText(b2,x0+wa+gap*2,724);g.fillStyle='#cdbfa6';g.fillRect(x0+wa+gap-1,686,2.5,42)}
+ g.fillStyle='#71675c';g.font="27px 'Gowun Batang',serif";g.textAlign='center';g.fillText(`${st.tea.name} · ${VES[st.vt].name} · ${CUPS[st.ct].name}${st.mode==='guest'?' · '+st.guest.name+'께 대접':''} · ${today()}`,W/2,778);
+ g.save();g.translate(1228,636);g.rotate(-.14);g.globalAlpha=.94;if(R.tier===3){g.strokeStyle=TR.c;g.lineWidth=6;g.strokeRect(-54,-54,108,108)}else{g.fillStyle=TR.c;g.fillRect(-56,-56,112,112)}g.fillStyle=R.tier===3?TR.c:'#f7efe2';g.font="40px 'Noto Serif KR',serif";g.textAlign='center';g.fillText(TR.k[0],0,-6);g.fillText(TR.k[1],0,42);g.restore();
+ g.fillStyle='#a39885';g.font="20px 'Gowun Batang',serif";g.textAlign='right';g.fillText('고양이 찻자리',W-28,804);
  return await new Promise(ok=>c.toBlob(ok,'image/png'))}
 async function shareCup(b){const text=st.shareText,bl=st.photo||await Promise.race([st.photoP,new Promise(r=>setTimeout(()=>r(null),1500))]),file=bl?new File([bl],'고양이찻자리.png',{type:'image/png'}):null;
  if(navigator.share){try{if(file&&navigator.canShare&&navigator.canShare({files:[file],text}))await navigator.share({files:[file],text});else await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
