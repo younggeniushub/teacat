@@ -147,7 +147,7 @@ body>#hint{width:max-content;max-width:min(80%,820px);margin:10px auto 0;flex:no
 .scale{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.scale span{font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}.scale span.on{background:var(--sc);border-color:var(--sc);color:#f7efe2}
 .score{font:400 15.5px var(--brush);color:var(--ink2);margin:0}
 .rtab{margin:14px 0 6px;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--paper)}
-.rtab .scale{padding:10px 12px 8px;margin:0;border-bottom:1px solid var(--line)}
+.rtab .scale{padding:10px 12px;margin:0;border-bottom:1px solid var(--line);align-items:center;gap:8px;font-size:13.5px;color:var(--ink2)}.rtab .scale b{color:var(--ink)}.g2 .v em.why{display:block;font-style:normal;font-size:13px;font-weight:700;color:var(--warn);line-height:1.45}.g2.full{padding-top:7px;padding-bottom:7px}
 .ordl{margin:0;padding:9px 12px;background:var(--paper2);border-bottom:1.5px solid var(--ink);font-size:13.5px;line-height:1.55}
 .ord{display:inline-block;font-size:11px;padding:0 6px;border-radius:3px;background:var(--ink);color:var(--paper);margin-right:5px;vertical-align:1px;line-height:1.6}
 .g2{display:grid;grid-template-columns:88px 1fr 54px;gap:2px 10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}
@@ -293,7 +293,7 @@ details.more{margin-top:14px;border-top:1px dashed var(--line);padding-top:4px}d
 #bowl{opacity:0;transition:opacity 1.2s;pointer-events:none}body.stay #bowl{opacity:1;cursor:pointer}
 #stayEnd{position:fixed;right:max(3vw,16px);bottom:18px;z-index:9;background:var(--paper)}
 #stayBreath{position:fixed;left:50%;top:max(4vh,14px);transform:translateX(-50%);font:400 16.5px/1 var(--brush);color:var(--ink2);opacity:0;transition:opacity 1.6s;pointer-events:none;z-index:9}#stayBreath.on{opacity:.75}
-#stayBar{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px auto 0}body:not(.stay) #stayBar{display:none}#stayBar #stayEnd{position:static;border-radius:999px;padding-left:16px;padding-right:16px}#stayTip{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);width:max-content;max-width:min(720px,calc(100vw - 32px));text-align:center;word-break:keep-all;font:400 16.9px/1.35 var(--brush);color:var(--ink2);opacity:0;transition:opacity .8s;pointer-events:none;z-index:9}#stayTip.on{opacity:1}
+#viewCard .don-lead{font-size:18px;line-height:1.6;margin:6px 0 14px}#stayBar{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px auto 0}body:not(.stay) #stayBar{display:none}#stayBar #stayEnd{position:static;border-radius:999px;padding-left:16px;padding-right:16px}#stayTip{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);width:max-content;max-width:min(720px,calc(100vw - 32px));text-align:center;word-break:keep-all;font:400 16.9px/1.35 var(--brush);color:var(--ink2);opacity:0;transition:opacity .8s;pointer-events:none;z-index:9}#stayTip.on{opacity:1}
 .setp{width:min(420px,calc(100vw - 32px));max-height:calc(100svh - 90px);overflow:auto}
 .set-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.set-h .pop-t{margin:0}
 .set-sec{padding:12px 0 6px;border-top:1px solid var(--line)}.set-t{margin:0 0 8px;font:400 16.9px/1 var(--brush)}.set-t b{font-weight:400;color:var(--seal)}
@@ -632,9 +632,9 @@ const VINFO={gaiwan:{han:'盖',orig:'蓋碗 · 뚜껑 있는 찻사발',line:'�
  baekpot:{han:'白',orig:'白磁 · 하얀 자기 다관',line:'잡내 없이 꽃향을 맑게 지켜요',mat:'유약 바른 백자',heat:[2,'우리는 동안 조금씩 식어요'],pour:[2,'보통'],see:[0,'우리는 동안 찻빛이 보이지 않아요'],aroma:'향을 먹지 않아 맑게 지켜요',why:''},
  kyusu:{han:'急',orig:'急須 · 옆손잡이 다관',line:'촘촘한 거름망으로 고운 찻잎을 걸러요',mat:'얇은 도기 · 촘촘한 거름망',heat:[2,'우리는 동안 조금씩 식어요'],pour:[3,'한 손으로 끊어 따르기 쉬워요'],see:[0,'우리는 동안 찻빛이 보이지 않아요'],aroma:'잔에 찻잎 부스러기가 들어가지 않아요',why:'작은 다관이라 단단한 찻잎이 다 피지 못해요'},
  grannypot:{han:'家',orig:'오십 해 길든 흙 · 금으로 메운 자국',line:'오십 해 동안 차를 머금은 흙이에요',mat:'오래 길든 흙 · 금 수리',heat:[3,'우리는 동안 거의 식지 않아요'],pour:[3,'손에 익어 끊어 따르기 쉬워요'],see:[0,'우리는 동안 찻빛이 보이지 않아요'],aroma:'차를 머금어 맛을 둥글게 해요',why:''}};
-const CINFO={baekja:{han:'白',orig:'白磁 · 맑고 하얀 잔',line:'하얀 안쪽에 찻빛이 가장 정직하게 보여요',mat:'얇은 자기',heat:[1,'내어 준 뒤 조금 빨리 식어요'],see:[3,'찻빛이 또렷하게 드러나요'],size:[2,'보통 · 7–9부가 알맞아요']},
- cheongja:{han:'青',orig:'靑磁 · 비색 구름무늬',line:'비색에 비쳐 녹차 빛이 곱게 살아나요',mat:'자기 · 푸른 유약',heat:[2,'내어 준 뒤 천천히 식어요'],see:[2,'푸른 빛에 비쳐 보여요'],size:[2,'보통 · 7–9부가 알맞아요']},
- heukyu:{han:'黑',orig:'天目 · 감빛 테두리의 검은 잔',line:'두껍고 묵직해 오래 따뜻해요',mat:'두꺼운 도기 · 검은 유약',heat:[3,'내어 준 뒤에도 오래 따뜻해요'],see:[0,'찻빛 대신 향과 온기로 마셔요'],size:[2,'보통 · 7–9부가 알맞아요']},
+const CINFO={baekja:{han:'白',orig:'白磁 · 맑고 하얀 잔',line:'하얀 안쪽에 찻빛이 가장 정직하게 보여요',mat:'얇은 자기',heat:[1,'내어 준 뒤 조금 빨리 식어요'],see:[3,'찻빛이 또렷하게 드러나요'],size:[2,'보통 · 7~9할이 알맞아요']},
+ cheongja:{han:'青',orig:'靑磁 · 비색 구름무늬',line:'비색에 비쳐 녹차 빛이 곱게 살아나요',mat:'자기 · 푸른 유약',heat:[2,'내어 준 뒤 천천히 식어요'],see:[2,'푸른 빛에 비쳐 보여요'],size:[2,'보통 · 7~9할이 알맞아요']},
+ heukyu:{han:'黑',orig:'天目 · 감빛 테두리의 검은 잔',line:'두껍고 묵직해 오래 따뜻해요',mat:'두꺼운 도기 · 검은 유약',heat:[3,'내어 준 뒤에도 오래 따뜻해요'],see:[0,'찻빛 대신 향과 온기로 마셔요'],size:[2,'보통 · 7~9할이 알맞아요']},
  buncheong:{han:'粉',orig:'粉靑 · 할머니가 쓰던 귀얄 무늬 잔',line:'거친 흙이 손에 닿는 온기가 좋아요',mat:'분청 도기',heat:[3,'내어 준 뒤에도 따뜻해요'],see:[1,'흙빛에 찻빛이 은은해요'],size:[2,'조금 넉넉해요']},
  glass:{han:'玻',orig:'유리 · 찻물 빛이 그대로',line:'빛까지 통해 찻빛이 가장 예뻐요',mat:'얇은 유리',heat:[1,'열이 빨리 빠져요'],see:[3,'빛까지 통해 또렷해요'],size:[1,'작고 키가 커요']}};
 const HOT=g=>!!g&&(g.pref.T>0||/뜨겁|따뜻/.test(g.want)),CLEAR=g=>!!g&&/맑게|산뜻|연하/.test(g.want);
@@ -1478,9 +1478,9 @@ $('#storyBtn').onclick=()=>showStory(0);
 // 카카오페이 송금 QR 이미지를 donate-qr.png 로 같은 폴더에 두면 버튼이 나타나요. 송금 링크가 있으면 아래에 넣어 주세요.
 const DONATE={qr:'donate-qr.png',link:''};let donateOK=false;
 {donateOK=true;$('#donateBtn').hidden=false;$('#teaGift').hidden=false;const im=new Image();im.src=DONATE.qr}
-function openDonate(){viewBack=st.phase==='result'?'result':st.phase==='prep'?'prep':st.phase==='menu'?'menu':'brew';$('#viewCard').innerHTML=`<p class="who">고양이 찻자리를 응원해 주세요</p><h2>제작자에게 찻잎 보내기</h2><p>먹순이의 찻자리가 마음에 드셨다면, 찻잎 한 줌을 보내 주세요.</p>`+
- `<div class="qrbox"><img class="qr" src="${DONATE.qr}" alt="카카오페이 송금 QR 코드" onerror="this.outerHTML='<p class=&quot;rec&quot;>QR 그림을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'"><small>카카오페이 · 휴대폰 카메라로 비춰 주세요</small></div>`+(DONATE.link?`<p style="text-align:center"><a href="${esc(DONATE.link)}" target="_blank" rel="noopener">카카오페이로 보태기</a></p>`:'')+
- `<p class="rec" style="text-align:center">보내 주신 찻잎은 새 손님과 찻잔, 이야기를 만드는 데 소중히 우려 쓸게요.<br>먹순이가 고개 숙여 고마워해요.</p><div class="row"><button class="btn main" data-act="close">닫기</button></div>`;showOv('view')}
+function openDonate(){viewBack=st.phase==='result'?'result':st.phase==='prep'?'prep':st.phase==='menu'?'menu':'brew';$('#viewCard').innerHTML=`<p class="who">만든 이 응원하기</p><p class="don-lead">먹순이의 찻자리가 마음에 드셨다면,<br>카카오페이로 만든 이에게 작은 후원금을 보내 주세요.</p>`+
+ `<div class="qrbox"><img class="qr" src="${DONATE.qr}" alt="카카오페이 송금 QR 코드" onerror="this.outerHTML='<p class=&quot;rec&quot;>QR 그림을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'"><small>휴대폰 카메라로 비추면 카카오페이 송금 화면이 열려요<br>금액은 원하시는 만큼 정하시면 돼요</small></div>`+(DONATE.link?`<p style="text-align:center"><a href="${esc(DONATE.link)}" target="_blank" rel="noopener">카카오페이로 보태기</a></p>`:'')+
+ `<p class="rec" style="text-align:center">후원은 자유예요. 보내지 않아도 모든 차와 손님을 똑같이 즐길 수 있어요.<br>보내 주신 마음은 새 손님과 찻잔, 이야기를 만드는 데 소중히 쓸게요.</p><div class="row"><button class="btn main" data-act="close">닫기</button></div>`;showOv('view')}
 $('#donateBtn').onclick=()=>openDonate();$('#teaGift').onclick=e=>{e.stopPropagation();openDonate()};
 
 /* ---------- 평가 ---------- */
@@ -1845,24 +1845,24 @@ const GSTORY={
 function storyCard(g){return `<p class="who">${esc(g.name)} · 세 번째 찻자리</p><p class="cele-t">이야기를 하나 들려주었어요</p><svg class="gart big" viewBox="900 160 250 330" aria-hidden="true">${guestSVG(g).replace(/ id="g[OC]"/g,'')}</svg><p class="letter">${esc(GSTORY[g.id]||'')}</p><div class="row"><button class="btn main" data-act="ok">고마워요</button></div>`}
 function ordLine(){const g=st.mode==='guest'?st.guest:null;if(!g)return'';const p=g.pref,o=[],dT=ideal().time-Math.round(st.tea.time*[1,1.35,1.8][st.inf||0]/5)*5;if(p.T)o.push(`<b>${Math.abs(p.T)}° ${p.T>0?'뜨겁게':'낮게'}</b>`);if(dT)o.push(`<b>${fmtI(Math.abs(dT))} ${dT<0?'짧게':'길게'}</b>`);if(o.length)o[0]='기준보다 '+o[0];if(p.leaves)o.push(`찻잎 <b>${p.leaves>0?'+':''}${p.leaves}술</b>`);
  return `<p class="ordl"><span class="ord">주문서</span>“${esc(g.order.replace('\n',' '))}”${o.length?` → ${o.join(', ')}`:''}</p>`}
-function resTable(R){const t=st.tea,g=st.mode==='guest'?st.guest:null,p=g?g.pref:null,ord=x=>`<span class="ord">주문</span>${esc(g.want)} → ${x}`,mul=[1,1.35,1.8][st.inf||0];
- const baseT=Math.round(t.time*mul/5)*5,col=r=>r>=.9?'var(--ok)':r>=.6?'#b89a4a':'var(--warn)';
- const row=(k,v,sub,got,max)=>`<div class="g2"><span class="k">${k}</span><div class="v"><b>${v}</b><small>${sub}</small></div><span class="p">${Math.round(got)}<i>/${max}</i></span><div class="gauge"><i style="width:${(got/max*100).toFixed(0)}%;background:${col(got/max)}"></i></div></div>`;
- const [hw]=heatOf(R.loss);
+function resTable(R){const t=st.tea,g=st.mode==='guest'?st.guest:null,I=R.I,mul=[1,1.35,1.8][st.inf||0];
+ const baseT=Math.round(t.time*mul/5)*5,col=r=>r>=.995?'var(--ok)':r>=.6?'#c98a2b':'var(--warn)';
+ const row=(k,v,sub,got,max,why)=>{const full=got/max>=.995;return `<div class="g2${full?' full':''}"><span class="k">${k}</span><div class="v"><b>${v}</b>${!full&&why?`<em class="why">${why}</em>`:''}${full?'':`<small>${sub}</small>`}</div><span class="p">${Math.round(got)}<i>/${max}</i></span><div class="gauge"><i style="width:${Math.max(2,got/max*100).toFixed(0)}%;background:${col(got/max)}"></i></div></div>`};
+ const [hw]=heatOf(R.loss),dT=Math.round(Math.max(I.lo-R.T,R.T-I.hi)),dt=Math.round(R.tm-I.time),dl=R.n-I.leaves,cw=g&&g.cool,sv=Math.round(R.serveT);
  const rows=[
-  row('물 온도',R.n?`다관 안 평균 ${Math.round(R.T)}°`:'—',`기준 ${t.lo}–${t.hi}°`+(p&&p.T?` · ${ord(`${R.I.lo}–${R.I.hi}°`)}`:''),R.parts[0],26),
-  row('우리는 시간',R.n&&R.tm>0?fmt(R.tm):'—',`기준 ${fmtI(baseT)}`+(st.inf?` (${['','두','세'][st.inf]} 번째 잔은 ${fmtI(baseT-Math.round(t.time/5)*5)} 더)`:'')+(p&&p.time!==1?` · ${ord(fmtI(R.I.time))}`:''),R.parts[1],26),
-  row('찻잎',`${R.n}술`,`기준 ${t.leaves}술`+(p&&p.leaves?` · ${ord(R.I.leaves+'술')}`:''),R.parts[2],14),
-  row('다관 물',`${Math.round(Math.min(R.W,1)*100)}%${st.spills>.01?' · 넘침':''}`,'8부 이상 넉넉히',R.parts[3],12),
-  row('잔 채움',`${Math.round(Math.min(R.f,1)*100)}%`,'7–9부',R.parts[4],12),
-  row('내어 줄 때',R.f>0?`잔 ${Math.round(R.serveT)}° · ${hw}`:'—',R.f>0?`따른 뒤 ${Math.round(R.loss)}° 식었어요`+(g&&g.cool?` · <span class="ord">주문</span>조금 식혀서 → ${g.cool[0]}~${g.cool[1]}°`:R.hot?` · <span class="ord">주문</span>${esc(g.want)} → 거의 식지 않게`:''):'',R.parts[5],10)].join('');
- const tag={best:['최적','ok'],mid:['무난','mid'],warn:['주의','warn']},pt=x=>`<span class="p ${x>0?'up':x<0?'dn':''}">${x>0?'+'+x:x<0?x:'±0'}</span>`;
+  row('물 온도',R.n?`다관 안 평균 ${Math.round(R.T)}°`:'—',`목표 ${I.lo}–${I.hi}°`,R.parts[0],26,R.n&&dT>0?`${dT}° ${R.T>I.hi?'높았어요':'낮았어요'}`:''),
+  row('우리는 시간',R.n&&R.tm>0?fmt(R.tm):'—',`목표 ${fmtI(I.time)}`+(st.inf&&I.time!==baseT?'':st.inf?` (${['','두','세'][st.inf]} 번째 잔이라 ${fmtI(baseT-Math.round(t.time/5)*5)} 더)`:''),R.parts[1],26,R.n&&R.tm>0&&Math.abs(dt)>=1?`${fmtI(Math.abs(dt))} ${dt>0?'길었어요':'짧았어요'}`:R.n?'우리지 않았어요':''),
+  row('찻잎',`${R.n}술`,`목표 ${I.leaves}술`,R.parts[2],14,dl?`${Math.abs(dl)}술 ${dl>0?'많았어요':'적었어요'}`:''),
+  row('다관 물',`${Math.round(Math.min(R.W,1)*100)}%${st.spills>.01?' · 넘침':''}`,'목표 8할 이상',R.parts[3],12,st.spills>.01?'물이 넘쳤어요':R.W<.78?'물이 조금 모자랐어요':''),
+  row('잔 채움',`${Math.round(Math.min(R.f,1)*100)}%`,'목표 7~9할',R.parts[4],12,st.cupSpill>.005?'잔이 넘쳤어요':R.f<.6?'덜 채웠어요':R.f>.93?'너무 가득 채웠어요':''),
+  row('내어 줄 때',R.f>0?`잔 ${sv}° · ${hw}`:'—',R.f>0?(cw?`목표 ${cw[0]}~${cw[1]}°`:`목표 따른 뒤 ${R.hot?5:10}° 넘게 식지 않게`):'',R.parts[5],10,R.f>0?(cw?(sv>cw[1]?`${sv-cw[1]}° 뜨거웠어요`:sv<cw[0]?`${cw[0]-sv}° 차가웠어요`:''):`따른 뒤 ${Math.round(R.loss)}° 식었어요`):'')].join('');
+const tag={best:['최적','ok'],mid:['무난','mid'],warn:['주의','warn']},pt=x=>`<span class="p ${x>0?'up':x<0?'dn':''}">${x>0?'+'+x:x<0?x:'±0'}</span>`;
  const fr=(k,v,lv,x)=>`<div class="fitrow"><span class="k">${k}</span><span>${v} <span class="tag t-${tag[lv][1]}">${tag[lv][0]}</span></span>${pt(x)}</div>`;
  const fit=R.n?fr('다관',`${VES[st.vt].name} × ${esc(t.name)}`,R.vfit,R.vp)+fr('찻잔',`${CUPS[st.ct].name} × ${esc(R.cf.why)}`,R.cf.lv,R.cp)+R.spec.map(x=>`<div class="special"><div class="stamp">${x.k==='set'?'家':'緣'}</div><div><em>✦ 특별 보너스 ✦</em><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div><span class="sp">+${x.p}</span></div>`).join(''):'';
  const sp=R.n?R.vp+R.cp:0,spc=R.n?R.spec.reduce((a,b)=>a+b.p,0):0,pen=Math.round(R.pen)+R.wp,base=Math.round(R.base),cap=R.n&&base+sp+spc-pen>100;
- const sum=[`기본 ${base}`,sp?`조화 ${sp>0?'+':'−'}${Math.abs(sp)}`:'',spc?`특별 +${spc}`:'',pen?`감점 −${pen}`:''].filter(Boolean).join(' · ');
- return `<section class="rtab"><p class="scale" aria-label="등급">${TIERS.map((x,i)=>`<span class="${i===R.tier?'on':''}" style="--sc:${x.c}">${x.k}${x.min?' '+x.min+'점 이상':''}</span>`).join('')}</p>${ordLine()}${rows}`+
-  (fit?`<p class="rsec">차와 다기의 조화</p>${fit}`:'')+`<div class="rtot"><span>${R.n?sum:'찻잎을 넣지 않았어요'}${cap?' <small style="color:var(--ink2)">(100점 만점)</small>':''}</span><b>${R.sc}점</b></div></section>`}
+ const sum=[`기본 ${base}`,sp?`${sp>0?'+':'−'} 조화 ${Math.abs(sp)}`:'',spc?`+ 특별 ${spc}`:'',pen?`− 감점 ${pen}`:''].filter(Boolean).join(' ')+(cap?` = ${base+sp+spc-pen} → 만점 100점`:'');
+ return `<section class="rtab"><p class="scale"><span class="on" style="--sc:${TIERS[R.tier].c}">${TIERS[R.tier].k}</span>${TIERS[R.tier].min?`${TIERS[R.tier].min}점 이상`:'50점 미만'}${R.tier?` · ${TIERS[R.tier-1].k}까지 <b>${TIERS[R.tier-1].min-R.sc}점</b>`:''}</p>${ordLine()}${rows}`+
+  (fit?`<p class="rsec">차와 다기의 조화</p>${fit}`:'')+`<div class="rtot"><span>${R.n?sum:'찻잎을 넣지 않았어요'}</span><b>${R.sc}점</b></div></section>`}
 const BASE={green:'#2f4422',gyokuro:'#1f3419',white:'#55553f',junshan:'#5e5a30',oolong:'#26351d',dhp:'#140c09',darj:'#2a2018',earl:'#1c1510',puer:'#1a120c',jasmine:'#3e5128'};
 function leafDish(id){
  let sd=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);const r=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296,rr=(a,b)=>a+(b-a)*r(),pk=a=>a[Math.floor(r()*a.length)];
