@@ -101,7 +101,7 @@ body>#hint{width:max-content;max-width:min(80%,820px);margin:10px auto 0;flex:no
 .order{font:400 20px/1.25 var(--brush);margin:2px 0 4px}
 .guideBtn{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:10px 14px;border:1.5px dashed var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.guideBtn:hover{border-color:var(--ink2);background:var(--paper2)}.guideBtn b{display:block;font-size:15.5px}.guideBtn small{color:var(--ink2);font-size:13px}.guideBtn .ga{margin-left:auto;font-size:22px;color:var(--ink2)}
 .gq{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:700 15px/1 var(--serif)}
-#guide{z-index:12}#guideCard{max-width:560px}.gsteps{list-style:none;margin:14px 0 6px;padding:0;display:grid;gap:10px;counter-reset:g}.gsteps li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;counter-increment:g}.gsteps li::before{content:counter(g);width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:700 14px/1 var(--serif)}.gsteps b{display:block;font-size:16px;margin:3px 0 2px}.gsteps span{color:var(--ink2);font-size:14px;line-height:1.55}.gtip{margin:12px 0 0;padding:10px 14px;background:var(--paper2);border-radius:6px;font-size:13.5px;color:var(--ink2);line-height:1.55}
+#guide{z-index:12}#guideCard{max-width:600px}.g-top{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 10px}.g-top .who{margin:0}.g-top .who b{color:var(--ink)}.g-img{margin:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper2);aspect-ratio:1040/598}.g-img img{display:block;width:100%;height:auto}#guideCard .g-t{display:flex;align-items:center;gap:10px;margin:18px 0 6px;font-size:24px}.g-t span{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:700 15px/1 var(--serif)}.g-d{margin:0;min-height:3.2em;color:var(--ink2);font-size:15px;line-height:1.6;word-break:keep-all}.g-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}.g-nav .btn{min-width:96px}.g-nav .btn:disabled{opacity:.35;cursor:default}.g-dots{display:flex;gap:7px}.g-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.g-dots i.on{background:var(--seal)}.gsteps{list-style:none;margin:14px 0 6px;padding:0;display:grid;gap:10px;counter-reset:g}.gsteps li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;counter-increment:g}.gsteps li::before{content:counter(g);width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:700 14px/1 var(--serif)}.gsteps b{display:block;font-size:16px;margin:3px 0 2px}.gsteps span{color:var(--ink2);font-size:14px;line-height:1.55}.gtip{margin:12px 0 0;padding:10px 14px;background:var(--paper2);border-radius:6px;font-size:13.5px;color:var(--ink2);line-height:1.55}
 .howto{margin:20px 0 0;color:var(--ink2);font-size:14.5px}
 .howto summary{cursor:pointer;min-height:32px}
 .howto ol{margin:6px 0 0;padding-left:20px}
@@ -1073,17 +1073,24 @@ function moodBox(){const m=MOODS.find(x=>x.id===st.mood),rec=m?m.teas.filter(id=
 function setMood(id){st.mood=st.mood===id?null:id;const m=MOODS.find(x=>x.id===st.mood);
  document.querySelectorAll('#prep .mood').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mood===st.mood));$('#moodSay').innerHTML=moodBox();
  document.querySelectorAll('#prep .opt[data-grp="tea"]').forEach(o=>o.classList.toggle('rec',!!m&&m.teas.includes(o.dataset.k)));}
-const GUIDE=`<p class="who">처음이라면</p><h2>찻자리 안내</h2><ol class="gsteps">
-<li><div><b>찻잎 넣기</b><span>찻잎 통을 누르면 한 술씩 다관에 들어가요. 왼쪽 레시피에 알맞은 양이 적혀 있어요.</span></div></li>
-<li><div><b>물 데우기</b><span>화로 위 주전자는 저절로 데워지고, 옆 꼬리표에 온도가 보여요. 화로를 누르면 불을 끄고 켤 수 있어요.</span></div></li>
-<li><div><b>물 붓기</b><span>알맞은 온도가 되면 주전자를 집어 다관 위로 옮긴 뒤 아래로 끌어내려요. 많이 내릴수록 물이 많이 나와요.</span></div></li>
-<li><div><b>우리기</b><span>레시피의 시간만큼 기다려요. 맞는 항목에는 ✓ 표시가 생겨요.</span></div></li>
-<li><div><b>따르고 내어 주기</b><span>다관을 잔 위로 옮겨 같은 방법으로 따른 뒤, 잔을 앞의 잔받침에 올려 두면 마셔요.</span></div></li></ol>
-<p class="gtip">손가락이든 마우스든 똑같아요. 누르고, 집어 옮기고, 아래로 내리면 돼요. 다실에 둔 선물도 끌어서 자리를 옮길 수 있어요.</p>
-<div class="row" style="justify-content:flex-end"><button class="btn main" data-act="gok">알겠어요</button></div>`;
-function openGuide(){$('#guideCard').innerHTML=GUIDE;$('#guide').classList.add('on');try{localStorage.setItem('nekoTea.guide','1')}catch(_){}$('#guideCard [data-act=gok]').focus()}
+const GSTEPS=[['찻잎 넣기','찻잎 통을 누르면 먹순이가 한 술씩 다관에 떠 넣어요. 레시피에 적힌 만큼 넣어요.'],
+ ['물 데우기','화로 위 주전자는 저절로 데워져요. 꼬리표가 빨갛게 바뀌면 알맞은 온도예요. 화로를 누르면 불을 끄고 켤 수 있어요.'],
+ ['물 붓기','주전자를 집어 다관 위로 옮긴 뒤 아래로 끌어내리면 기울어져 물이 나와요. 다관 8할 넘게 부어요.'],
+ ['우리기','다관 아래 시간이 레시피만큼 될 때까지 기다려요. 맞으면 레시피에 ✓ 표시가 생겨요.'],
+ ['따르기','다관을 잔 위로 옮겨 같은 방법으로 아래로 끌어내려요. 잔의 7~9할이 보기 좋아요.'],
+ ['내어 주기','잔을 앞의 잔받침에 올려 두면 먹순이나 손님이 차를 마셔요. 손가락이든 마우스든 똑같아요.']];
+let gI=0;
+function renderGuide(){const n=GSTEPS.length,[t,d]=GSTEPS[gI],last=gI===n-1;
+ $('#guideCard').innerHTML=`<div class="g-top"><p class="who">찻자리 안내 <b>${gI+1}</b> / ${n}</p><button class="chip" data-act="gok" aria-label="안내 닫기">✕</button></div>`+
+ `<figure class="g-img"><img src="guide/g${gI+1}.webp" width="1040" height="598" alt="${t} 장면"></figure>`+
+ `<h2 class="g-t"><span>${gI+1}</span>${t}</h2><p class="g-d">${d}</p>`+
+ `<div class="g-nav"><button class="btn" data-g="-1"${gI?'':' disabled'}>이전</button><span class="g-dots" aria-hidden="true">${GSTEPS.map((_,i)=>`<i${i===gI?' class="on"':''}></i>`).join('')}</span>`+
+ `<button class="btn main" data-g="${last?'end':'1'}">${last?'시작해요':'다음'}</button></div>`;
+ GSTEPS.forEach((_,i)=>{const im=new Image();im.src=`guide/g${i+1}.webp`})}
+function openGuide(){gI=0;renderGuide();$('#guide').classList.add('on');try{localStorage.setItem('nekoTea.guide','1')}catch(_){}const b=$('#guideCard [data-g="1"]');if(b)b.focus()}
 function closeGuide(){$('#guide').classList.remove('on')}
-$('#guide').addEventListener('click',e=>{if(e.target.id==='guide'||e.target.closest('[data-act=gok]'))closeGuide()});
+$('#guide').addEventListener('click',e=>{if(e.target.id==='guide'||e.target.closest('[data-act=gok]')){closeGuide();return}const g=e.target.closest('[data-g]');if(!g)return;if(g.dataset.g==='end'){closeGuide();return}gI=clamp(gI+ +g.dataset.g,0,GSTEPS.length-1);renderGuide();const f=$('#guideCard .g-nav .main');if(f)f.focus()});
+document.addEventListener('keydown',e=>{if(!$('#guide').classList.contains('on'))return;if(e.key==='ArrowRight'&&gI<GSTEPS.length-1){gI++;renderGuide()}else if(e.key==='ArrowLeft'&&gI>0){gI--;renderGuide()}else if(e.key==='Escape')closeGuide()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#guide').classList.contains('on'))closeGuide()});
 $('#guideBtn').onclick=openGuide;$('#guideChip').onclick=e=>{e.stopPropagation();openGuide()};
 function openOrder(){st.phase='prep';const g=st.guest,v=(REC.visits&&REC.visits[g.id])||0,t=TEAS.find(x=>x.id===g.tea);
