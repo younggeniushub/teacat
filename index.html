@@ -947,9 +947,11 @@ function cupSVG(k,icon){const g=CUPS[k];return g.foot+`<path d="${g.body}" fill=
  (icon?'':`<clipPath id="cclip"><path d="${g.body}"/></clipPath><g clip-path="url(#cclip)" opacity="${g.liq}"><g id="crot"><rect id="cliq" x="-120" width="240" y="0" height="0"/></g></g>`)+
  `<path d="${g.body}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><ellipse cx="0" cy="${g.top}" rx="${k==='glass'?30:k==='cheongja'||k==='heukyu'?44:40}" ry="5.5" fill="none" stroke="${g.rim}" stroke-width="2.6"/>`}
 const ARMC={deer:'#dcb98e',mole:'#8f705a',turtle:'#c9d0ab',squirrel:'#c8743f',otter:'#b49b80',tiger:'#cfe2ec'},armC=g=>ARMC[g&&g.id]||'var(--paper)',handC=g=>g&&g.id==='tiger'?'var(--paper)':armC(g);
-function gArm(px,py){const sx=1064,sy=398,qx=Math.max(sx,px)+34,qy=Math.max(sy,py)+18,d=`M${sx} ${sy} Q${qx.toFixed(1)} ${qy.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)}`;
+const GSC={squirrel:.8},gK=()=>GSC[st.guest&&st.guest.id]||1,gx=x=>1010+(x-1010)*gK(),gy=y=>478-(478-y)*gK();
+function gArm(px,py){const sx=gx(1064),sy=gy(398),qx=Math.max(sx,px)+34,qy=Math.max(sy,py)+18,d=`M${sx} ${sy} Q${qx.toFixed(1)} ${qy.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)}`;
  return `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="24" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${armC(st.guest)}" stroke-width="18" stroke-linecap="round"/><ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="11" ry="13" fill="${handC(st.guest)}" stroke="var(--ink)" stroke-width="2.6"/><path d="M${(px-6).toFixed(1)} ${(py-4).toFixed(1)} h-6 M${(px-6).toFixed(1)} ${(py+3).toFixed(1)} h-6" stroke="var(--ink)" stroke-width="1.6"/>`}
-function guestSVG(g){
+function guestSVG(g){const k=GSC[g.id],o=guestSVG0(g);return k?`<g transform="translate(1010 478) scale(${k}) translate(-1010 -478)">${o}</g>`:o}
+function guestSVG0(g){
  const P='fill="var(--paper)" stroke="var(--ink)" stroke-width="3.5"',PW=`fill="${handC(g)}" stroke="var(--ink)" stroke-width="3.5"`;let ears='',extra='',eye='var(--ink)',behind='',beak='';
  if(g.id==='bear'){ears=`<circle cx="966" cy="266" r="17" ${P}/><circle cx="1054" cy="266" r="17" ${P}/><circle cx="966" cy="266" r="8" fill="var(--ink)" opacity=".5"/><circle cx="1054" cy="266" r="8" fill="var(--ink)" opacity=".5"/>`;
   extra=`<path d="M922 476 L919 340 C919 318 895 318 895 338" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>`+
@@ -1114,7 +1116,7 @@ const KN={until:0,t0:0,side:1,tick:-1,hold:false},KN_P=.62;const NAP=60;
 const napping=()=>STAY&&now-stayT0>NAP;
 const AR={hold:false,t0:0,k:0,home:null,ox:0,oy:0};
 let GS=null;
-function gsPos(){const e=now-GS.t0,r={x:1010,y:GS.home.y},m={x:1004,y:340-C.g.top};return e<1?lerpP(r,m,easeIO(e)):e<2.6?m:e<3.6?lerpP(m,r,easeIO(e-2.6)):r}
+function gsPos(){const e=now-GS.t0,r={x:1010,y:GS.home.y},m={x:gx(1004),y:gy(340)-C.g.top};return e<1?lerpP(r,m,easeIO(e)):e<2.6?m:e<3.6?lerpP(m,r,easeIO(e-2.6)):r}
 function gsTick(){if(now>GS.next){GS.t0=now;GS.n=0;GS.cl=0;GS.next=now+3.6+rnd(12,18)}const f=now-GS.t0;if(f>1.2&&!GS.n){GS.n=1;sip();texts.push({x:930,y:300,s:Math.random()<.5?'호록':'호로록',t:now});GS.amt=Math.max(C.g.cap*.35,GS.amt-C.g.cap*.08)}if(f>3.6&&!GS.cl){GS.cl=1;clink(.5)}}
 function cupHit(p){return STAY&&!!el.cup.firstChild&&Math.abs(p.x-C.x)<58&&p.y>C.y-50&&p.y<C.y+34}
 function aromaStart(p){if(!AR.home)AR.home={x:C.x,y:C.y};AR.hold=true;AR.t0=now;AR.ox=C.x-p.x;AR.oy=C.y-p.y-(TOUCH?60:0);if(sfxOn()&&!napping()){const t=A.ctx.currentTime,f=noise(t,.025,'bandpass',700,1.2,1.6,sfx);f.frequency.exponentialRampToValueAtTime(1500,t+1.5)}}
@@ -1628,7 +1630,7 @@ const SAU=()=>({x:st.mode==='guest'?1010:680});
 const easeIO=t=>{t=clamp(t,0,1);return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2},lerpP=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)});
 const catHolds=()=>!!st.sip&&st.mode==='solo'&&(st.sip.stage==='lift'||st.sip.stage==='smell'||st.sip.stage==='drink'||st.sip.stage==='lower'||(st.sip.stage==='set'&&now-st.sip.t0>.3));
 const guestHolds=()=>!!st.sip&&st.mode==='guest'&&(st.sip.stage==='lift'||st.sip.stage==='smell'||st.sip.stage==='drink'||st.sip.stage==='lower'||(st.sip.stage==='set'&&now-st.sip.t0>.45));
-function sipStep(dt){const s=st.sip,g=st.mode==='guest',el=now-s.t0,on={x:SAU().x,y:C.home.y},mouth=g?{x:1004,y:340-C.g.top}:{x:catX,y:306-C.g.top};
+function sipStep(dt){const s=st.sip,g=st.mode==='guest',el=now-s.t0,on={x:SAU().x,y:C.home.y},mouth=g?{x:gx(1004),y:gy(340)-C.g.top}:{x:catX,y:306-C.g.top};
  if(s.stage==='set'){if(el>(g?.9:.6)){s.stage='lift';s.t0=now}return on}
  if(s.stage==='lift'){if(el>1){s.stage=st.result&&st.result.tier<=1?'smell':'drink';s.t0=now;if(s.stage==='smell'){texts.push({x:g?930:catX+75,y:g?290:236,s:'흐음…',t:now});if(sfxOn()){const t=A.ctx.currentTime,f=noise(t,.03,'bandpass',900,1.2,1.3,sfx);f.frequency.exponentialRampToValueAtTime(1800,t+1.2)}}}return lerpP(on,mouth,easeIO(el/1))}
  if(s.stage==='smell'){if(!g)C.snap=true;if(el>2){s.stage='drink';s.t0=now}return{x:mouth.x,y:mouth.y+8}}
