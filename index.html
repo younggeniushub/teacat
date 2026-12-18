@@ -374,7 +374,7 @@ button.fchip{cursor:pointer;font:inherit;color:inherit;min-height:34px}button.fc
 .lite #stage [filter]:not(#bg):not(#bg [filter]):not(#jar):not(#vase){filter:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .res-act{display:flex;flex-direction:column;gap:10px;margin-top:22px}.res-act>.btn.main{width:100%;min-height:50px;font-size:18px}
-.res-share{display:flex;gap:10px}.res-share .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
+.res-share{display:flex;gap:10px}.res-share[hidden]{display:none}.rs-nums{grid-template-columns:repeat(3,1fr)}.cap .nb{white-space:nowrap;margin:3px 0 0;font-size:13px;font-weight:700;color:var(--seal)}.rg-bar{display:block;height:6px;margin-top:6px;max-width:280px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.rg-bar b{display:block;height:100%;background:var(--seal);border-radius:99px}.moodr em{color:var(--ink)}.res-share .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
 .res-more{display:flex;justify-content:center;align-items:center;gap:2px;flex-wrap:wrap;margin-top:2px;font-size:14px}.res-more span{opacity:.45}
 .lnk{background:none;border:0;padding:8px 8px;font:inherit;color:inherit;opacity:.8;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}.lnk:hover{opacity:1;color:var(--seal)}.lnk:focus-visible{outline:2px solid var(--seal);outline-offset:2px;border-radius:4px}
 /* 세로 휴대폰: 위쪽 버튼 줄을 모두 화면 너비에 맞춰 가지런히 */
@@ -1105,7 +1105,7 @@ $('#prep').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;ensureAudio();setGenre(A.genre);st.mode=b.dataset.mode;
  if(st.mode==='guest')nextGuest();else{st.guest=null;st.picked=true;el.guest.setAttribute('opacity',0);el.bub.setAttribute('opacity',0)}openPrep()});
 $('#result').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
- if(b.dataset.act==='stay'){stay(true);return}if(b.dataset.act==='share'){shareCup(b);return}if(b.dataset.act==='kakao'){kakaoShare();return}
+ if(b.dataset.act==='stay'){stay(true);return}if(b.dataset.act==='sendopen'){const r=$('#resCard .res-send');if(r){r.hidden=!r.hidden;b.setAttribute('aria-expanded',!r.hidden)}return}if(b.dataset.act==='share'){shareCup(b);return}if(b.dataset.act==='kakao'){kakaoShare();return}
  if(b.dataset.act==='donate'){openDonate();return}if(b.dataset.act==='steep'){const n=st.cupLeaves||V.leaves;st.inf=Math.min(2,(st.inf||0)+1);setupRound(n);if(st.mode==='guest'&&st.guest)bubble(st.inf===1?'향이 좋네요.\n한 잔 더 부탁해요.':'마지막으로\n한 잔만 더요.');return}if(b.dataset.act==='menu')goMenu();else{if(st.mode==='guest'){el.bub.setAttribute('opacity',0);nextGuest()}openPrep()}});
 $('#redo').onclick=()=>{if(st.phase==='menu')return;st.keepPick=st.mode!=='guest';if(st.mode==='guest'&&st.guest)bubble(st.guest.order);openPrep()};
 $('#toMenu').onclick=goMenu;
@@ -1302,7 +1302,7 @@ $('#forestPopBody').addEventListener('click',e=>{const b=e.target.closest('[data
  viewBack=st.phase==='result'?'result':st.phase==='prep'?'prep':st.phase==='menu'?'menu':'brew';
  $('#viewCard').innerHTML=`<p class="who">숲의 찻자리 · ${m.n.toLocaleString()}잔</p><h2>할머니의 편지</h2><p class="letter">${esc(m.letter)}<br>— 할머니가</p><div class="row"><button class="btn main" data-act="close">닫기</button></div>`;showOv('view')});
 function renderFchip0(){const c=$('#fchip'),t=FOREST.total,r=$('#resForest');
- if(r)r.textContent=t==null?'':((nx=>nx?`「${mName(nx,t)}」까지 ${(nx.n-t).toLocaleString()}잔`:`함께 우린 차 ${t.toLocaleString()}잔`)(MILES.find(m=>t<m.n)));
+ if(r)r.textContent=t==null?'':((nx=>nx?`모두 함께 「${mName(nx,t)}」까지 ${(nx.n-t).toLocaleString()}잔`:`모두 함께 우린 차 ${t.toLocaleString()}잔`)(MILES.find(m=>t<m.n)));
  if(!c)return;c.title='모두가 함께 차를 우리면 1,000잔마다 숲이 자라요.';
  if(t==null){c.innerHTML=`<span class="fm" aria-hidden="true">梅</span><span>숲의 찻자리</span>`;return}
  const nx=MILES.find(m=>t<m.n);if(nx){const pv=(MILES[MILES.indexOf(nx)-1]||{n:0}).n;c.innerHTML=`<span class="fm" aria-hidden="true">梅</span><span class="lbl">${esc(mName(nx,t))}까지 함께</span><b>${t.toLocaleString()}</b><span>/ ${nx.n.toLocaleString()}잔</span><i style="--w:${Math.round((t-pv)/(nx.n-pv)*100)}%"></i>`;return}
@@ -1476,7 +1476,7 @@ function openDonate(){viewBack=st.phase==='result'?'result':st.phase==='prep'?'p
 $('#donateBtn').onclick=()=>openDonate();$('#teaGift').onclick=e=>{e.stopPropagation();openDonate()};
 
 /* ---------- 평가 ---------- */
-const TIERS=[{k:'일품',c:'#b13a27',title:'일품의 한 잔',min:88},{k:'우수',c:'#c46a28',title:'훌륭한 한 잔',min:72},{k:'무난',c:'#6b7a44',title:'편안한 한 잔',min:50},{k:'다시',c:'#7a7068',title:'연습한 한 잔',min:0}];
+const TIERS=[{k:'일품',c:'#b13a27',title:'빼어난 한 잔',min:88},{k:'우수',c:'#c46a28',title:'훌륭한 한 잔',min:72},{k:'무난',c:'#6b7a44',title:'편안한 한 잔',min:50},{k:'다시',c:'#7a7068',title:'연습한 한 잔',min:0}];
 function evaluate(){
  const I=ideal(),n=st.frozen?st.cupLeaves:V.leaves,T=st.elapsed>.3?st.tempInt/st.elapsed:st.brewT,tm=st.steepGame,f=C.peak,W=st.maxWater,notes=[],pv=VES[st.vt].pair,g=st.mode==='guest'?st.guest:null;
  const dev=Math.max(0,I.lo-T,T-I.hi),tempS=clamp(1-dev/18,0,1);
@@ -1540,26 +1540,24 @@ function photoRaw(R){const t=R.tier,TR=TIERS[t],guest=st.mode==='guest',cx=guest
   gst+cat+
   `<rect x="0" y="258" width="640" height="42" fill="color-mix(in srgb,var(--ink) 8%,var(--paper2))"/><path d="M0 259 C200 255 440 263 640 257" stroke="var(--ink)" stroke-width="3.5" fill="none" filter="url(#rough)"/>`+
   front+cup+steam+fx+(st.lastGift?`<g transform="translate(${guest?585:470} ${st.lastGift.id==='crane'?252:214}) scale(.8)" filter="url(#rough)">${giftArt(st.lastGift.id)}</g><text x="${guest?585:470}" y="${st.lastGift.id==='crane'?196:158}" text-anchor="middle" font-size="14.4" fill="var(--seal)" style="font-family:var(--brush)">선물!</text>`:'')+
-  `<text x="620" y="286" text-anchor="end" font-size="15" fill="var(--ink2)" style="font-family:var(--serif)">${ds}</text>`+
-  `<text x="20" y="288" font-size="19.2" fill="var(--ink)" style="font-family:var(--brush)">${esc(st.tea.name)} 한 잔</text></svg>`}
+  `<text x="620" y="286" text-anchor="end" font-size="15" fill="var(--ink2)" style="font-family:var(--serif)">${ds}</text>`+`</svg>`}
 
 let RESOPEN=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('rs-tab'))RESOPEN=e.target.open},true);
 function showResult(){const R=st.result,TR=TIERS[R.tier];st.phase='result';let vis=0,story='';
  if(st.mode==='guest'&&!st.inf){REC.visits=REC.visits&&typeof REC.visits==='object'?REC.visits:{};vis=REC.visits[st.guest.id]=(REC.visits[st.guest.id]||0)+1;if(vis===3)story=storyCard(st.guest)}
  const gift=st.mode==='guest'&&R.tier<=1&&!R.wrong?giveGift(st.guest.id):null;st.lastGift=gift;
- REC.cups++;REC.best[st.tea.id]=Math.max(REC.best[st.tea.id]||0,R.sc);const rk0=rankOf(REC.ilpum||0);if(R.tier===0)REC.ilpum=(REC.ilpum||0)+1;const rkUp=rankOf(REC.ilpum||0)!==rk0;const gran=rkUp&&rankOf(REC.ilpum||0)[0]===300&&!has('grannypot')?(REC.gifts.push('grannypot'),decorate(),COLL.find(c=>c.id==='grannypot')):null;saveRec();
- $('#resCard').innerHTML=`<div class="polar">${photoSVG(R)}<div class="cap"><div><h2>${TR.title}</h2><p class="score">${esc(st.tea.name)} · ${VES[st.vt].name} · ${CUPS[st.ct].name}${st.inf?` · ${['','두','세'][st.inf]} 번째 잔`:''}</p></div><div class="pts" style="--sc:${TR.c}" aria-label="최종 점수 ${R.sc}점"><b>${R.sc}</b><span>점</span></div><div class="seal${R.tier===3?' out':''}" style="--sc:${TR.c}">${TR.k[0]}<br>${TR.k[1]}</div></div></div>`+
+ const pb=REC.best[st.tea.id]||0,nb=pb>0&&R.sc>pb;REC.cups++;REC.best[st.tea.id]=Math.max(REC.best[st.tea.id]||0,R.sc);const rk0=rankOf(REC.ilpum||0);if(R.tier===0)REC.ilpum=(REC.ilpum||0)+1;const rkUp=rankOf(REC.ilpum||0)!==rk0;const gran=rkUp&&rankOf(REC.ilpum||0)[0]===300&&!has('grannypot')?(REC.gifts.push('grannypot'),decorate(),COLL.find(c=>c.id==='grannypot')):null;saveRec();
+ $('#resCard').innerHTML=`<div class="polar">${photoSVG(R)}<div class="cap"><div><h2>${TR.title}</h2><p class="score">${esc(st.tea.name)} · ${VES[st.vt].name} · ${CUPS[st.ct].name}${st.inf?` · ${['','두','세'][st.inf]} 번째 잔`:''}</p>${nb?`<p class="nb">최고 기록!</p>`:''}</div><div class="pts" style="--sc:${TR.c}" aria-label="최종 점수 ${R.sc}점"><b>${R.sc}</b><span>점</span></div><div class="seal${R.tier===3?' out':''}" style="--sc:${TR.c}">${TR.k[0]}<br>${TR.k[1]}</div></div></div>`+
  (gift?`<div class="gift"><svg class="gart" viewBox="-60 -62 120 124" aria-hidden="true">${giftArt(gift.id)}</svg><div><p class="gift-t">선물을 받았어요!</p><p class="gift-n">${esc(gift.name)}</p><p>${esc(GIFT_SAY[st.guest.id])}</p>${giftBody(gift)}</div></div>`:st.mode==='guest'&&R.tier>1&&COLL.some(c=>c.by===st.guest.id&&!has(c.id))?`<p class="rec" style="margin:0 0 12px">${esc(st.guest.name)}에게 우수 이상의 한 잔을 대접하면 선물을 받을 수 있어요.</p>`:'')+
  `<div class="taste">${tasteHTML(R)}</div>`+(st.mode!=='guest'&&st.mood?(m=>`<p class="moodr"><span class="ms-k">오늘의 기분</span>${esc(m.l)}${m.teas.includes(st.tea.id)?` <span class="ms-q">“${moodLine(m,[st.tea.id])}”</span>`:''}</p>`)(MOODS.find(x=>x.id===st.mood)):'')+(R.say?`<p class="gsay">${esc(st.guest.name)}: “${esc(R.say.replace('\n',' '))}”</p>`:'')+
  `<details class="rs-tab"${RESOPEN?' open':''}><summary><span>채점표</span><small>무엇이 잘 됐는지 하나씩 살펴봐요</small></summary>${resTable(R)}</details>`+
  `<section class="rs-log"><h3>${myName?esc(myName)+'의':'나의'} 찻자리</h3>`+
  (rkUp?`<p class="ilp">새 칭호 「${rankOf(REC.ilpum)[1]}」를 얻었어요.</p>`:'')+
  (vis?`<p class="bond">${esc(josa(st.guest.name,'과','와'))} ${vis}번째 만남<span aria-hidden="true">${'♥'.repeat(Math.min(vis,5))}${'♡'.repeat(5-Math.min(vis,5))}</span></p>`:'')+
- `<ul class="rs-nums"><li><span>${esc(st.tea.name)} 최고 점수</span><b>${REC.best[st.tea.id]}점</b></li><li><span>지금까지 우린 차</span><b>${REC.cups}잔</b></li><li><span>일품</span><b>${REC.ilpum||0}잔</b></li><li><span>선물</span><b>${REC.gifts.length}/${COLL.length}</b></li></ul><dl class="rs-goal">${(nx=>nx?`<div><dt>다음 칭호</dt><dd>「${nx[1]}」까지 일품 ${nx[0]-(REC.ilpum||0)}잔</dd></div>`:'')(nextRank(REC.ilpum||0))}<div class="rg-f"><dt>숲의 찻자리</dt><dd id="resForest"></dd></div></dl></section>`+
+ `<ul class="rs-nums"><li><span>지금까지 우린 차</span><b>${REC.cups}잔</b></li><li><span>일품</span><b>${REC.ilpum||0}잔</b></li><li><span>선물</span><b>${REC.gifts.length}/${COLL.length}</b></li></ul><dl class="rs-goal">${((nx,n,r0)=>nx?`<div><dt>다음 칭호</dt><dd>「${nx[1]}」까지 일품 ${nx[0]-n}잔<i class="rg-bar" aria-hidden="true"><b style="width:${Math.round((n-r0[0])/(nx[0]-r0[0])*100)}%"></b></i></dd></div>`:'')(nextRank(REC.ilpum||0),REC.ilpum||0,rankOf(REC.ilpum||0))}<div class="rg-f"><dt>숲의 찻자리</dt><dd id="resForest"></dd></div></dl></section>`+
  `<div class="share" id="share" hidden><p class="sh-t">친구에게 보낼 글</p><textarea id="shareTxt" readonly rows="6"></textarea><p class="sh-s" id="shareMsg" aria-live="polite"></p><p class="sh-s"><button class="btn sm" id="shareImg" hidden>사진 저장하기</button></p></div>`+
  `<div class="res-act">${st.inf<2&&R.n?`<button class="btn" data-act="steep">같은 찻잎으로 ${['두','세'][st.inf]} 번째 잔 우리기</button>`:''}<button class="btn main" data-act="again">${st.mode==='guest'?'다음 손님 맞이':'새 찻잎으로 한 잔 더'}</button>`+
- `<div class="res-share">${KAKAO?'<button class="btn kakao" data-act="kakao">카카오톡 보내기</button>':''}<button class="btn" data-act="share">${KAKAO?'다른 곳에 보내기':'친구에게 보내기'}</button></div>`+
- `<div class="res-more"><button class="lnk" data-act="menu">처음으로</button><span aria-hidden="true">·</span><button class="lnk" data-act="stay">잠시 머물기</button>${donateOK?'<span aria-hidden="true">·</span><button class="lnk" data-act="donate">찻잎 보내기</button>':''}</div></div>`;
+ `<div class="res-share"><button class="btn" data-act="stay">잠시 머물기</button><button class="btn" data-act="${KAKAO?'sendopen':'share'}" aria-expanded="false">친구에게 보내기</button></div>`+(KAKAO?'<div class="res-share res-send" hidden><button class="btn kakao" data-act="kakao">카카오톡</button><button class="btn" data-act="share">다른 곳에 보내기</button></div>':'')+`<div class="res-more"><button class="lnk" data-act="menu">처음으로</button>${donateOK?'<span aria-hidden="true">·</span><button class="lnk" data-act="donate">찻잎 보내기</button>':''}</div></div>`;
  const TRn=TIERS[R.tier],feel=R.notes.includes(st.tea.flavor)?st.tea.flavor:['향긋하고 깊은 한 잔이었어요.','따뜻하고 기분 좋은 한 잔이었어요.','소박하지만 마음이 편안해지는 한 잔이었어요.','아직 서툴지만 정성은 가득 담았어요.'][R.tier];
  st.shareText=(st.mode==='guest'
   ?`고양이 찻자리에서 ${st.guest.name}께 ${st.tea.name}를 대접했어요.
@@ -1952,7 +1950,7 @@ function stepInfo(d){const o=$('#info'),L=infoList(o.dataset.g),i=L.indexOf(o.da
 $('#info').addEventListener('click',e=>{const nv=e.target.closest('[data-nav]');if(nv){stepInfo(+nv.dataset.nav);return}if(e.target.id==='info'||e.target.closest('[data-x]'))$('#info').hidden=true});
 addEventListener('keydown',e=>{if($('#info').hidden)return;if(e.key==='Escape'){$('#info').hidden=true;e.stopPropagation()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){stepInfo(e.key==='ArrowLeft'?-1:1);e.preventDefault();e.stopPropagation()}},true);
 function tasteHTML(R){const fl=st.tea.flavor,lead=R.notes.includes(fl)?fl:['향긋하고 깊은 한 잔이었어요.','따뜻하고 기분 좋은 한 잔이었어요.','소박하지만 마음이 편안해지는 한 잔이었어요.','아직 서툴지만 정성은 가득 담았어요.'][R.tier];
- return `<p class="taste-l">${esc(lead)}</p><ul class="taste-n">${R.notes.filter(n=>n!==fl).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`}
+ return `<p class="taste-l">${esc(lead)}</p><ul class="taste-n">${R.notes.filter(n=>n!==fl).slice(0,R.tier?9:2).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`}
 
 /* ---------- 렌더 ---------- */
 function smooth(pts){let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;d+=` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`}return d}
