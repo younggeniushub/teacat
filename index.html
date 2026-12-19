@@ -1679,7 +1679,7 @@ function sipStep(dt){const s=st.sip,g=st.mode==='guest',el=now-s.t0,on={x:SAU().
  return on}
 function release(){if(!drag)return;const o=drag.o;const wasSnap=o.snap;o.drag=false;o.snap=false;drag=null;
  if(o===C&&st.phase==='brew'){
-  if(C.amt>.03&&Math.hypot(C.x-SAU().x,C.y-C.home.y)<95){st.sip={stage:'set',t0:now};st.served=st.mode==='guest';st.servedAt=now;st.phase='done';st.fire=false;st.serveT=C.temp;st.result=evaluate();clink(.7)}
+  if(C.amt>.03&&Math.hypot(C.x-SAU().x,C.y-C.home.y)<95){st.sip={stage:'set',t0:now};st.served=st.mode==='guest';st.servedAt=now;st.phase='done';st.fire=false;st.serveT=C.temp;st.result=evaluate();if(st.mode==='guest')el.bub.setAttribute('opacity',0);clink(.7)}
   }
  svg.style.cursor='default'}
 svg.addEventListener('pointerup',release);svg.addEventListener('pointercancel',release);
