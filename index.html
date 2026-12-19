@@ -2110,11 +2110,11 @@ function hint(){
  if(K.drag)return K.snap?'아래로 끌수록 주전자가 기울어져요. 아래 숫자를 보며 8할 넘게 부어요.':`주전자를 다관 위로 가져가요. 지금 물은 ${Math.round(K.temp)}°예요.`;
  if(C.amt>.03&&st.mode==='guest'&&st.guest.cool&&C.temp>st.guest.cool[1])return `${josa(st.guest.name,'은','는')} 뜨거운 걸 못 먹어요. 아래 막대가 초록 칸까지 식으면 내어 드려요.`;
  if(C.amt>.03)return st.mode==='solo'?'잔을 집어 고양이 앞 잔받침에 놓아요. 더 따라도 좋아요.':'잔을 집어 손님 앞 잔받침에 놓아 드려요.';
- if(V.water>.1&&V.leaves>0)return `차가 우러나고 있어요. ${josa(t.name,'은','는')} ${fmtI(I.time)} 정도가 좋아요. 때가 되면 다관을 잔 위로 가져가 따라요.`;
+ if(V.water>.1&&V.leaves>0)return `차가 우러나는 중이에요. ${josa(t.name,'은','는')} ${fmtI(I.time)}쯤 되면 다관을 잔 위로 가져가 따라요.`;
  if(V.water>.1)return '찻잎 통을 눌러 찻잎을 넣어요.';
  if(!V.leaves)return `찻잎 통을 눌러 찻잎을 넣어요. ${josa(t.name,'은','는')} ${I.leaves}술이 알맞아요.`;
  if(V.leaves<I.leaves)return `찻잎을 ${I.leaves-V.leaves}술 더 넣어요. ${josa(t.name,'은','는')} ${I.leaves}술이 알맞아요.`;
- return I.T>=99?'주전자 꼬리표가 95° 이상이 되면 바로 집어 다관에 부어요. 들고 있으면 조금씩 식어요.':`꼬리표가 ${I.lo}~${I.hi}°가 되면 주전자를 집어 다관 위로 가져가요. 화로를 누르면 불을 끄고 켤 수 있어요.`}
+ return I.T>=99?'주전자 꼬리표가 95° 이상이 되면 바로 집어 다관에 부어요. 들고 있으면 조금씩 식어요.':`꼬리표가 ${I.lo}~${I.hi}°가 되면 주전자를 다관 위로 가져가요. 화로를 눌러 불을 끄고 켜요.`}
 let last=performance.now(),blinking=false,blinkUntil=0,earUntil=0;
 {const g=$('#grainR');try{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),im=x.createImageData(160,160),d=im.data;
  for(let i=0;i<d.length;i+=4){const n=(Math.random()+Math.random()+Math.random())/3,a=Math.max(0,.7*n-.28+ (Math.random()-.5)*.25);d[i]=115;d[i+1]=97;d[i+2]=77;d[i+3]=Math.round(Math.min(1,a)*255)}
