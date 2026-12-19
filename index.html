@@ -270,7 +270,7 @@ p.rec{font-size:14px;color:var(--ink2);margin:14px 0 0}
 #prepCard,.moodsay{word-break:keep-all}
 .taste{margin:2px 0 10px}.taste-l{font:400 18px/1.35 var(--brush);margin:0 0 6px;text-wrap:balance}.taste-n{margin:0;color:var(--ink2);line-height:1.75}
 .taste-l{font-size:23px;line-height:1.3;color:var(--ink);margin:0 0 10px}
-.taste .taste-n{display:grid;gap:4px;font-size:14px;line-height:1.5}
+.taste .taste-n{display:grid;gap:4px;font-size:14px;line-height:1.5}.taste .ttip{margin:10px 0 0}
 .taste .taste-n li{position:relative;padding-left:14px}
 .taste .taste-n li::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--line)}
 .rs-log h3{font:700 12.5px/1 var(--serif);letter-spacing:.08em;margin:0 0 12px}
@@ -1531,25 +1531,30 @@ function evaluate(){
  const spec=[];if(st.vt==='grannypot'&&st.ct==='buncheong')spec.push({k:'set',t:'할머니의 찻자리 한 벌',d:'할머니의 다관과 할머니 찻잔으로 차렸어요',p:3});
  if(g&&st.vt==='grannypot'&&RECOG[g.id])spec.push({k:'recog',t:`${josa(g.name,'이','가')} 알아봤어요`,d:`“${RECOG[g.id]}”`,p:3});
  const wrong=st.mode==='guest'&&st.guest.tea!==st.tea.id,wp=wrong?18:0,sp=n?vp+cp+spec.reduce((a,b)=>a+b.p,0):0;
- let sc=base-pen+sp-wp;
+ let sc=base-pen+sp-wp;const r=tm/I.time,bigT=n&&dev>8,bigS=n&&(r>1.45||r<.65);
  if(!n){sc=Math.min(sc,8);notes.push('찻잎을 넣지 않아 따뜻한 맹물이 되었어요. 고양이가 고개를 갸웃해요.')}
  else{
-  if(dev>4&&T>I.T)notes.push(I.T<88?'물이 뜨거워 쓴맛과 떫은맛이 올라왔어요.':'물이 펄펄 끓어 향이 조금 거칠어요.');
-  else if(dev>4)notes.push(st.brewT-T>=3&&st.brewT>=I.lo?`${VES[st.vt].name} 안에서 ${Math.round(st.brewT-T)}° 식어 향이 다 피어나지 못했어요.`:'물이 조금 식어 향이 다 피어나지 못했어요.');else notes.push('물 온도가 알맞아 향이 고르게 피었어요.');
-  const r=tm/I.time;notes.push(r>1.45?'오래 우려 진하고 떫어요.':r<.65?'짧게 우려 맑지만 싱거워요.':'우리는 시간이 꼭 맞았어요.');
+  const lv=dev<=2?0:dev<=8?1:2,cooled=st.brewT-T>=3&&st.brewT>=I.lo;
+  notes.push(!lv?'물 온도가 알맞아 향이 고르게 피었어요.':T>I.T?(I.T<88?['','물이 조금 뜨거워 쓴맛이 살짝 올라왔어요.','물이 너무 뜨거워 쓴맛과 떫은맛이 강해요.']:['','물이 조금 세게 끓어 향이 살짝 거칠어요.','물이 펄펄 끓어 향이 거칠어요.'])[lv]:cooled?`${VES[st.vt].name} 안에서 ${Math.round(st.brewT-T)}° 식어 향이 ${lv>1?'거의 피지 못했어요':'다 피어나지 못했어요'}.`:['','물이 조금 식어 향이 다 피어나지 못했어요.','물이 많이 식어 향이 거의 피지 못했어요.'][lv]);
+  notes.push(Math.abs(r-1)<=.1?'우리는 시간이 꼭 맞았어요.':r>1.45?'오래 우려 진하고 떫어요.':r>1?'조금 오래 우려 맛이 진해요.':r<.65?'짧게 우려 맑지만 싱거워요.':'조금 짧게 우려 맛이 옅어요.');
   if(n>I.leaves)notes.push('찻잎이 넉넉해 맛이 묵직해요.');else if(n<I.leaves)notes.push('찻잎이 적어 맛이 가벼워요.');
   if(vfit==='best')notes.push(pv.goodNote);else if(vfit==='warn')notes.push(pv.badNote);
   spec.forEach(x=>{if(x.k==='set')notes.push('할머니가 쓰던 그대로 한 벌을 차렸어요.')})}
  if(st.spills>.01)notes.push('다관에 물이 넘쳐 찻잎 향 일부가 흘러가 버렸어요.');
  else if(W<.6)notes.push('다관에 물이 적어 차가 진해지고, 잔을 넉넉히 채우기 어려웠어요.');
- if(st.cupSpill>.005)notes.push('잔이 넘쳤어요. 7~9할쯤 따르면 보기 좋아요.');else if(f<.45)notes.push('잔이 조금 비어 보여요.');
+ if(st.cupSpill>.005)notes.push('잔이 넘쳐 잔받침이 젖었어요.');else if(f<.45)notes.push('잔이 조금 비어 보여요.');
  if(C.peak>0&&serveS<.6)notes.push(`${CUPS[st.ct].name}에 따른 뒤 ${Math.round(loss)}° 식어 미지근하게 건넸어요.`);else if(hot&&serveS>=1&&C.peak>0)notes.push(`${CUPS[st.ct].name} 덕분에 따끈하게 건넸어요.`);
  if(wrong)notes.push(`부탁받은 차는 ${TEAS.find(t=>t.id===st.guest.tea).name}였어요.`);
  if(st.inf&&n)notes.unshift(['','두 번째 잔은 첫 잔보다 단맛이 또렷해졌어요.','세 번째 잔은 부드럽고 순하게 풀어졌어요.'][st.inf]);
+ const cap87=(bigT||bigS)&&Math.round(sc)>87,capWhy=bigT&&bigS?'온도와 시간이':bigT?'온도가':'시간이';if(cap87)sc=87;
+ const MX=[26,26,14,12,12,10],ordK=g?[g.pref.T?0:-1,g.pref.time!==1?1:-1,g.pref.leaves?2:-1,hot||cw?5:-1].filter(i=>i>=0):[];if(g&&!ordK.length)ordK.push(0,1);
+ const ordR=n&&ordK.length?ordK.reduce((a,i)=>a+parts[i],0)/ordK.reduce((a,i)=>a+MX[i],0):0,ordLv=ordR>=.95?0:ordR>=.8?1:ordR>=.55?2:3;
+ const lost=parts.map((p,i)=>MX[i]-p),wi=lost.indexOf(Math.max(...lost));let tip='';
+ if(n&&lost[wi]>=3){const P=pourT();tip=[()=>`${T>I.T?'조금 식혀서':'조금 더 데워서'}, 주전자가 ${P.lo}~${P.hi}°일 때 부어 봐요.`,()=>tm<=0?`다관에 물을 붓고 ${fmtI(I.time)} 우려 봐요.`:tm>I.time?`${fmtI(I.time)}쯤에서 잔에 따라 봐요.`:`${fmtI(I.time)}까지 조금 더 기다렸다 따라 봐요.`,()=>`찻잎을 ${I.leaves}술 넣어 봐요.`,()=>st.spills>.01?'다관이 넘치기 전에 주전자를 세워 봐요.':'다관에 물을 8할 넘게 부어 봐요.',()=>st.cupSpill>.005?'잔이 7~9할쯤 찼을 때 다관을 세워 봐요.':'잔을 7~9할까지 채워 봐요.',()=>cw?(serveT>cw[1]?`잔이 ${cw[1]}° 아래로 식으면 건네 봐요.`:`잔이 ${cw[0]}° 아래로 식기 전에 건네 봐요.`):hot?'따르자마자 바로 건네 봐요.':'따른 뒤 오래 두지 말고 건네 봐요.'][wi]()}
  sc=Math.round(clamp(sc,0,100));if(n&&sc>=70)notes.push(st.tea.flavor);
  const tier=TIERS.findIndex(t=>sc>=t.min);
  let say='';if(st.mode==='guest'){say=st.guest.say[tier];if(wrong)say='부탁한 차와 조금 다르지만…\n'+say.split('\n')[0];else if(cw&&C.peak>0&&serveT>cw[1]+3)say='앗, 뜨거워요!\n후후 불어서 마실게요.'}
- return{avg:Math.abs(tm-st.steepLast)>2,sc,tier,notes,I,T,tm,n,f,W,tempS,timeS,leafS,waterS,fillS,serveS,serveT,loss,hot,parts,base:Math.round(base),pen,vfit,vp,cf,cp,spec,wp,say,wrong}}
+ return{avg:Math.abs(tm-st.steepLast)>2,sc,tier,notes,I,T,tm,n,f,W,tempS,timeS,leafS,waterS,fillS,serveS,serveT,loss,hot,parts,base:Math.round(base),pen,vfit,vp,cf,cp,spec,wp,say,wrong,cap87,capWhy,ordLv,tip}}
 const HEART='M0 4 C-5 -4 -13 1 -9 8 C-6 12 -2 15 0 17 C2 15 6 12 9 8 C13 1 5 -4 0 4 Z';
 function fixV(h){const pr=document.createElement('i');document.body.appendChild(pr);const out=h.replace(/var\(--(sleeve|robe2|hb|hb2|hbt|hf)\)/g,m=>{pr.style.color='';pr.style.color=m;return getComputedStyle(pr).color});pr.remove();return out}
 const today=(d=new Date())=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
@@ -1893,8 +1898,8 @@ const tag={best:['최적','ok'],mid:['무난','mid'],warn:['주의','warn']},pt=
  const fr=(k,v,lv,x)=>`<div class="fitrow"><span class="k">${k}</span><span>${v} <span class="tag t-${tag[lv][1]}">${tag[lv][0]}</span></span>${pt(x)}</div>`;
  const fit=R.n?fr('다관',`${VES[st.vt].name} × ${esc(t.name)}`,R.vfit,R.vp)+fr('찻잔',`${CUPS[st.ct].name} × ${esc(R.cf.why)}`,R.cf.lv,R.cp)+R.spec.map(x=>`<div class="special"><div class="stamp">${x.k==='set'?'家':'緣'}</div><div><em>✦ 특별 보너스 ✦</em><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div><span class="sp">+${x.p}</span></div>`).join(''):'';
  const sp=R.n?R.vp+R.cp:0,spc=R.n?R.spec.reduce((a,b)=>a+b.p,0):0,pen=Math.round(R.pen)+R.wp,base=Math.round(R.base),cap=R.n&&base+sp+spc-pen>100;
- const sum=[`기본 ${base}`,sp?`${sp>0?'+':'−'} 조화 ${Math.abs(sp)}`:'',spc?`+ 특별 ${spc}`:'',pen?`− 감점 ${pen}`:''].filter(Boolean).join(' ')+(cap?` = ${base+sp+spc-pen} → 만점 100점`:'');
- return `<section class="rtab"><p class="scale"><span class="on" style="--sc:${TIERS[R.tier].c}">${TIERS[R.tier].k}</span>${TIERS[R.tier].min?`${TIERS[R.tier].min}점 이상`:'50점 미만'}${R.tier?` · ${TIERS[R.tier-1].k}까지 <b>${TIERS[R.tier-1].min-R.sc}점</b>`:''}</p>${ordLine()}${rows}`+
+ const sum=[`기본 ${base}`,sp?`${sp>0?'+':'−'} 조화 ${Math.abs(sp)}`:'',spc?`+ 특별 ${spc}`:'',pen?`− 감점 ${pen}`:''].filter(Boolean).join(' ')+(cap?` = ${base+sp+spc-pen} → 만점 100점`:R.cap87?`${sp||spc||pen?` = ${base+sp+spc-pen}`:''} → 87점 (${R.capWhy} 크게 어긋나면 일품은 어려워요)`:'');
+ return `<section class="rtab"><p class="scale"><span class="on" style="--sc:${TIERS[R.tier].c}">${TIERS[R.tier].k}</span>${TIERS[R.tier].min?`${TIERS[R.tier].min}점 이상`:'50점 미만'}${R.tier&&!(R.cap87&&R.tier===1)?` · ${TIERS[R.tier-1].k}까지 <b>${TIERS[R.tier-1].min-R.sc}점</b>`:''}</p>${ordLine()}${rows}`+
   (fit?`<p class="rsec">차와 다기의 조화</p>${fit}`:'')+`<div class="rtot"><span>${R.n?sum:'찻잎을 넣지 않았어요'}</span><b>${R.sc}점</b></div></section>`}
 const BASE={green:'#2f4422',gyokuro:'#1f3419',white:'#55553f',junshan:'#5e5a30',oolong:'#26351d',dhp:'#140c09',darj:'#2a2018',earl:'#1c1510',puer:'#1a120c',jasmine:'#3e5128'};
 function leafDish(id){
@@ -1991,8 +1996,8 @@ function stepInfo(d){const o=$('#info'),L=infoList(o.dataset.g),i=L.indexOf(o.da
 $('#info').addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(pk){const o=$('#info'),ob=$(`#prep .opt[data-grp="${o.dataset.g}"][data-k="${o.dataset.k}"]`);if(ob)ob.click();o.hidden=true;if(ob)ob.focus();return}const nv=e.target.closest('[data-nav]');if(nv){stepInfo(+nv.dataset.nav);return}if(e.target.id==='info'||e.target.closest('[data-x]'))$('#info').hidden=true});
 addEventListener('keydown',e=>{if($('#info').hidden)return;if(e.key==='Escape'){$('#info').hidden=true;e.stopPropagation()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){stepInfo(e.key==='ArrowLeft'?-1:1);e.preventDefault();e.stopPropagation()}},true);
 function tasteHTML(R){const fl=st.tea.flavor,lead=R.notes.includes(fl)?fl:['향긋하고 깊은 한 잔이었어요.','따뜻하고 기분 좋은 한 잔이었어요.','소박하지만 마음이 편안해지는 한 잔이었어요.','아직 서툴지만 정성은 가득 담았어요.'][R.tier];
- const g=st.mode==='guest'&&st.guest&&!R.wrong?st.guest:null,ord=g?`<li class="ord-l">${esc(g.name)}의 주문 “${esc(g.want)}”${[', 딱 맞췄어요.',', 잘 맞췄어요.',', 거의 맞췄어요.','는 다음에 다시 맞춰 봐요.'][R.tier]}</li>`:'';
- return `<p class="taste-l">${esc(lead)}</p><ul class="taste-n">${ord}${R.notes.filter(n=>n!==fl).slice(0,R.tier?9:2).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`}
+ const g=st.mode==='guest'&&st.guest&&!R.wrong?st.guest:null,ord=g?`<li class="ord-l">${esc(g.name)}의 주문 “${esc(g.want)}”${[', 딱 맞췄어요.',', 잘 맞췄어요.',', 거의 맞췄어요.','는 다음에 다시 맞춰 봐요.'][R.ordLv]}</li>`:'';
+ return `<p class="taste-l">${esc(lead)}</p><ul class="taste-n">${ord}${R.notes.filter(n=>n!==fl).slice(0,R.tier?9:2).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>${R.tip?`<p class="moodr ttip"><span class="ms-k">다음엔</span>${esc(R.tip)}</p>`:''}`}
 
 /* ---------- 렌더 ---------- */
 function smooth(pts){let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;d+=` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`}return d}
