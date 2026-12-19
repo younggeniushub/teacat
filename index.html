@@ -2027,7 +2027,7 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
  const cq=$('#cliq');if(cq){const g=C.g,h=(C.amt/g.cap)*(g.bot-g.top);$('#crot').setAttribute('transform',`rotate(${(-C.tilt).toFixed(2)})`);cq.setAttribute('y',(g.bot-h).toFixed(1));cq.setAttribute('height',(h>.5?h+60:0).toFixed(1));cq.setAttribute('fill',st.cupColor)}
  // 팔
  let sw=null;if(swipe&&!K.drag&&!V.drag&&!C.drag){const q=(now-swipe.t0)/.9;if(q<1){const S={x:catX+swipe.side*80,y:360},dx=swipe.x-S.x,dy=swipe.y-S.y,dl=Math.hypot(dx,dy)||1,reach=Math.min(dl,150)*Math.sin(Math.PI*Math.min(1,q*1.25)),ang=Math.atan2(dy,dx)+swipe.side*(.9-q*1.8)*.6;sw={x:S.x+Math.cos(ang)*reach,y:S.y+Math.sin(ang)*reach}}else swipe=null}
- arm(-1,K.drag?W(K,K.grab):V.drag?W(V,V.g.grab):SC.on?scoopP():sw&&swipe.side<0?sw:null);arm(1,C.drag||catHolds()?{x:C.x+18,y:C.y+6}:now<(st.panic||0)?wipeP():lidP()?lidP():sw&&swipe.side>0?sw:null);
+ arm(-1,K.drag?W(K,K.grab):V.drag?W(V,V.g.grab):SC.on?scoopP():sw&&swipe.side<0?sw:null);arm(1,C.drag||catHolds()?{x:C.x+18,y:C.y+6}:st.panic&&now<st.panic?wipeP():lidP()?lidP():sw&&swipe.side>0?sw:null);
  // 고양이
  const pan=now<(st.panic||0),shut=!pan&&(C.snap||now<st.happy||isIdle()||now<yawnUntil||now<PET.until||now<slowBlink||napping()||AR.k>.5);el.eyesO.style.display=shut||blinking?'none':'';el.eyesC.style.display=shut||blinking?'':'none';
  {const b=napping()?1+.018*Math.sin(now*2*Math.PI/4.5):1;$('#cat').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`+(b!==1?` translate(600 476) scale(1 ${b.toFixed(4)}) translate(-600 -476)`:''))}$('#catFront').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`);{let dl=0,dr=0;if(KN.hold&&STAY){KN.until=Math.max(KN.until,now+.05);PET.until=Math.max(PET.until,now+1.2)}if(now<KN.until){const t=now-KN.t0,n=Math.floor(t/KN_P),p=t/KN_P-n,d=7*Math.pow(Math.sin(Math.PI*p),.55),left=(n%2===0)===(KN.side<0);if(left)dl=d;else dr=d;if(n!==KN.tick&&p>.3){KN.tick=n;if(sfxOn())ping(A.ctx.currentTime,150,.05,.18);if(Math.random()<.3)texts.push({x:catX+(left?-60:60),y:440,s:'꾸욱',t:now})}}el.pawL.setAttribute('transform',dl?`translate(0 ${dl.toFixed(1)})`:'');el.pawR.setAttribute('transform',dr?`translate(0 ${dr.toFixed(1)})`:'')}
@@ -2126,7 +2126,7 @@ const LITE_KEY='nekoTea.lite';let liteOn=false,slowN=0,slowT=0;
 function setLite(o){liteOn=o;document.documentElement.classList.toggle('lite',o)}
 try{const v=localStorage.getItem(LITE_KEY);if(v==='1'||(v===null&&matchMedia('(pointer:coarse)').matches))setLite(true)}catch(e){}
 function liteWatch(dt){if(liteOn||document.hidden)return;slowT+=dt;slowN++;if(slowN>=120){if(slowT/slowN>1/42){setLite(true);try{localStorage.setItem(LITE_KEY,'1')}catch(e){}}slowN=0;slowT=0}}
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;now+=dt;liteWatch((ts-(loop.p||ts))/1000);loop.p=ts;
+function loop(ts){const dt=Math.max(0,Math.min(.05,(ts-last)/1000));last=ts;now+=dt;liteWatch((ts-(loop.p||ts))/1000);loop.p=ts;
  if(now>blinkAt){blinkUntil=now+(Math.random()<.45?rnd(1.2,2.4):.16);blinkAt=blinkUntil+rnd(2.2,5)}blinking=now<blinkUntil;
  if(now>earAt){earUntil=now+.25;earAt=now+rnd(4,9)}
  try{update(dt);render()}catch(e){console.error(e)}requestAnimationFrame(loop)}
