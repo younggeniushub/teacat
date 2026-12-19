@@ -1097,17 +1097,17 @@ function setMood(id){st.mood=st.mood===id?null:id;const m=MOODS.find(x=>x.id===s
 const GSTEPS=[['찻잎 넣기','찻잎 통을 누르면 먹순이가 한 술씩 다관에 떠 넣어요. 레시피에 적힌 만큼 넣어요.'],
  ['물 데우기','화로 위 주전자는 저절로 데워져요. 꼬리표가 빨갛게 바뀌면 알맞은 온도예요. 화로를 누르면 불을 끄고 켤 수 있어요.'],
  ['물 붓기','주전자를 집어 다관 위로 옮긴 뒤 아래로 끌어내리면 기울어져 물이 나와요. 다관 8할 넘게 부어요.'],
- ['우리기','다관 위 원이 한 바퀴 차올라 빨갛게 빛날 때까지 기다려요. 맞으면 레시피에 ✓ 표시가 생겨요.'],
+ ['우리기','다관 아래 시간이 레시피만큼 될 때까지 기다려요. 맞으면 레시피에 ✓ 표시가 생겨요.'],
  ['따르기','다관을 잔 위로 옮겨 같은 방법으로 아래로 끌어내려요. 잔의 7~9할이 보기 좋아요.'],
  ['내어 주기','잔을 앞의 잔받침에 올려 두면 먹순이나 손님이 차를 마셔요. 손가락이든 마우스든 똑같아요.']];
 let gI=0;
 function renderGuide(){const n=GSTEPS.length,[t,d]=GSTEPS[gI],last=gI===n-1;
  $('#guideCard').innerHTML=`<div class="g-top"><p class="who">찻자리 안내 <b>${gI+1}</b> / ${n}</p><button class="chip" data-act="gok" aria-label="안내 닫기">✕</button></div>`+
- `<figure class="g-img"><img src="guide/g${gI+1}.webp?v=2" width="1040" height="598" alt="${t} 장면"></figure>`+
+ `<figure class="g-img"><img src="guide/g${gI+1}.webp" width="1040" height="598" alt="${t} 장면"></figure>`+
  `<h2 class="g-t"><span>${gI+1}</span>${t}</h2><p class="g-d">${d}</p>`+
  `<div class="g-nav"><button class="btn" data-g="-1"${gI?'':' disabled'}>이전</button><span class="g-dots" aria-hidden="true">${GSTEPS.map((_,i)=>`<i${i===gI?' class="on"':''}></i>`).join('')}</span>`+
  `<button class="btn main" data-g="${last?'end':'1'}">${last?(st.phase==='menu'||st.phase==='brew'&&!V.leaves&&V.water<.01?'시작해요':'닫기'):'다음'}</button></div>`;
- GSTEPS.forEach((_,i)=>{const im=new Image();im.src=`guide/g${i+1}.webp?v=2`})}
+ GSTEPS.forEach((_,i)=>{const im=new Image();im.src=`guide/g${i+1}.webp`})}
 function openGuide(){gI=0;renderGuide();$('#guide').classList.add('on');try{localStorage.setItem('nekoTea.guide','1')}catch(_){}const b=$('#guideCard [data-g="1"]');if(b)b.focus()}
 function closeGuide(){$('#guide').classList.remove('on')}
 $('#guide').addEventListener('click',e=>{if(e.target.id==='guide'||e.target.closest('[data-act=gok]')){closeGuide();return}const g=e.target.closest('[data-g]');if(!g)return;if(g.dataset.g==='end'){closeGuide();if(st.phase==='menu'){const m=$('#menu [data-mode="solo"]');if(m)m.click()}return}gI=clamp(gI+ +g.dataset.g,0,GSTEPS.length-1);renderGuide();const f=$('#guideCard .g-nav .main');if(f)f.focus()});
@@ -2004,21 +2004,6 @@ function arm(side,t){const g=side<0?el.armL:el.armR,paw=side<0?el.pawL:el.pawR;
  g.children[0].setAttribute('d',d);g.children[1].setAttribute('d',d);g.children[2].setAttribute('transform',`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${(a*180/Math.PI).toFixed(1)}) scale(1.15)`)}
 const away=o=>o.drag||Math.hypot(o.x-o.home.x,o.y-o.home.y)>3;
 let UND='',ARMB=false;
-// 우리기 진행 원: 한 바퀴가 레시피 시간, 눈금 앞뒤 ±10%가 만점 구간
-function ringSVG(){
- if(!((st.steeping||st.frozen)&&st.phase==='brew')||K.snap||K.drag)return '';
- const I=ideal(),r=st.elapsed*TS/I.time,Rr=24,sc=PORT.matches?1.4:1,cx=V.drag?V.home.x:V.x,cy=(V.drag?V.home.y:V.y)+V.g.top-68-(sc-1)*34,inB=Math.abs(r-1)<=.1,over=r>1.1;
- const P=a=>{a=a*Math.PI/180;return `${(Rr*Math.sin(a)).toFixed(2)} ${(-Rr*Math.cos(a)).toFixed(2)}`};
- const arc=(a0,a1)=>a1-a0>=359.9?`M0 ${-Rr} A${Rr} ${Rr} 0 1 1 0 ${Rr} A${Rr} ${Rr} 0 1 1 0 ${-Rr}`:`M${P(a0)} A${Rr} ${Rr} 0 ${a1-a0>180?1:0} 1 ${P(a1)}`;
- const pr=Math.min(r,1)*360,ov=r>1?Math.min(r-1,1)*360:0,col=inB?'var(--seal)':'var(--ink)',pulse=inB&&!RM?(.75+.25*Math.sin(now*5)).toFixed(2):'1';
- return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})${sc!==1?` scale(${sc})`:''}" style="pointer-events:none">`+
-  `<circle r="${Rr+10}" fill="var(--paper)" stroke="${col}" stroke-width="${inB?2.6:1.8}" stroke-opacity="${pulse}"/>`+
-  `<circle r="${Rr-10}" fill="${st.curColor||WATER}" stroke="var(--ink2)" stroke-width="1"/>`+
-  `<circle r="${Rr}" fill="none" stroke="var(--line)" stroke-width="6.5"/>`+
-  `<path d="${arc(-36,36)}" fill="none" stroke="var(--seal)" stroke-opacity=".32" stroke-width="6.5"/>`+
-  (pr>.5?`<path d="${arc(0,pr)}" fill="none" stroke="${col}" stroke-width="6.5"/>`:'')+
-  (ov>.5?`<path d="${arc(0,ov)}" fill="none" stroke="${over?'var(--warn)':'var(--seal)'}" stroke-width="6.5"/>`:'')+
-  `<path d="M0 ${-Rr-8} V${-Rr+8}" stroke="var(--seal)" stroke-width="2.6" stroke-linecap="round"/></g>`}
 function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack'):$('#arms')).appendChild(el.armL)}}
  const tf=o=>`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.tilt.toFixed(2)})`;
  el.kettle.setAttribute('transform',tf(K));el.vessel.setAttribute('transform',tf(V));AR.k=STAY&&AR.home?clamp((AR.home.y-C.y)/190,0,1):0;el.cup.setAttribute('transform',tf(C));
@@ -2046,7 +2031,7 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
  const nearT=(P0=>K.temp>=P0.lo-1&&K.temp<=P0.hi+1)(pourT()),kc=nearT?'var(--seal)':'var(--ink)',kb=K.temp>=99&&!K.drag&&st.fire,kx=K.x-62,ky=K.y-104;
  const ktag=`<g transform="translate(${kx.toFixed(1)} ${ky.toFixed(1)})" style="pointer-events:none"><path d="M18 15 Q32 28 50 40" fill="none" stroke="var(--ink2)" stroke-width="1.6"/><rect x="-33" y="-17" width="66" height="33" rx="8" fill="var(--paper)" stroke="${kc}" stroke-width="${nearT?2.6:1.8}"/><text y="7.5" text-anchor="middle" font-family="'Noto Serif KR',serif" font-size="20.5" fill="${kc}">${Math.round(K.temp)}°</text>${kb?`<text x="40" y="6" font-family="'Nanum Brush Script',cursive" font-size="28" fill="var(--ink)" stroke="var(--paper)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">보글보글</text>`:''}</g>`;
  setT('#lbLeaf',`찻잎 ${V.leaves}술`,V.leaves===I.leaves);
- const tg=st.elapsed*TS;if(K.snap)setT('#lbTime',`다관 ${Math.round(V.water*100)}%`,V.water>=.8);else setT('#lbTime','',false);
+ const tg=st.elapsed*TS;if(K.snap)setT('#lbTime',`다관 ${Math.round(V.water*100)}%`,V.water>=.8);else setT('#lbTime',(st.steeping||st.frozen)&&st.phase==='brew'?`${fmt(tg)}`:'',Math.abs(tg/I.time-1)<=.1);
  {const t=$('#sauT');if(t){const hl=C.drag&&C.amt>.03;t.setAttribute('stroke',hl?'var(--seal)':'var(--ink)');t.setAttribute('stroke-dasharray',hl?'7 5':'none')}}
  const cupOn=C.amt>.01&&!st.served&&!st.sip,pouring=now-st.lastPourAt<1.2,closs=Math.max(0,(st.cupHot||C.temp)-C.temp),[hw,hc]=heatOf(closs);
  if(cupOn&&!pouring){const e=$('#lbCup'),cw=st.mode==='guest'&&st.guest&&st.guest.cool,[w2,c2]=cw?(C.temp>cw[1]?['좀 더 식혀야 해요','#c8452c']:C.temp<cw[0]?['너무 식었어요','#7d8a89']:['지금 딱 좋아요','var(--ok)']):[hw,hc];if(e.textContent!==w2)e.textContent=w2;e.setAttribute('fill',c2)}else setT('#lbCup',cupOn?`잔 ${Math.round(C.amt/C.g.cap*100)}%`:'',C.amt/C.g.cap>=.7&&C.amt/C.g.cap<=.9);
@@ -2079,7 +2064,7 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
  for(const p of fx)s+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${p.c}" stroke="var(--ink2)" stroke-width=".8" opacity="${(1-(now-p.t)/.7).toFixed(2)}"/>`;
  for(const f of fly){const q=clamp((now-f.t0)/(f.dur||.55),0,1);if(q<=0)continue;const x=lerp(f.x0,f.x1,q),y=lerp(f.y0,f.y1,q*q)-Math.sin(Math.PI*q)*(f.arc??90);s+=leafPath(x,y,f.r+q*160,.95)}
  for(const t of texts){const q=(now-t.t)/1.3;s+=`<text x="${t.x}" y="${(t.y-q*30).toFixed(1)}" text-anchor="middle" ${t.n?`font-family="'Noto Serif KR',serif" font-size="19"`:`font-family="'Nanum Brush Script',cursive" font-size="32"`} fill="var(--ink)" stroke="var(--paper)" stroke-width="${t.n?4:5}" stroke-linejoin="round" paint-order="stroke" opacity="${(1-q).toFixed(2)}">${esc(t.s)}</text>`}
- tmp+=ringSVG();el.fx.innerHTML=s+(STAY||($('#dragTip')||{}).classList?.contains('on')?'':ktag+tmp);{const u=$('#under');if(u.innerHTML!==UND)u.innerHTML=UND}UND='';$('#bfly').innerHTML=bflySVG();
+ el.fx.innerHTML=s+(STAY||($('#dragTip')||{}).classList?.contains('on')?'':ktag+tmp);{const u=$('#under');if(u.innerHTML!==UND)u.innerHTML=UND}UND='';$('#bfly').innerHTML=bflySVG();
  recipeChecks();mobiRender();
  const h=hint();if(h!==hintTxt){hintTxt=h;$('#hint').textContent=h}}
 const PORT=matchMedia('(orientation:portrait) and (max-width:700px)'),LAND=matchMedia('(orientation:landscape) and (max-height:520px)');
@@ -2089,7 +2074,7 @@ try{PORT.addEventListener('change',applyCam);LAND.addEventListener('change',appl
 function tipRender(){const t=$('#dragTip');if(!t)return;let h='';
  if(TOUCH&&st.phase==='brew'){const I=ideal(),cf=C.amt/C.g.cap;
   if(K.drag)h=`주전자 <b class="${tOK(K.temp)?'ok':''}">${Math.round(K.temp)}°</b>`+(K.snap?` · 다관 <b class="${V.water>=.8?'ok':''}">${Math.round(V.water*100)}%</b>`:'');
-  else if(V.drag){h=(V.snap?`잔 <b class="${cf>=.7&&cf<=.9?'ok':''}">${Math.round(cf*100)}%</b>`:'')}
+  else if(V.drag){const tg=st.elapsed*TS;h=`우린 시간 <b class="${Math.abs(tg/I.time-1)<=.1?'ok':''}">${fmt(tg)}</b>`+(V.snap?` · 잔 <b class="${cf>=.7&&cf<=.9?'ok':''}">${Math.round(cf*100)}%</b>`:'')}
   else if(C.drag)h=st.mode==='guest'?'손님 앞 잔받침에 놓아요':'고양이 앞 잔받침에 놓아요'}
  if(h!==t._h){t._h=h;t.innerHTML=h;t.classList.toggle('on',!!h)}
  if(h){const g=K.drag?$('#kettle'):V.drag?$('#vessel'):C.drag?$('#cup'):null;if(g){const S=t.parentNode.getBoundingClientRect(),r=g.getBoundingClientRect(),w=t.offsetWidth/2;
@@ -2097,7 +2082,7 @@ function tipRender(){const t=$('#dragTip');if(!t)return;let h='';
 function mobiRender(){applyCam();tipRender();const m=$('#mobi');if(!m)return;const on=PORT.matches&&(st.phase==='brew'||st.phase==='done');m.classList.toggle('on',on);$('#rot').style.display=PORT.matches&&st.phase==='menu'?'none':'';if(!on){m._h='';return}
  const I=ideal(),rows=st.rcRows||[],ok=st.rcOk||[],tg=st.elapsed*TS,cf=C.amt/C.g.cap;
  const say=el.bub.getAttribute('opacity')==='1'&&st.bubTxt?`<p class="mb-say">${esc(st.bubTxt.replace(/\n/g,' '))}</p>`:'';
- const live=`<div class="mb-live"><span>찻잎<b class="${V.leaves===I.leaves?'ok':''}">${V.leaves}술</b></span><span>주전자<b class="${(P=>K.temp>=P.lo-1&&K.temp<=P.hi+1)(pourT())?'ok':''}">${Math.round(K.temp)}°</b></span><span>다관<b class="${V.water>=.8?'ok':''}">${Math.round(V.water*100)}%</b></span>`+(C.amt>.01?`<span>잔<b class="${cf>=.7&&cf<=.9?'ok':''}">${Math.round(cf*100)}%</b></span>`:'')+`</div>`;
+ const live=`<div class="mb-live"><span>찻잎<b class="${V.leaves===I.leaves?'ok':''}">${V.leaves}술</b></span><span>주전자<b class="${(P=>K.temp>=P.lo-1&&K.temp<=P.hi+1)(pourT())?'ok':''}">${Math.round(K.temp)}°</b></span><span>다관<b class="${V.water>=.8?'ok':''}">${Math.round(V.water*100)}%</b></span>`+((st.steeping||st.frozen)&&st.phase==='brew'?`<span>우린 시간<b class="${Math.abs(tg/I.time-1)<=.1?'ok':''}">${fmt(tg)}</b></span>`:'')+(C.amt>.01?`<span>잔<b class="${cf>=.7&&cf<=.9?'ok':''}">${Math.round(cf*100)}%</b></span>`:'')+`</div>`;
  const rc=`<ul class="mb-rc"><li class="t">오늘의 레시피 · ${esc(st.tea.name)}${st.mode==='guest'&&st.guest?` <small style="font:13px var(--serif);color:var(--seal)">${esc(st.guest.want)}</small><button class="mb-oi" data-oi aria-label="주문 때문에 바뀐 것 보기">i</button>`:''}</li>${rows.map((r,i)=>`<li class="${ok[i]?'ok':''}">${r[0]} <b>${r[1]}</b></li>`).join('')}</ul>`;
  const h=say+live+rc;if(h!==m._h){m._h=h;m.innerHTML=h}}
 function setT(sel,txt,good){const e=$(sel);if(e.textContent!==txt)e.textContent=txt;e.setAttribute('fill',good?'var(--seal)':'var(--ink2)')}
@@ -2114,7 +2099,7 @@ function hint(){
  if(K.drag)return K.snap?'아래로 끌수록 주전자가 기울어져요. 아래 숫자를 보며 80~100%까지 부어요.':`주전자를 다관 위로 가져가요. 지금 물은 ${Math.round(K.temp)}°예요.`;
  if(C.amt>.03&&st.mode==='guest'&&st.guest.cool&&C.temp>st.guest.cool[1])return `${josa(st.guest.name,'은','는')} 뜨거운 걸 못 먹어요. 아래 막대가 초록 칸까지 식으면 내어 드려요.`;
  if(C.amt>.03)return st.mode==='solo'?'잔을 집어 고양이 앞 잔받침에 놓아요. 더 따라도 좋아요.':'잔을 집어 손님 앞 잔받침에 놓아 드려요.';
- if(V.water>.1&&V.leaves>0)return '차가 우러나고 있어요. 다관 위 원이 한 바퀴 차올라 빨갛게 빛나면 다관을 잔 위로 가져가 따라요.';
+ if(V.water>.1&&V.leaves>0)return `차가 우러나고 있어요. ${josa(t.name,'은','는')} ${fmtI(I.time)} 정도가 좋아요. 때가 되면 다관을 잔 위로 가져가 따라요.`;
  if(V.water>.1)return '찻잎 통을 눌러 찻잎을 넣어요.';
  if(!V.leaves)return `찻잎 통을 눌러 찻잎을 넣어요. ${josa(t.name,'은','는')} ${I.leaves}술이 알맞아요.`;
  if(V.leaves<I.leaves)return `찻잎을 ${I.leaves-V.leaves}술 더 넣어요. ${josa(t.name,'은','는')} ${I.leaves}술이 알맞아요.`;
