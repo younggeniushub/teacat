@@ -868,7 +868,7 @@ function tick(){if(!A.ctx||A.genre==='off')return;const G=GEN[A.genre],spb=60/G.
  while(seq.next<A.ctx.currentTime+.35){try{G.beat(seq.next,seq.beat,spb)}catch(e){}seq.next+=spb;seq.beat++}}
 const BGMS=[['gayageum','가야금·퉁소','한국 · 장구 굿거리장단에 맞춘 가야금 농현과 퉁소'],['shaku','샤쿠하치','일본 · 박자 없이 흐르는 숨결, 고토와 맑은 린 소리'],['guqin','고금·고쟁','중국 · 쇠줄 고쟁의 글리산도와 트레몰로, 밝은 디즈'],['jazz','재즈','카페처럼 느긋한 피아노 재즈'],['classic','클래식','조용한 피아노 독주'],['afro','★테크노★','디트로이트 테크노와 아프로비트가 섞인 춤추는 찻자리'],['carol','★캐롤★','썰매 방울과 글로켄슈필이 반짝이는 겨울 찻자리'],['off','끄기','음악 없이 물소리만']];
 function setGenre(g){if(!GEN[g]&&g!=='off')g='guqin';A.genre=g;try{localStorage.setItem('nekoTea.music',g)}catch(e){}
- document.querySelectorAll('.bgmo').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));{const n=g==='off'?'꺼짐':BGMS.find(x=>x[0]===g)[1];$('#bgmName').textContent=n;$('#bgmBtn').title=`음악 고르기 · 지금 ${n}`}updMute();
+ document.querySelectorAll('.bgmo[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));{const n=g==='off'?'꺼짐':BGMS.find(x=>x[0]===g)[1];$('#bgmName').textContent=n;$('#bgmBtn').title=`음악 고르기 · 지금 ${n}`}updMute();
  if(A.ctx){mIn.gain.setTargetAtTime(g==='off'?0:A.vol,A.ctx.currentTime,.2);seq.beat=0;seq.next=A.ctx.currentTime+.3}}
 const sfxOn=()=>A.ctx&&A.ctx.state==='running';
 function clink(v=1){if(!sfxOn())return;const t=A.ctx.currentTime;osc('sine',2380,t,t+.5,env(t,.05*v,.003,.4,sfx));osc('sine',3520,t,t+.4,env(t,.03*v,.003,.25,sfx))}
