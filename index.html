@@ -201,7 +201,7 @@ p.rec{font-size:14px;color:var(--ink2);margin:14px 0 0}
 .sh-t{margin:0 0 6px;font:400 16.9px/1 var(--brush)}
 .share textarea{width:100%;font:16px/1.6 var(--serif);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:10px;resize:vertical}
 .sh-s{margin:6px 0 0;font-size:14px;color:var(--seal);min-height:1.4em}
-.gsay{display:none;margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--seal);background:var(--paper2);font:400 20px/1.35 'Nanum Brush Script',cursive}@media(max-width:560px){.gsay{display:block}}
+.gsay{display:none;margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--seal);background:var(--paper2);font:400 20px/1.35 'Nanum Brush Script',cursive;text-wrap:balance}@media(max-width:560px){.gsay{display:block}}
 .rs-tab{margin:16px 0 0;border:1.5px solid var(--line);border-radius:8px;background:var(--paper)}.rs-tab>summary{display:flex;align-items:baseline;gap:10px;padding:12px 16px;cursor:pointer;list-style:none}.rs-tab>summary::-webkit-details-marker{display:none}.rs-tab>summary span{font:700 17px/1 var(--brush);white-space:nowrap}.rs-tab>summary::after{white-space:nowrap}@media(max-width:560px){.rs-tab>summary small{display:none}}.rs-tab>summary small{color:var(--ink2);font-size:13px}.rs-tab>summary::after{content:'펼치기 ▾';margin-left:auto;font-size:13px;color:var(--ink2)}.rs-tab[open]>summary::after{content:'접기 ▴'}.rs-tab .rtab{margin:0 12px 12px}
 .rs-log{margin:22px 0 0;padding:16px 0 0;border-top:1px dashed var(--line)}.rs-log h3{margin:0 0 10px;font:700 15px/1 var(--brush);color:var(--ink2)}.rs-log .ilp,.rs-log .bond{margin:0 0 8px}
 .rs-nums{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rs-nums li{padding:8px 6px;background:var(--paper2);border-radius:6px;text-align:center}.rs-nums li{display:flex;flex-direction:column;justify-content:space-between}.rs-nums span{display:block;font-size:12px;line-height:1.3;color:var(--ink2);word-break:keep-all}.rs-nums b{font:700 16px/1.3 var(--serif)}
@@ -625,16 +625,16 @@ function kakaoShare(){if(!KAKAO)return;const R=st.result,TR=R?TIERS[R.tier]:null
  try{KAKAO.Share.sendDefault({objectType:'feed',content:{title:TR?`고양이 찻자리 · ${TR.title} ${R.sc}점`:'고양이 찻자리',description:d,imageUrl:new URL('og.png',location.href).href,imageWidth:800,imageHeight:400,link:L},buttons:[{title:'나도 차 우리러 가기',link:L}]})}catch(e){shareCup(document.querySelector('#resCard [data-act=share]'))}}
 const SHARE_URL=OFFC?location.origin+location.pathname:'https://claude.ai/artifact/NHHZjFP61odyGQJJth5ikn'; // 실제 1초 = 게임 속 15초
 const TEAS=[
- {id:'green',name:'녹차',sub:'우전 · 하동',han:'绿',T:72,lo:70,hi:75,time:120,leaves:2,color:'#b0ad5c',flavor:'풋풋한 콩 내음 뒤로 단맛이 길게 남아요.'},
- {id:'white',name:'백차',sub:'백호은침 · 푸젠',han:'白',T:78,lo:75,hi:80,time:180,leaves:3,color:'#d4b05c',flavor:'꿀처럼 은은한 단내가 입안에 고여요.'},
- {id:'oolong',name:'우롱차',sub:'철관음 · 안시',han:'乌',T:92,lo:90,hi:95,time:90,leaves:3,color:'#c2842e',flavor:'난초 같은 꽃향기가 코끝에 맴돌아요.'},
- {id:'earl',name:'얼그레이',sub:'홍차 · 베르가못',han:'红',T:97,lo:95,hi:100,time:210,leaves:2,color:'#93401f',flavor:'베르가못 향이 산뜻하게 올라와요.'},
- {id:'puer',name:'보이차',sub:'숙차 · 윈난',han:'普',T:100,lo:95,hi:100,time:120,leaves:2,color:'#4a2212',flavor:'젖은 흙 내음과 묵직한 단맛이 깊어요.'},
- {id:'darj',name:'다르질링',sub:'첫물차 · 인도',han:'大',T:88,lo:85,hi:90,time:150,leaves:2,color:'#c99a3e',flavor:'청포도 같은 향이 상큼하게 번져요.',lock:'darj',hint:'여우 여행자에게 맛있는 차를 대접해 보세요.'},
- {id:'jasmine',name:'재스민차',sub:'모리화 · 푸젠',han:'茉',T:78,lo:75,hi:80,time:150,leaves:2,color:'#cdb866',flavor:'재스민 꽃향기가 찻잔 위로 하얗게 피어올라요.',lock:'jasmine',hint:'판다 차상인에게 맛있는 차를 대접해 보세요.'},
- {id:'junshan',name:'군산은침',sub:'황차 · 동정호',han:'君',T:78,lo:75,hi:80,time:210,leaves:3,color:'#d6b648',flavor:'맑은 노란 찻물에 갓 찐 밤 같은 단내가 은은해요.',lock:'junshan',get hint(){return (REC.ilpum||0)>=25?'수달 뱃사공에게 맛있는 차를 대접해 보세요.':'「숲의 다인」이 되면 공개돼요.'}},
- {id:'gyokuro',name:'옥로',sub:'교쿠로 · 우지',han:'玉',T:55,lo:50,hi:60,time:120,leaves:3,color:'#a7b552',flavor:'바다 내음 같은 감칠맛이 진하게 퍼져요.',lock:'gyokuro',get hint(){return (REC.ilpum||0)>=50?'학 서예가에게 맛있는 차를 대접해 보세요.':'「이름난 다인」이 되면 공개돼요.'}},
- {id:'dhp',name:'대홍포',sub:'무이암차 · 우이산',han:'袍',T:97,lo:95,hi:100,time:60,leaves:3,color:'#86431b',flavor:'바위에서 우러난 듯한 깊은 여운이 길게 남아요.',lock:'dhp',get hint(){return (REC.ilpum||0)>=100?'흰 호랑이 산신에게 맛있는 차를 대접해 보세요.':'「할머니 못지않은 다인」이 되면 공개돼요.'}}];
+ {id:'green',name:'녹차',sub:'우전 · 하동',han:'绿',T:72,lo:70,hi:75,time:120,leaves:2,color:'#b0ad5c',flavor:'풋풋한 콩 내음 뒤로 단맛이 길게 남아요.',flavor2:['콩 내음이 옅어지고 단맛이 앞으로 나와요.','맑은 찻물 끝에 단맛만 살며시 남아요.']},
+ {id:'white',name:'백차',sub:'백호은침 · 푸젠',han:'白',T:78,lo:75,hi:80,time:180,leaves:3,color:'#d4b05c',flavor:'꿀처럼 은은한 단내가 입안에 고여요.',flavor2:['꿀 향이 조금 더 깊어졌어요.','햇볕에 말린 풀 내음이 가만히 남아요.']},
+ {id:'oolong',name:'우롱차',sub:'철관음 · 안시',han:'乌',T:92,lo:90,hi:95,time:90,leaves:3,color:'#c2842e',flavor:'난초 같은 꽃향기가 코끝에 맴돌아요.',flavor2:['말려 있던 잎이 풀리며 꽃향기가 활짝 피어요.','꽃향기는 잔잔해지고 단맛이 길게 남아요.']},
+ {id:'earl',name:'얼그레이',sub:'홍차 · 베르가못',han:'红',T:97,lo:95,hi:100,time:210,leaves:2,color:'#93401f',flavor:'베르가못 향이 산뜻하게 올라와요.',flavor2:['베르가못 향 뒤로 홍차의 단맛이 감돌아요.','베르가못 향이 옅지만 끝까지 남아 있어요.']},
+ {id:'puer',name:'보이차',sub:'숙차 · 윈난',han:'普',T:100,lo:95,hi:100,time:120,leaves:2,color:'#4a2212',flavor:'젖은 흙 내음과 묵직한 단맛이 깊어요.',flavor2:['찻물이 더 둥글고 매끄러워졌어요.','흙 내음은 가시고 대추 같은 단맛이 남아요.']},
+ {id:'darj',name:'다르질링',sub:'첫물차 · 인도',han:'大',T:88,lo:85,hi:90,time:150,leaves:2,color:'#c99a3e',flavor:'청포도 같은 향이 상큼하게 번져요.',flavor2:['청포도 향은 그대로, 떫은맛은 순해졌어요.','상큼한 향이 가라앉고 마른 꽃 내음이 남아요.'],lock:'darj',hint:'여우 여행자에게 맛있는 차를 대접해 보세요.'},
+ {id:'jasmine',name:'재스민차',sub:'모리화 · 푸젠',han:'茉',T:78,lo:75,hi:80,time:150,leaves:2,color:'#cdb866',flavor:'재스민 꽃향기가 찻잔 위로 하얗게 피어올라요.',flavor2:['꽃향기 사이로 찻잎의 단맛이 스며 나와요.','꽃이 진 자리처럼 향이 옅게 남아요.'],lock:'jasmine',hint:'판다 차상인에게 맛있는 차를 대접해 보세요.'},
+ {id:'junshan',name:'군산은침',sub:'황차 · 동정호',han:'君',T:78,lo:75,hi:80,time:210,leaves:3,color:'#d6b648',flavor:'맑은 노란 찻물에 갓 찐 밤 같은 단내가 은은해요.',flavor2:['밤 같은 단내가 더 포근해졌어요.','맑은 단맛이 물처럼 스르르 넘어가요.'],lock:'junshan',get hint(){return (REC.ilpum||0)>=25?'수달 뱃사공에게 맛있는 차를 대접해 보세요.':'「숲의 다인」이 되면 공개돼요.'}},
+ {id:'gyokuro',name:'옥로',sub:'교쿠로 · 우지',han:'玉',T:55,lo:50,hi:60,time:120,leaves:3,color:'#a7b552',flavor:'바다 내음 같은 감칠맛이 진하게 퍼져요.',flavor2:['감칠맛 뒤로 풋풋한 단맛이 따라와요.','진하던 맛이 풀리고 싱그러운 향만 남아요.'],lock:'gyokuro',get hint(){return (REC.ilpum||0)>=50?'학 서예가에게 맛있는 차를 대접해 보세요.':'「이름난 다인」이 되면 공개돼요.'}},
+ {id:'dhp',name:'대홍포',sub:'무이암차 · 우이산',han:'袍',T:97,lo:95,hi:100,time:60,leaves:3,color:'#86431b',flavor:'바위에서 우러난 듯한 깊은 여운이 길게 남아요.',flavor2:['볶은 향이 가라앉고 꽃향기가 고개를 들어요.','향은 옅어져도 목 끝의 단맛은 그대로예요.'],lock:'dhp',get hint(){return (REC.ilpum||0)>=100?'흰 호랑이 산신에게 맛있는 차를 대접해 보세요.':'「할머니 못지않은 다인」이 되면 공개돼요.'}}];
 const VES={
  gaiwan:{name:'개완',sub:'어떤 차든 무난해요 · 향을 살피기 좋아요',pair:{good:['white','jasmine'],bad:[],goodNote:'개완 뚜껑 틈으로 향을 살피며 우려 꽃향이 곱게 피었어요.',badNote:''},body:'M-58 -26 C-56 12 -32 34 0 34 C32 34 56 12 58 -26 Z',fill:'var(--paper)',liq:.8,top:-26,bot:34,mouth:{x:0,y:-26},spout:{x:60,y:-27},grab:{x:-56,y:-16},homeY:556,dT:-3,cool:.002,
   front:'<ellipse cx="0" cy="-26" rx="58" ry="7" fill="none" stroke="var(--ink)" stroke-width="2.6"/><path d="M-30 4 q10 -16 22 -4 M-20 12 q8 -10 18 -2 M22 0 q8 -8 16 0" fill="none" stroke="var(--ink2)" stroke-width="1.8" stroke-linecap="round"/>'},
@@ -1044,8 +1044,9 @@ function guestSVG0(g){
  `<path d="M962 478 C962 460 994 460 994 478" ${PW}/><path id="gPR" d="M1026 478 C1026 460 1058 460 1058 478" ${PW}/>`}
 const SELF={junshan:'갓 찐 밤 같은 단내가 맑게 감돈다.',gyokuro:'바다 내음 같은 감칠맛이 진하게 퍼진다.',dhp:'바위에서 우러난 듯한 여운이 길게 남는다.',green:'풋풋한 콩 내음 뒤로 단맛이 길게 남는다.',white:'꿀처럼 은은한 단내가 입안에 고인다.',oolong:'난초 같은 꽃향기가 코끝에 맴돈다.',earl:'베르가못 향이 산뜻하게 올라온다.',puer:'젖은 흙 내음과 묵직한 단맛이 깊다.',darj:'청포도 같은 향이 상큼하게 번진다.',jasmine:'재스민 꽃향기가 찻잔 위로 하얗게 피어오른다.'};
 /* 두 번째·세 번째 잔에서 달라지는 맛 */
-const SELF2={green:['콩 내음이 옅어지고 단맛이 앞으로 나온다.','맑은 찻물 끝에 단맛만 살며시 남는다.'],white:['꿀 향이 한결 또렷해졌다.','햇볕에 말린 풀 내음이 가만히 남는다.'],oolong:['말려 있던 잎이 풀리며 꽃향기가 활짝 핀다.','꽃향기는 잔잔해지고 단맛이 길게 남는다.'],earl:['베르가못 향 뒤로 홍차의 단맛이 또렷하다.','베르가못 향이 옅지만 끝까지 남아 있다.'],puer:['찻물이 더 둥글고 매끄러워졌다.','흙 내음은 가시고 대추 같은 단맛이 남는다.'],darj:['청포도 향은 그대로, 떫은맛은 순해졌다.','상큼한 향이 가라앉고 마른 꽃 내음이 남는다.'],jasmine:['꽃향기 사이로 찻잎의 단맛이 스며 나온다.','꽃이 진 자리처럼 향이 옅게 남는다.'],junshan:['밤 같은 단내가 더 포근해졌다.','맑은 단맛이 물처럼 순하게 넘어간다.'],gyokuro:['감칠맛 뒤로 풋풋한 단맛이 따라온다.','진하던 맛이 풀리고 싱그러운 향만 남는다.'],dhp:['볶은 향이 가라앉고 꽃향기가 고개를 든다.','향은 옅어져도 목 끝의 단맛은 그대로다.']};
-function catSay(R){const t=R.tier,i=st.inf||0,s2=SELF2[st.tea.id];return [['정말 맛있다…!','음~ 맛있다.','후, 괜찮은걸.','으음, 조금 아쉽다.'],['두 번째가 더 좋은걸…!','음~ 한결 달다.','후, 이것도 괜찮은걸.','으음, 조금 아쉽다.'],['끝까지 맛있다…!','음~ 순하고 좋다.','후, 은은한걸.','으음, 조금 아쉽다.']][i][t]+'\n'+(t<=1&&R.n?(i&&s2?s2[i-1]:SELF[st.tea.id]||st.tea.flavor):['따뜻하니 좋다.','따뜻하니 좋다.','다음엔 더 잘 우릴 수 있을 거야.','그래도 정성은 가득 담았어.'][t])}
+const SELF2={green:['콩 내음이 옅어지고 단맛이 앞으로 나온다.','맑은 찻물 끝에 단맛만 살며시 남는다.'],white:['꿀 향이 조금 더 깊어졌다.','햇볕에 말린 풀 내음이 가만히 남는다.'],oolong:['말려 있던 잎이 풀리며 꽃향기가 활짝 핀다.','꽃향기는 잔잔해지고 단맛이 길게 남는다.'],earl:['베르가못 향 뒤로 홍차의 단맛이 감돈다.','베르가못 향이 옅지만 끝까지 남아 있다.'],puer:['찻물이 더 둥글고 매끄러워졌다.','흙 내음은 가시고 대추 같은 단맛이 남는다.'],darj:['청포도 향은 그대로, 떫은맛은 순해졌다.','상큼한 향이 가라앉고 마른 꽃 내음이 남는다.'],jasmine:['꽃향기 사이로 찻잎의 단맛이 스며 나온다.','꽃이 진 자리처럼 향이 옅게 남는다.'],junshan:['밤 같은 단내가 더 포근해졌다.','맑은 단맛이 물처럼 스르르 넘어간다.'],gyokuro:['감칠맛 뒤로 풋풋한 단맛이 따라온다.','진하던 맛이 풀리고 싱그러운 향만 남는다.'],dhp:['볶은 향이 가라앉고 꽃향기가 고개를 든다.','향은 옅어져도 목 끝의 단맛은 그대로다.']};
+const flavorOf=()=>st.inf&&st.tea.flavor2?st.tea.flavor2[st.inf-1]:st.tea.flavor,selfOf=()=>st.inf&&SELF2[st.tea.id]?SELF2[st.tea.id][st.inf-1]:SELF[st.tea.id]||st.tea.flavor;
+function catSay(R){const t=R.tier,i=st.inf||0;return [['정말 맛있다…!','음~ 맛있다.','후, 괜찮은걸.','으음, 조금 아쉽다.'],['두 번째가 더 좋은걸…!','음~ 한결 달다.','후, 이것도 괜찮은걸.','으음, 조금 아쉽다.'],['끝까지 맛있다…!','음~ 순하고 좋다.','후, 은은한걸.','으음, 조금 아쉽다.']][i][t]+'\n'+(t<=1&&R.n?selfOf():['따뜻하니 좋다.','따뜻하니 좋다.','다음엔 더 잘 우릴 수 있을 거야.','그래도 정성은 가득 담았어.'][t])}
 const BS=()=>{const w=svg.getBoundingClientRect().width||1200;return w<520?1:w<760?1.5:w<950?1.2:1};
 /* 말풍선 글자가 한 자씩 타이핑되듯 나타나요 */
 let bubTimer=0,ordTimer=0;
@@ -1176,7 +1177,7 @@ function gsPos(){const e=now-GS.t0,r={x:1010,y:GS.home.y},m={x:gx(1004),y:gy(340
 function gsTick(){if(now>GS.next){GS.t0=now;GS.n=0;GS.cl=0;GS.next=now+3.6+rnd(12,18)}const f=now-GS.t0;if(f>1.2&&!GS.n){GS.n=1;sip();texts.push({x:930,y:300,s:Math.random()<.5?'호록':'호로록',t:now});GS.amt=Math.max(C.g.cap*.35,GS.amt-C.g.cap*.08)}if(f>3.6&&!GS.cl){GS.cl=1;clink(.5)}}
 function cupHit(p){return STAY&&!!el.cup.firstChild&&Math.abs(p.x-C.x)<58&&p.y>C.y-50&&p.y<C.y+34}
 function aromaStart(p){if(!AR.home)AR.home={x:C.x,y:C.y};AR.hold=true;AR.t0=now;AR.ox=C.x-p.x;AR.oy=C.y-p.y-(TOUCH?60:0);if(sfxOn()&&!napping()){const t=A.ctx.currentTime,f=noise(t,.025,'bandpass',700,1.2,1.6,sfx);f.frequency.exponentialRampToValueAtTime(1500,t+1.5)}}
-function aromaEnd(){if(!AR.hold)return;AR.hold=false;if(AR.k>.35&&st.tea&&!napping()){const tip=$('#stayTip');tip.textContent='후우… '+(SELF[st.tea.id]||st.tea.flavor);tipPlace();tip.classList.add('on');clearTimeout(AR.tt);AR.tt=setTimeout(()=>tip.classList.remove('on'),5500)}}
+function aromaEnd(){if(!AR.hold)return;AR.hold=false;if(AR.k>.35&&st.tea&&!napping()){const tip=$('#stayTip');tip.textContent='후우… '+selfOf();tipPlace();tip.classList.add('on');clearTimeout(AR.tt);AR.tt=setTimeout(()=>tip.classList.remove('on'),5500)}}
 function bowlHit(p){return STAY&&Math.hypot(p.x-895,(p.y-578)*1.3)<48}
 function strikeBowl(){if(napping()){stayT0=now;slowBlink=0;snotAt=0;texts.push({x:catX+50,y:250,s:'!',t:now})}rings.push(now);if(rings.length>4)rings.shift();earUntil=now+.9;if(sfxOn()){const t=A.ctx.currentTime+.01,f=rnd(392,404);[[1,1,20],[1.006,.85,20],[2.76,.45,13],[2.765,.35,13],[5.4,.14,7]].forEach(([k,a,d])=>osc('sine',f*k,t,t+d+.5,env(t,.2*a,.006,d)))}}
 function kneadTap(p){const dx=Math.abs(p.x-catX);if(!STAY||p.y<425||p.y>488||dx<22||dx>122)return false;if(!KN.hold&&now>=KN.until){KN.side=p.x<catX?-1:1;KN.t0=now;KN.tick=-1}PET.until=Math.max(PET.until,now+1.2);KN.hold=true;return true}
@@ -1585,7 +1586,7 @@ function evaluate(){
  const ordR=n&&ordK.length?ordK.reduce((a,i)=>a+parts[i],0)/ordK.reduce((a,i)=>a+MX[i],0):0,ordLv=ordR>=.95?0:ordR>=.8?1:ordR>=.55?2:3;
  const lost=parts.map((p,i)=>MX[i]-p),wi=lost.indexOf(Math.max(...lost));let tip='';
  if(n&&lost[wi]>=3){const P=pourT();tip=[()=>`${T>I.T?'조금 식혀서':'조금 더 데워서'}, 주전자가 ${P.lo}~${P.hi}°일 때 부어 봐요.`,()=>tm<=0?`다관에 물을 붓고 ${fmtI(I.time)} 우려 봐요.`:tm>I.time?`${fmtI(I.time)}쯤에서 잔에 따라 봐요.`:`${fmtI(I.time)}까지 조금 더 기다렸다 따라 봐요.`,()=>`찻잎을 ${I.leaves}술 넣어 봐요.`,()=>st.spills>.01?'다관이 넘치기 전에 주전자를 세워 봐요.':'다관에 물을 8할 넘게 부어 봐요.',()=>st.cupSpill>.005?'잔이 7~9할쯤 찼을 때 다관을 세워 봐요.':'잔을 7~9할까지 채워 봐요.',()=>cw?(serveT>cw[1]?`잔이 ${cw[1]}° 아래로 식으면 건네 봐요.`:`잔이 ${cw[0]}° 아래로 식기 전에 건네 봐요.`):hot?'따르자마자 바로 건네 봐요.':'따른 뒤 오래 두지 말고 건네 봐요.'][wi]()}
- sc=Math.round(clamp(sc,0,100));if(n&&sc>=70)notes.push(st.tea.flavor);
+ sc=Math.round(clamp(sc,0,100));if(n&&sc>=70)notes.push(flavorOf());
  const tier=TIERS.findIndex(t=>sc>=t.min);
  let say='';if(st.mode==='guest'){say=st.inf&&n&&tier<=1?st.guest.more[st.inf-1]:st.guest.say[tier];if(wrong)say='부탁한 차와 조금 다르지만…\n'+say;else if(cw&&C.peak>0&&serveT>cw[1]+3)say='앗, 뜨거워요!\n후후 불어서 마실게요.'}
  return{avg:Math.abs(tm-st.steepLast)>2,sc,tier,notes,I,T,tm,n,f,W,tempS,timeS,leafS,waterS,fillS,serveS,serveT,loss,hot,parts,base:Math.round(base),pen,vfit,vp,cf,cp,spec,wp,say,wrong,cap87,capWhy,ordLv,tip}}
@@ -1638,7 +1639,7 @@ function showResult(){if($('#ordPop'))$('#ordPop').hidden=true;const R=st.result
  `<div class="share" id="share" hidden><p class="sh-t">친구에게 보낼 글</p><textarea id="shareTxt" readonly rows="6"></textarea><p class="sh-s" id="shareMsg" aria-live="polite"></p><p class="sh-s"><button class="btn sm" id="shareImg" hidden>사진 저장하기</button></p></div>`+
  `<div class="res-act"><button class="btn main" data-act="again">${st.mode==='guest'?'다음 손님 맞이':'새 찻잎으로 한 잔 더'}</button>`+
  `<div class="res-share">${st.inf<2&&R.n?`<button class="btn" data-act="steep">${['두','세'][st.inf]} 번째 잔 우리기</button>`:''}<button class="btn" data-act="stay">잠시 머물기</button><button class="btn" data-act="${KAKAO?'sendopen':'share'}" aria-expanded="false">친구에게 보내기</button></div>`+(KAKAO?'<div class="res-share res-send" hidden><button class="btn kakao" data-act="kakao">카카오톡</button><button class="btn" data-act="share">다른 곳에 보내기</button></div>':'')+`<div class="res-more"><button class="lnk" data-act="menu">처음으로</button>${donateOK?'<span aria-hidden="true">·</span><button class="lnk" data-act="donate">만든 이 응원하기</button>':''}</div></div>`;
- const TRn=TIERS[R.tier],feel=R.notes.includes(st.tea.flavor)?st.tea.flavor:['향긋하고 깊은 한 잔이었어요.','따뜻하고 기분 좋은 한 잔이었어요.','소박하지만 마음이 편안해지는 한 잔이었어요.','아직 서툴지만 정성은 가득 담았어요.'][R.tier];
+ const TRn=TIERS[R.tier],feel=R.notes.includes(flavorOf())?flavorOf():['향긋하고 깊은 한 잔이었어요.','따뜻하고 기분 좋은 한 잔이었어요.','소박하지만 마음이 편안해지는 한 잔이었어요.','아직 서툴지만 정성은 가득 담았어요.'][R.tier];
  st.shareText=(st.mode==='guest'
   ?`고양이 찻자리에서 ${st.guest.name}께 ${josa(st.tea.name,'을','를')} 대접했어요.
 ${TRn.title}, ${R.sc}점이에요.
@@ -2029,7 +2030,7 @@ function openInfo(grp,k,focus){const o=$('#info'),L=infoList(grp),i=Math.max(0,L
 function stepInfo(d){const o=$('#info'),L=infoList(o.dataset.g),i=L.indexOf(o.dataset.k);openInfo(o.dataset.g,L[(i+d+L.length)%L.length],String(d))}
 $('#info').addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(pk){const o=$('#info'),ob=$(`#prep .opt[data-grp="${o.dataset.g}"][data-k="${o.dataset.k}"]`);if(ob)ob.click();o.hidden=true;if(ob)ob.focus();return}const nv=e.target.closest('[data-nav]');if(nv){stepInfo(+nv.dataset.nav);return}if(e.target.id==='info'||e.target.closest('[data-x]'))$('#info').hidden=true});
 addEventListener('keydown',e=>{if($('#info').hidden)return;if(e.key==='Escape'){$('#info').hidden=true;e.stopPropagation()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){stepInfo(e.key==='ArrowLeft'?-1:1);e.preventDefault();e.stopPropagation()}},true);
-function tasteHTML(R){const fl=st.tea.flavor,lead=R.notes.includes(fl)?fl:['향긋하고 깊은 한 잔이었어요.','따뜻하고 기분 좋은 한 잔이었어요.','소박하지만 마음이 편안해지는 한 잔이었어요.','아직 서툴지만 정성은 가득 담았어요.'][R.tier];
+function tasteHTML(R){const fl=flavorOf(),lead=R.notes.includes(fl)?fl:['향긋하고 깊은 한 잔이었어요.','따뜻하고 기분 좋은 한 잔이었어요.','소박하지만 마음이 편안해지는 한 잔이었어요.','아직 서툴지만 정성은 가득 담았어요.'][R.tier];
  const g=st.mode==='guest'&&st.guest&&!R.wrong?st.guest:null,ord=g?`<li class="ord-l">${esc(g.name)}의 주문 “${esc(g.want)}”${[', 딱 맞췄어요.',', 잘 맞췄어요.',', 거의 맞췄어요.','는 다음에 다시 맞춰 봐요.'][R.ordLv]}</li>`:'';
  return `<p class="taste-l">${esc(lead)}</p><ul class="taste-n">${ord}${R.notes.filter(n=>n!==fl).slice(0,R.tier?9:2).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>${R.tip?`<p class="moodr ttip"><span class="ms-k">다음엔</span>${esc(R.tip)}</p>`:''}`}
 
