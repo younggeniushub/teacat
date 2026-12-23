@@ -1776,7 +1776,7 @@ let swipe=null;
 function pounce(p){if(!BF.on||BF.leaving)return false;const d=Math.hypot(p.x-BF.x,p.y-BF.y);if(d>220)return false;
  swipe={t0:now,x:BF.x,y:BF.y,side:BF.x<catX?-1:1};if(d>95){texts.push({x:p.x,y:p.y-10,s:'냥?',t:now});return true}
  BF.dodges++;const k=d||1;BF.vx+=(BF.x-p.x)/k*480;BF.vy+=(BF.y-p.y)/k*480-160;earUntil=now+.4;
- texts.push({x:p.x,y:p.y-10,s:['냥!','앗, 놓쳤다!','요 녀석!','거의 잡았는데!'][Math.floor(Math.random()*4)],t:now});
+ texts.push({x:p.x,y:p.y-10,s:['냥!','팔랑…','살랑…','아슬아슬…'][Math.floor(Math.random()*4)],t:now});
  if(sfxOn()){const t=A.ctx.currentTime;noise(t,.035,'bandpass',1800,.8,.12,sfx)}return true}
 function bflySVG(){if(!BF.on)return '';const w=.25+.75*Math.abs(Math.sin(now*13)),tilt=clamp(BF.vx*.08,-25,25);
  const wing=`<path d="M0 -1 C-8 -24 -30 -24 -26 -8 C-24 -2 -12 0 0 -1 Z" fill="${BF.col}" stroke="var(--ink)" stroke-width="1.6" opacity=".92"/><path d="M0 1 C-10 4 -22 10 -16 20 C-10 26 -2 14 0 1 Z" fill="${BF.col}" stroke="var(--ink)" stroke-width="1.6" opacity=".92"/><circle cx="-16" cy="-12" r="2.6" fill="var(--ink)" opacity=".55"/>`;
