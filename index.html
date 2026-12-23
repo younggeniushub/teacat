@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
 <script>if(/github\.io$/.test(location.hostname)){for(const [t,a] of [['link',{rel:'manifest',href:'manifest.webmanifest'}],['link',{rel:'apple-touch-icon',href:'icon-180.png'}],['meta',{name:'apple-mobile-web-app-capable',content:'yes'}],['meta',{name:'mobile-web-app-capable',content:'yes'}],['meta',{name:'apple-mobile-web-app-title',content:'찻자리'}],['meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'}]]){const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);document.head.appendChild(e)}}</script>
 <meta property="og:title" content="고양이 찻자리">
 <meta name="description" content="고양이 찻자리 - 고양이 먹순이와 함께 차를 우려 손님을 대접하는 무료 웰니스 게임. 따뜻한 차 한 잔으로 잠시 마음을 쉬어 가세요. 설치 없이 휴대폰과 PC에서 바로 할 수 있어요.">
@@ -21,16 +23,15 @@
    PICTURE: 탁자 뒤 얼룩 고양이, 무쇠 주전자와 화로, 다관, 찻잔, 달창과 족자
    COLOUR and TYPE: 미색 종이, 먹선과 번짐, 낙관 주홍 한 점, 찻물만 따뜻한 색 / 나눔 붓글씨 + 고운바탕
    LAYOUT: 위 얇은 띠(제목, 음악), 가운데 그림 무대, 아래 손글씨 안내 한 줄 */
-:root{color-scheme:light;
- --paper:light-dark(#f2ebdc,#1e1c19);--paper2:light-dark(#e7ddc8,#2b2824);
- --ink:light-dark(#2b2723,#ebe3d2);--ink2:light-dark(#71675c,#a99f8f);--line:light-dark(#cdbfa6,#4a443c);
- --seal:light-dark(#b13a27,#d65a42);--glow:light-dark(#d4552c,#f07a45);
- --iron:light-dark(#3a342f,#4a423b);--clay:light-dark(#a8664a,#8a4f34);
- --celadon:light-dark(#c3d0b5,#56664f);--tenmoku:light-dark(#3b2b22,#2a1f18);
- --moon:light-dark(transparent,#e8dcc0);
- --robe:light-dark(#e2dccf,#3d3934);--sleeve:var(--paper);--hb:light-dark(#ecbfc2,#7d5256);--hb2:light-dark(#c3c0d4,#57546b);--hbt:light-dark(#6fa5a1,#4f8581);--hf:light-dark(#b9b7b1,#5c5a55);--robe2:light-dark(#dcd5c7,#38342f);--coat:light-dark(#2e2a26,#3d3833);--muzzle:light-dark(#fbf7ef,#e6dece);
+/* 이 게임은 늘 밝은 종이 위에 그려져요. 기기나 브라우저가 어두운 모드여도 색을 바꾸지 않아요 */
+:root{color-scheme:light!important;color-scheme:only light!important;
+ --paper:#f2ebdc;--paper2:#e7ddc8;
+ --ink:#2b2723;--ink2:#71675c;--line:#cdbfa6;
+ --seal:#b13a27;--glow:#d4552c;
+ --iron:#3a342f;--clay:#a8664a;
+ --celadon:#c3d0b5;--tenmoku:#3b2b22;
+ --robe:#e2dccf;--sleeve:var(--paper);--hb:#ecbfc2;--hb2:#c3c0d4;--hbt:#6fa5a1;--hf:#b9b7b1;--robe2:#dcd5c7;--coat:#2e2a26;--muzzle:#fbf7ef;
  --brush:'Noto Serif KR',serif;--serif:'Gowun Batang',serif;--gung:'ChosunGs','Gowun Batang',serif;--ok:#4f7a45;--warn:#c46a28;--han:'Ma Shan Zheng','Noto Serif KR',serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--serif);overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere}
 button{font:inherit;color:inherit}
@@ -85,7 +86,7 @@ body>#hint{width:max-content;max-width:min(80%,820px);margin:10px auto 0;flex:no
 .opt.lock{border-style:dashed;color:var(--ink2);cursor:default}
 .locks{margin:8px 0 0}.locks summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:36px;padding:5px 10px;border:1.5px dashed var(--line);border-radius:6px;font-size:13px;color:var(--ink2);cursor:pointer}.locks summary::-webkit-details-marker{display:none}.locks summary::after{content:'›';margin-left:auto;font-size:17px;line-height:1;transition:transform .2s}.locks[open] summary::after{transform:rotate(90deg)}.locks summary:hover{border-color:var(--ink2)}.lk-q{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border:1.2px dashed var(--ink2);border-radius:50%;font:700 11px/1 var(--serif)}.locks ul{margin:6px 0 0;padding:0 2px;list-style:none;display:grid;gap:4px;font-size:12.5px;line-height:1.45;color:var(--ink2)}.locks li{position:relative;padding-left:14px}.locks li::before{content:'';position:absolute;left:3px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--line)}
 /* 첫 화면의 두 선택지: 누르면 두께만큼 들어가는 종이 단추 */
-.opt.big{--lip:light-dark(#2b2723,#8a7f6c);gap:5px;min-height:104px;margin-bottom:6px;padding:16px 14px 15px;border:2px solid var(--ink);border-radius:10px;background:light-dark(#fffaee,#3b352c);box-shadow:0 6px 0 var(--lip);align-content:center;justify-items:center;text-align:center;transition:transform .1s,box-shadow .1s;-webkit-tap-highlight-color:transparent}
+.opt.big{--lip:#2b2723;gap:5px;min-height:104px;margin-bottom:6px;padding:16px 14px 15px;border:2px solid var(--ink);border-radius:10px;background:#fffaee;box-shadow:0 6px 0 var(--lip);align-content:center;justify-items:center;text-align:center;transition:transform .1s,box-shadow .1s;-webkit-tap-highlight-color:transparent}
 .opt.big b{font-size:31px;line-height:1.2}.opt.big small{font-size:13.5px;text-wrap:balance}
 @media (hover:hover){.opt.big:hover{transform:translateY(-2px);box-shadow:0 8px 0 var(--lip)}}
 .opt.big.dn{transform:translateY(5px);box-shadow:0 1px 0 var(--lip);transition-duration:.04s}
@@ -136,7 +137,7 @@ p.rec{font-size:14px;color:var(--ink2);margin:14px 0 0}
 .story .row{justify-content:space-between}
 .qr{display:block;width:min(240px,70%);margin:14px auto;border-radius:6px;border:1px solid var(--line);background:#fff;padding:8px}
 .res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
-.polar{position:relative;background:light-dark(#fffcf4,#2c2925);padding:12px 12px 14px;border:1px solid var(--line);box-shadow:0 10px 24px -10px color-mix(in srgb,var(--ink) 40%,transparent);transform:rotate(-1.2deg);margin:4px 0 18px}
+.polar{position:relative;background:#fffcf4;padding:12px 12px 14px;border:1px solid var(--line);box-shadow:0 10px 24px -10px color-mix(in srgb,var(--ink) 40%,transparent);transform:rotate(-1.2deg);margin:4px 0 18px}
 .polar::before{content:"";position:absolute;left:50%;top:-11px;width:96px;height:22px;transform:translateX(-50%) rotate(2deg);background:color-mix(in srgb,var(--seal) 30%,transparent)}
 .polar svg{width:100%;display:block;border-radius:2px}
 .cap{display:flex;align-items:center;gap:16px;margin-top:10px;padding:0 4px}
@@ -425,7 +426,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 .polar .ph{position:relative}
 .polar .ph .seal{position:absolute;right:22px;bottom:-30px;transform:rotate(-8deg);box-shadow:none;opacity:.94;mix-blend-mode:multiply}
-:root[data-theme=dark] .polar .ph .seal{mix-blend-mode:normal}:root[data-theme=dark] .polar .ph .seal.out{color:var(--ink2);border-color:var(--ink2)}
 .polar{padding-bottom:20px}
 .polar .cap.capb{display:block;text-align:center;padding:4px 0 2px;margin-top:18px}
 .polar .capb h2{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:0 16px;letter-spacing:.02em}
@@ -933,7 +933,7 @@ const BODY='M464 476 C452 404 486 334 548 304 L652 304 C714 334 748 404 736 476 
 const robeBase=f=>`<path d="${BODY}" fill="${f}"/><path d="${BODY}" fill="var(--ink)" opacity=".12" filter="url(#wash)"/><path d="M470 476 C462 420 480 372 512 340 C500 380 498 430 506 476 Z M730 476 C738 420 720 372 688 340 C700 380 702 430 694 476 Z" fill="var(--ink)" opacity=".13" filter="url(#wash)"/><path d="M502 362 C495 402 497 440 501 470 M698 362 C705 402 703 440 699 470 M572 392 C568 420 569 448 571 472" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".55" filter="url(#dry)"/><path d="M464 476 C452 404 486 334 548 304 M652 304 C714 334 748 404 736 476" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" filter="url(#dry)"/>`;
 const band=(d,w,c)=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="${w+5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const OUTFITS={
- jp:{name:'일본식',sub:'단정한 기모노와 검은 오비',sw:['#e2dccf','#2b2723'],sleeve:'var(--paper)',robe2:'light-dark(#dcd5c7,#38342f)',
+ jp:{name:'일본식',sub:'단정한 기모노와 검은 오비',sw:['#e2dccf','#2b2723'],sleeve:'var(--paper)',robe2:'#dcd5c7',
   robe:`  <path d="M464 476 C452 404 486 334 548 304 L652 304 C714 334 748 404 736 476 Z" fill="var(--paper)"/>\n  <path d="M464 476 C452 404 486 334 548 304 L652 304 C714 334 748 404 736 476 Z" fill="var(--ink)" opacity=".12" filter="url(#wash)"/>\n  <path d="M470 476 C462 420 480 372 512 340 C500 380 498 430 506 476 Z M730 476 C738 420 720 372 688 340 C700 380 702 430 694 476 Z" fill="var(--ink)" opacity=".13" filter="url(#wash)"/>\n  <path d="M502 362 C495 402 497 440 501 470 M698 362 C705 402 703 440 699 470 M572 392 C568 420 569 448 571 472" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".55" filter="url(#dry)"/>\n  <path d="M464 476 C452 404 486 334 548 304 M652 304 C714 334 748 404 736 476" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" filter="url(#dry)"/>\n  <g filter="url(#dry)">\n   <path d="M564 304 L600 374 L636 304 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>\n   <path d="M638 304 L606 368" stroke="var(--ink)" stroke-width="15" stroke-linecap="round"/><path d="M638 304 L606 368" stroke="var(--paper)" stroke-width="10" stroke-linecap="round"/>\n   <path d="M560 304 L614 404 L622 440" fill="none" stroke="var(--ink)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M560 304 L614 404 L622 440" fill="none" stroke="var(--paper)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>\n   <path d="M622 440 L628 476" stroke="var(--ink)" stroke-width="2.4"/>\n  </g>\n  <path d="M474 426 C540 436 660 436 726 426 L730 462 C660 472 540 472 470 462 Z" fill="var(--ink)" opacity=".9" filter="url(#sumi)"/>\n  <path d="M472 445 C540 454 660 454 728 445" fill="none" stroke="var(--paper)" stroke-width="2.4" opacity=".7" filter="url(#dry)"/>`,hat:'',cuff:()=>''},
  kr:{name:'한국식',sub:'분홍 저고리에 자주 고름',sw:['#ecbfc2','#c43a7f'],sleeve:'var(--hb)',robe2:'var(--hb)',
   robe:robeBase('var(--hb)')+`<path d="M462 476 C461 450 463 432 467 420 C540 434 660 434 733 420 C737 432 739 450 738 476 Z" fill="var(--hb2)"/><path d="M462 476 C461 450 463 432 467 420 C540 434 660 434 733 420 C737 432 739 450 738 476 Z" fill="var(--ink)" opacity=".1" filter="url(#wash)"/>`+
