@@ -1838,8 +1838,8 @@ function update(dt){ambStep(dt);scoopStep();
   
   
   const tL=K.drag?W(K,K.grab):V.drag?W(V,V.g.grab):SC.on?scoopP():null,tR=C.drag||catHolds()?{x:C.x+18,y:C.y+6}:null;
-  let want=600;if(tL)want=clamp(600,tL.x-30,tL.x+(K.drag?190:150));else if(tR&&!C.snap)want=clamp(600,tR.x-(st.mode==='solo'?150:190),tR.x+30);else if(C.snap)want=catX;else if(swipe&&now-swipe.t0<.9)want=swipe.x-swipe.side*120;
-  catX+=(clamp(want,300,760)-catX)*Math.min(1,dt*8);
+  let want=600;if(tL)want=clamp(600,tL.x-30,tL.x+(K.drag?190:150));else if(tR&&!C.snap)want=clamp(600,tR.x-150-(st.mode==='guest'?clamp((470-tR.y)*.6,0,80):0),tR.x+30);else if(C.snap)want=catX;else if(swipe&&now-swipe.t0<.9)want=swipe.x-swipe.side*120;
+  catX+=(clamp(want,300,C.drag&&st.mode==='guest'?800:760)-catX)*Math.min(1,dt*8);
   if(st.reactAt&&now>st.reactAt){st.reactAt=0;if(st.mode==='guest')bubble(st.result.say);else catBubble(catSay(st.result))}
   if(st.finishAt&&now>st.finishAt){st.finishAt=0;showResult()}}
  else if(STAY){if(GS)gsTick();if(AR.home){const d=AR.hold?{x:clamp(P.x+AR.ox,220,1000),y:clamp(P.y+AR.oy,250,AR.home.y)}:AR.home,q=Math.min(1,dt*(AR.hold?12:6));C.x+=(d.x-C.x)*q;C.y+=(d.y-C.y)*q;C.tilt=0;if(!AR.hold&&Math.hypot(C.x-AR.home.x,C.y-AR.home.y)<.8&&AR.away){AR.away=0;clink(.5)}if(AR.hold&&AR.k>.1)AR.away=1}const want=swipe&&now-swipe.t0<.9?swipe.x-swipe.side*120:600;catX+=(clamp(want,300,760)-catX)*Math.min(1,dt*8)}
@@ -2059,15 +2059,14 @@ function tasteHTML(R){const fl=flavorOf(),lead=R.notes.includes(fl)?fl:['향긋�
 function smooth(pts){let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;d+=` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`}return d}
 function steam(x,y,op,n,h){let s='';if(op<=.02)return s;for(let i=0;i<n;i++){const ph=(now*.45+i/n)%1,yy=y-ph*h*.4,pts=[];for(let j=0;j<5;j++)pts.push([x+(i-(n-1)/2)*10+Math.sin(now*1.5+i*2+j*1.1)*6*j/2,yy-j*h/5]);
  s+=`<path d="${smooth(pts)}" fill="none" stroke="var(--ink2)" stroke-width="2.2" stroke-linecap="round" opacity="${(Math.sin(Math.PI*ph)*op).toFixed(2)}"/>`}return s}
-// 어깨 S에서 잡는 곳 t까지 팔을 그려요. grip이면 팔꿈치를 바깥으로 빼서, 앞발이 늘 바깥에서 안쪽으로 잡아요. near(0~1)는 손님께 건넬 때처럼 가까운 쪽을 잡는 정도예요
-function arm(side,t,grip,near){const g=side<0?el.armL:el.armR,paw=side<0?el.pawL:el.pawR;
+// 어깨 S에서 잡는 곳 t까지 팔을 그려요. grip이면 팔꿈치를 바깥으로 빼서, 앞발이 늘 바깥에서 안쪽으로 잡아요. give는 손님께 찻잔을 건넬 때예요. 팔을 둥글게 뻗어 감싸고, 높이 들면 팔꿈치를 내려 아래에서 받쳐요
+function arm(side,t,grip,give){const g=side<0?el.armL:el.armR,paw=side<0?el.pawL:el.pawR;
  if(!t){g.style.display='none';paw.style.display='';return}g.style.display='';paw.style.display='none';
  const S={x:catX+side*80,y:360},mix=(p,q,k)=>({x:lerp(p.x,q.x,k),y:lerp(p.y,q.y,k)}),ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},
   bend=c=>{const a=Math.atan2(t.y-c.y,t.x-c.x);return[mix(S,c,2/3),mix({x:t.x-Math.cos(a)*10,y:t.y-Math.sin(a)*10},c,2/3)]},
-  up=bend({x:t.x+side*70,y:t.y+22}),low=bend({x:(S.x+t.x)/2+side*12,y:Math.max(S.y,t.y)+26});
+  up=bend(give?{x:t.x+side*30,y:t.y+95}:{x:t.x+side*70,y:t.y+22}),low=bend({x:(S.x+t.x)/2+side*12,y:Math.max(S.y,t.y)+26});
  let c=t.y<S.y+10?up:low;
- if(grip){const out=[{x:S.x+side*96,y:S.y+70},{x:t.x+side*66,y:t.y-24}],inner=ease((S.x-t.x)*side/84),down=ease((t.y-S.y-10)/90);c=up.map((u,i)=>mix(u,mix(out[i],low[i],inner),down));
-  if(near){c=[{x:S.x+side*40,y:lerp(S.y,t.y,.5)},{x:t.x-side*64,y:t.y+lerp(22,-40,down)}].map((n,i)=>mix(c[i],n,near));c[1].y-=200*near*(1-near)}}
+ if(grip){const dx=clamp((t.x-S.x)*side,0,170),dy=Math.max(0,t.y-S.y),out=give?[{x:S.x+side*(96+dx*.18),y:S.y+dy*.1},{x:t.x+side*76,y:t.y-dy*.12}]:[{x:S.x+side*96,y:S.y+70},{x:t.x+side*66,y:t.y-24}],inner=ease((S.x-t.x)*side/84),down=ease((t.y-S.y-10)/90);c=up.map((u,i)=>mix(u,mix(out[i],low[i],inner),down))}
  const [p,q]=c,a=Math.atan2(t.y-q.y,t.x-q.x),f=v=>v.toFixed(1),d=`M${f(S.x)} ${S.y} C${f(p.x)} ${f(p.y)} ${f(q.x)} ${f(q.y)} ${f(t.x-Math.cos(a)*10)} ${f(t.y-Math.sin(a)*10)}`;
  g.children[0].setAttribute('d',d);g.children[1].setAttribute('d',d);g.children[2].setAttribute('transform',`translate(${f(t.x)} ${f(t.y)}) rotate(${f(a*180/Math.PI)}) scale(1.15)`)}
 const away=o=>o.drag||Math.hypot(o.x-o.home.x,o.y-o.home.y)>3;
@@ -2085,7 +2084,7 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
  // 팔
  let sw=null;if(swipe&&!K.drag&&!V.drag&&!C.drag){const q=(now-swipe.t0)/.9;if(q<1){const S={x:catX+swipe.side*80,y:360},dx=swipe.x-S.x,dy=swipe.y-S.y,dl=Math.hypot(dx,dy)||1,reach=Math.min(dl,150)*Math.sin(Math.PI*Math.min(1,q*1.25)),ang=Math.atan2(dy,dx)+swipe.side*(.9-q*1.8)*.6;sw={x:S.x+Math.cos(ang)*reach,y:S.y+Math.sin(ang)*reach}}else swipe=null}
  arm(-1,K.drag?W(K,K.grab):V.drag?W(V,V.g.grab):SC.on?scoopP():sw&&swipe.side<0?sw:null,!K.drag&&(V.drag||SC.on));
- {const cup=C.drag||catHolds(),near=cup&&st.mode==='guest'?clamp((C.x-catX-80)/70,0,1):0,wipe=!cup&&st.panic&&now<st.panic,lid=!cup&&!wipe&&lidP();arm(1,cup?{x:C.x+18-40*near,y:C.y+6}:wipe?wipeP():lid||(sw&&swipe.side>0?sw:null),cup||!!lid,near)}
+ {const cup=C.drag||catHolds(),wipe=!cup&&st.panic&&now<st.panic,lid=!cup&&!wipe&&lidP();arm(1,cup?{x:C.x+18,y:C.y+6}:wipe?wipeP():lid||(sw&&swipe.side>0?sw:null),cup||!!lid,cup&&st.mode==='guest')}
  // 고양이
  const pan=now<(st.panic||0),shut=!pan&&(C.snap||now<st.happy||isIdle()||now<yawnUntil||now<PET.until||now<slowBlink||napping()||AR.k>.5);el.eyesO.style.display=shut||blinking?'none':'';el.eyesC.style.display=shut||blinking?'':'none';
  {const b=napping()?1+.018*Math.sin(now*2*Math.PI/4.5):1;$('#cat').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`+(b!==1?` translate(600 476) scale(1 ${b.toFixed(4)}) translate(-600 -476)`:''))}$('#catFront').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`);{let dl=0,dr=0;if(KN.hold&&STAY){KN.until=Math.max(KN.until,now+.05);PET.until=Math.max(PET.until,now+1.2)}if(now<KN.until){const t=now-KN.t0,n=Math.floor(t/KN_P),p=t/KN_P-n,d=7*Math.pow(Math.sin(Math.PI*p),.55),left=(n%2===0)===(KN.side<0);if(left)dl=d;else dr=d;if(n!==KN.tick&&p>.3){KN.tick=n;if(sfxOn())ping(A.ctx.currentTime,150,.05,.18);if(Math.random()<.3)texts.push({x:catX+(left?-60:60),y:440,s:'꾸욱',t:now})}}el.pawL.setAttribute('transform',dl?`translate(0 ${dl.toFixed(1)})`:'');el.pawR.setAttribute('transform',dr?`translate(0 ${dr.toFixed(1)})`:'')}
