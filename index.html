@@ -1625,7 +1625,7 @@ function photoRaw(R){const t=R.tier,TR=TIERS[t],guest=st.mode==='guest',cx=guest
  if(guest){gst=`<g filter="url(#rough)" transform="translate(470 44) scale(.66) translate(-1010 -160)">${guestSVG(st.guest).replace(/ id="g[OC]"/g,'')}</g>`;
   /* 말풍선: 긴 줄은 길이가 비슷하게 둘로 나눠요. 다른 차를 냈을 때는 첫마디를 작은 한 줄로 두어, 뒷말이 잘리거나 꼬리가 얼굴을 덮지 않게 해요 */
   if(R.say){const P=R.say.split('\n'),hd=R.wrong?P.shift():'',hh=hd?17:0,ln=P.flatMap(t=>{const w=t.trim().split(' ');let b=[w.join(' ')];if(b[0].length>(hd?14:12))for(let i=1;i<w.length;i++){const c=[w.slice(0,i).join(' '),w.slice(i).join(' ')];if(!b[1]||Math.max(c[0].length,c[1].length)<Math.max(b[0].length,b[1].length))b=c}return b}),
-   bw=Math.min(210,Math.max(110,Math.max(hd.length*10,...ln.map(x=>x.length*(hd?11.5:13)))+26)),bh=hh+ln.length*21+18,bx=452-bw,by=Math.max(6,92-bh),tx=(x,y,z)=>`<text x="${bx+bw/2}" y="${y}" text-anchor="middle" font-family="'Nanum Brush Script',cursive" font-size="${z}" fill="var(--ink)">${esc(x)}</text>`;
+   bw=Math.min(210,Math.max(110,Math.max(hd.length*10,...ln.map(x=>x.length*(hd?11.5:13)))+26)),bh=hh+ln.length*21+18,bx=452-bw,by=Math.max(6,92-bh),tx=(x,y,z)=>`<text class="sayt" data-w="${bw-20}" x="${bx+bw/2}" y="${y}" text-anchor="middle" font-family="'Nanum Brush Script',cursive" font-size="${z}" fill="var(--ink)">${esc(x)}</text>`;
    gst+=`<g><path d="M${bx+8} ${by} H${bx+bw-8} Q${bx+bw} ${by} ${bx+bw} ${by+8} V${by+bh-8} Q${bx+bw} ${by+bh} ${bx+bw-8} ${by+bh} H${bx+bw-30} L${bx+bw+6} ${by+bh+16} L${bx+bw-48} ${by+bh} H${bx+8} Q${bx} ${by+bh} ${bx} ${by+bh-8} V${by+8} Q${bx} ${by} ${bx+8} ${by} Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>${hd?tx(hd,by+21,15):''}${ln.map((x,i)=>tx(x,by+hh+24+i*21,19)).join('')}</g>`}
   fx+=t===0?'':t===3?`<text x="520" y="70" font-size="24" fill="var(--ink2)" style="font-family:var(--brush)">…?</text>`:`<text x="514" y="66" font-size="22.4" fill="var(--ink2)" style="font-family:var(--brush)">음~</text>`}
 
@@ -1670,14 +1670,17 @@ ${SHARE_URL}`;
  showOv('result');$('#result').scrollTop=0;requestAnimationFrame(()=>{$('#result').scrollTop=0});renderStat();celebrate(gift,rkUp,story,gran);lbPush();renderFchip();forestSync(true);flushMile();st.photo=null;st.photoP=photoPNG().then(bl=>(st.photo=bl)).catch(()=>null)}
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(_){}
 async function photoPNG(){const src=$('#resCard .polar svg');if(!src)return null;
- const cl=src.cloneNode(true),ids=new Set();cl.querySelectorAll('[filter]').forEach(n=>{const m=(n.getAttribute('filter')||'').match(/#([\w-]+)/);if(m)ids.add(m[1])});
+ const cl=src.cloneNode(true),ids=new Set(),say=[...cl.querySelectorAll('.sayt')];say.forEach(n=>n.remove());cl.querySelectorAll('[filter]').forEach(n=>{const m=(n.getAttribute('filter')||'').match(/#([\w-]+)/);if(m)ids.add(m[1])});
  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');ids.forEach(id=>{const f=document.getElementById(id);if(f)defs.appendChild(f.cloneNode(true))});cl.insertBefore(defs,cl.firstChild);
  cl.setAttribute('xmlns','http://www.w3.org/2000/svg');cl.setAttribute('width',1280);cl.setAttribute('height',600);
- const pr=document.createElement('i');document.body.appendChild(pr);const col=v=>{pr.style.color='';pr.style.color=v;return getComputedStyle(pr).color};
+ const pr=document.createElement('i');document.body.appendChild(pr);const col=v=>{pr.style.color='';pr.style.color=v;return getComputedStyle(pr).color},ink=col('var(--ink)');
  let x=new XMLSerializer().serializeToString(cl).replace(/color-mix\([^"]*?\)\)/g,()=>col('var(--paper2)')).replace(/var\(--(brush|serif|han)\)/g,(m,n)=>n==='brush'?"'Noto Serif KR',serif":n==='serif'?"'Gowun Batang',serif":"'Ma Shan Zheng',serif").replace(/var\(--([\w-]+)\)/g,m=>col(m));pr.remove();
  const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)});
  const W=1360,H=820,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const R=st.result,TR=TIERS[R.tier];
  g.fillStyle='#fffcf4';g.fillRect(0,0,W,H);g.drawImage(img,40,40,1280,600);g.strokeStyle='#cdbfa6';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2);
+ /* 그림 속에서는 웹 글꼴을 못 써서, 붓글씨가 없는 휴대폰에서는 말풍선 글이 넓은 글꼴로 바뀌어 풍선 밖으로 나가요. 그래서 이 글만 여기서 써요 */
+ if(say.length){try{await Promise.race([document.fonts.load("19px 'Nanum Brush Script'",say.map(n=>n.textContent).join('')),new Promise(r=>setTimeout(r,1200))])}catch(_){}
+  g.fillStyle=ink;g.textAlign='center';say.forEach(n=>{const a=k=>2*n.getAttribute(k);g.font=`${a('font-size')}px 'Nanum Brush Script',cursive`;g.fillText(n.textContent,40+a('x'),40+a('y'),a('data-w'))})}
  {g.font="50px 'Noto Serif KR',serif";const a=TR.title,b2=`${R.sc}점`,wa=g.measureText(a).width,wb=g.measureText(b2).width,gap=34,x0=W/2-(wa+gap*2+wb)/2;g.fillStyle='#2b2723';g.textAlign='left';g.fillText(a,x0,724);g.fillText(b2,x0+wa+gap*2,724);g.fillStyle='#cdbfa6';g.fillRect(x0+wa+gap-1,686,2.5,42)}
  g.fillStyle='#71675c';g.font="27px 'Gowun Batang',serif";g.textAlign='center';g.fillText(`${st.tea.name} · ${VES[st.vt].name} · ${CUPS[st.ct].name}${st.mode==='guest'?' · '+st.guest.name+'께 대접':''} · ${today()}`,W/2,778);
  g.save();g.translate(1228,636);g.rotate(-.14);g.globalAlpha=.94;if(R.tier===3){g.strokeStyle=TR.c;g.lineWidth=6;g.strokeRect(-54,-54,108,108)}else{g.fillStyle=TR.c;g.fillRect(-56,-56,112,112)}g.fillStyle=R.tier===3?TR.c:'#f7efe2';g.font="40px 'Noto Serif KR',serif";g.textAlign='center';g.fillText(TR.k[0],0,-6);g.fillText(TR.k[1],0,42);g.restore();
