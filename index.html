@@ -645,7 +645,7 @@ const TEAS=[
  {id:'gyokuro',name:'옥로',sub:'교쿠로 · 우지',han:'玉',T:55,lo:50,hi:60,time:120,leaves:3,color:'#a7b552',flavor:'바다 내음 같은 감칠맛이 진하게 퍼져요.',flavor2:['감칠맛 뒤로 풋풋한 단맛이 따라와요.','진하던 맛이 풀리고 싱그러운 향만 남아요.'],lock:'gyokuro',get hint(){return (REC.ilpum||0)>=50?'학 서예가에게 맛있는 차를 대접해 보세요.':'「이름난 다인」이 되면 공개돼요.'}},
  {id:'dhp',name:'대홍포',sub:'무이암차 · 우이산',han:'袍',T:97,lo:95,hi:100,time:60,leaves:3,color:'#86431b',flavor:'바위에서 우러난 듯한 깊은 여운이 길게 남아요.',flavor2:['볶은 향이 가라앉고 꽃향기가 고개를 들어요.','향은 옅어져도 목 끝의 단맛은 그대로예요.'],lock:'dhp',get hint(){return (REC.ilpum||0)>=100?'흰 호랑이 산신에게 맛있는 차를 대접해 보세요.':'「할머니 못지않은 다인」이 되면 공개돼요.'}}];
 const VES={
- gaiwan:{name:'개완',sub:'어떤 차든 무난해요 · 향을 살피기 좋아요',pair:{good:['white','jasmine'],bad:[],goodNote:'개완 뚜껑 틈으로 향을 살피며 우려 꽃향이 곱게 피었어요.',badNote:''},body:'M-58 -26 C-56 12 -32 34 0 34 C32 34 56 12 58 -26 Z',fill:'var(--paper)',liq:.8,top:-26,bot:34,mouth:{x:0,y:-26},spout:{x:60,y:-27},grab:{x:-56,y:-16},homeY:556,dT:-3,cool:.002,
+ gaiwan:{name:'개완',sub:'어떤 차든 무난해요 · 향을 살피기 좋아요',pair:{good:['white','jasmine'],bad:[],goodNote:'개완 뚜껑 틈으로 향을 살피며 우려 꽃향이 곱게 피었어요.',badNote:''},body:'M-58 -26 C-56 12 -32 34 0 34 C32 34 56 12 58 -26 Z',fill:'var(--paper)',liq:.8,top:-26,bot:34,mouth:{x:0,y:-26},spout:{x:60,y:-27},grab:{x:-74,y:-10},homeY:556,dT:-3,cool:.002,
   front:'<ellipse cx="0" cy="-26" rx="58" ry="7" fill="none" stroke="var(--ink)" stroke-width="2.6"/><path d="M-30 4 q10 -16 22 -4 M-20 12 q8 -10 18 -2 M22 0 q8 -8 16 0" fill="none" stroke="var(--ink2)" stroke-width="1.8" stroke-linecap="round"/>'},
  yixing:{name:'자사호',sub:'열을 오래 품어요 · 우롱차, 보이차와\u00a0최적',pair:{good:['oolong','puer','dhp'],bad:['green','gyokuro'],goodNote:'자사호가 열을 품어 향이 깊고 둥글게 우러났어요.',badNote:'자사호의 열기에 여린 녹차 잎이 살짝 익었어요.'},body:'M-60 0 C-60 -26 -32 -44 0 -44 C32 -44 60 -26 60 0 C60 26 32 44 0 44 C-32 44 -60 26 -60 0 Z',fill:'var(--clay)',liq:0,top:-44,bot:44,mouth:{x:0,y:-44},spout:{x:96,y:-35},grab:{x:-84,y:-2},homeY:550,dT:-1,cool:.0005,
   back:'<path d="M-56 -22 C-94 -28 -94 24 -56 20" fill="none" stroke="var(--clay)" stroke-width="9" stroke-linecap="round"/><path d="M-56 -22 C-94 -28 -94 24 -56 20" fill="none" stroke="var(--ink)" stroke-width="2"/>',
@@ -1838,7 +1838,7 @@ function update(dt){ambStep(dt);scoopStep();
   
   
   const tL=K.drag?W(K,K.grab):V.drag?W(V,V.g.grab):SC.on?scoopP():null,tR=C.drag||catHolds()?{x:C.x+18,y:C.y+6}:null;
-  let want=600;if(tL)want=clamp(600,tL.x-30,tL.x+190);else if(tR&&!C.snap)want=clamp(600,tR.x-190,tR.x+30);else if(C.snap)want=catX;else if(swipe&&now-swipe.t0<.9)want=swipe.x-swipe.side*120;
+  let want=600;if(tL)want=clamp(600,tL.x-30,tL.x+(K.drag?190:150));else if(tR&&!C.snap)want=clamp(600,tR.x-(st.mode==='solo'?150:190),tR.x+30);else if(C.snap)want=catX;else if(swipe&&now-swipe.t0<.9)want=swipe.x-swipe.side*120;
   catX+=(clamp(want,300,760)-catX)*Math.min(1,dt*8);
   if(st.reactAt&&now>st.reactAt){st.reactAt=0;if(st.mode==='guest')bubble(st.result.say);else catBubble(catSay(st.result))}
   if(st.finishAt&&now>st.finishAt){st.finishAt=0;showResult()}}
@@ -2059,11 +2059,16 @@ function tasteHTML(R){const fl=flavorOf(),lead=R.notes.includes(fl)?fl:['향긋�
 function smooth(pts){let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;d+=` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`}return d}
 function steam(x,y,op,n,h){let s='';if(op<=.02)return s;for(let i=0;i<n;i++){const ph=(now*.45+i/n)%1,yy=y-ph*h*.4,pts=[];for(let j=0;j<5;j++)pts.push([x+(i-(n-1)/2)*10+Math.sin(now*1.5+i*2+j*1.1)*6*j/2,yy-j*h/5]);
  s+=`<path d="${smooth(pts)}" fill="none" stroke="var(--ink2)" stroke-width="2.2" stroke-linecap="round" opacity="${(Math.sin(Math.PI*ph)*op).toFixed(2)}"/>`}return s}
-function arm(side,t){const g=side<0?el.armL:el.armR,paw=side<0?el.pawL:el.pawR;
+// 어깨 S에서 잡는 곳 t까지 팔을 그려요. grip이면 팔꿈치를 바깥으로 빼서, 앞발이 늘 바깥에서 안쪽으로 잡아요
+function arm(side,t,grip){const g=side<0?el.armL:el.armR,paw=side<0?el.pawL:el.pawR;
  if(!t){g.style.display='none';paw.style.display='';return}g.style.display='';paw.style.display='none';
- const S={x:catX+side*80,y:360},c=t.y<S.y+10?{x:t.x+side*70,y:t.y+22}:{x:(S.x+t.x)/2+side*12,y:Math.max(S.y,t.y)+26},a=Math.atan2(t.y-c.y,t.x-c.x),e={x:t.x-Math.cos(a)*10,y:t.y-Math.sin(a)*10};
- const d=`M${S.x.toFixed(1)} ${S.y} Q${c.x.toFixed(1)} ${c.y.toFixed(1)} ${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
- g.children[0].setAttribute('d',d);g.children[1].setAttribute('d',d);g.children[2].setAttribute('transform',`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${(a*180/Math.PI).toFixed(1)}) scale(1.15)`)}
+ const S={x:catX+side*80,y:360},mix=(p,q,k)=>({x:lerp(p.x,q.x,k),y:lerp(p.y,q.y,k)}),ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},
+  bend=c=>{const a=Math.atan2(t.y-c.y,t.x-c.x);return[mix(S,c,2/3),mix({x:t.x-Math.cos(a)*10,y:t.y-Math.sin(a)*10},c,2/3)]},
+  up=bend({x:t.x+side*70,y:t.y+22}),low=bend({x:(S.x+t.x)/2+side*12,y:Math.max(S.y,t.y)+26});
+ let c=t.y<S.y+10?up:low;
+ if(grip){const out=[{x:S.x+side*96,y:S.y+70},{x:t.x+side*66,y:t.y-24}],inner=ease((S.x-t.x)*side/84),down=ease((t.y-S.y-10)/90);c=up.map((u,i)=>mix(u,mix(out[i],low[i],inner),down))}
+ const [p,q]=c,a=Math.atan2(t.y-q.y,t.x-q.x),f=v=>v.toFixed(1),d=`M${f(S.x)} ${S.y} C${f(p.x)} ${f(p.y)} ${f(q.x)} ${f(q.y)} ${f(t.x-Math.cos(a)*10)} ${f(t.y-Math.sin(a)*10)}`;
+ g.children[0].setAttribute('d',d);g.children[1].setAttribute('d',d);g.children[2].setAttribute('transform',`translate(${f(t.x)} ${f(t.y)}) rotate(${f(a*180/Math.PI)}) scale(1.15)`)}
 const away=o=>o.drag||Math.hypot(o.x-o.home.x,o.y-o.home.y)>3;
 let UND='',ARMB=false;
 function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack'):$('#arms')).appendChild(el.armL)}}
@@ -2078,7 +2083,8 @@ function render(){{const b=!!(K.drag||V.drag);if(b!==ARMB){ARMB=b;(b?$('#armBack
  const cq=$('#cliq');if(cq){const g=C.g,h=(C.amt/g.cap)*(g.bot-g.top);$('#crot').setAttribute('transform',`rotate(${(-C.tilt).toFixed(2)})`);cq.setAttribute('y',(g.bot-h).toFixed(1));cq.setAttribute('height',(h>.5?h+60:0).toFixed(1));cq.setAttribute('fill',st.cupColor)}
  // 팔
  let sw=null;if(swipe&&!K.drag&&!V.drag&&!C.drag){const q=(now-swipe.t0)/.9;if(q<1){const S={x:catX+swipe.side*80,y:360},dx=swipe.x-S.x,dy=swipe.y-S.y,dl=Math.hypot(dx,dy)||1,reach=Math.min(dl,150)*Math.sin(Math.PI*Math.min(1,q*1.25)),ang=Math.atan2(dy,dx)+swipe.side*(.9-q*1.8)*.6;sw={x:S.x+Math.cos(ang)*reach,y:S.y+Math.sin(ang)*reach}}else swipe=null}
- arm(-1,K.drag?W(K,K.grab):V.drag?W(V,V.g.grab):SC.on?scoopP():sw&&swipe.side<0?sw:null);arm(1,C.drag||catHolds()?{x:C.x+18,y:C.y+6}:st.panic&&now<st.panic?wipeP():lidP()?lidP():sw&&swipe.side>0?sw:null);
+ arm(-1,K.drag?W(K,K.grab):V.drag?W(V,V.g.grab):SC.on?scoopP():sw&&swipe.side<0?sw:null,!K.drag&&(V.drag||SC.on));
+ {const cup=C.drag||catHolds(),wipe=!cup&&st.panic&&now<st.panic,lid=!cup&&!wipe&&lidP();arm(1,cup?{x:C.x+18,y:C.y+6}:wipe?wipeP():lid||(sw&&swipe.side>0?sw:null),cup?st.mode==='solo':!!lid)}
  // 고양이
  const pan=now<(st.panic||0),shut=!pan&&(C.snap||now<st.happy||isIdle()||now<yawnUntil||now<PET.until||now<slowBlink||napping()||AR.k>.5);el.eyesO.style.display=shut||blinking?'none':'';el.eyesC.style.display=shut||blinking?'':'none';
  {const b=napping()?1+.018*Math.sin(now*2*Math.PI/4.5):1;$('#cat').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`+(b!==1?` translate(600 476) scale(1 ${b.toFixed(4)}) translate(-600 -476)`:''))}$('#catFront').setAttribute('transform',`translate(${(catX-600).toFixed(1)} 0)`);{let dl=0,dr=0;if(KN.hold&&STAY){KN.until=Math.max(KN.until,now+.05);PET.until=Math.max(PET.until,now+1.2)}if(now<KN.until){const t=now-KN.t0,n=Math.floor(t/KN_P),p=t/KN_P-n,d=7*Math.pow(Math.sin(Math.PI*p),.55),left=(n%2===0)===(KN.side<0);if(left)dl=d;else dr=d;if(n!==KN.tick&&p>.3){KN.tick=n;if(sfxOn())ping(A.ctx.currentTime,150,.05,.18);if(Math.random()<.3)texts.push({x:catX+(left?-60:60),y:440,s:'꾸욱',t:now})}}el.pawL.setAttribute('transform',dl?`translate(0 ${dl.toFixed(1)})`:'');el.pawR.setAttribute('transform',dr?`translate(0 ${dr.toFixed(1)})`:'')}
