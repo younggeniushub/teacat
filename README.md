@@ -4,6 +4,19 @@
 
 플레이: https://younggeniushub.github.io/teacat/
 
+## 파일 안내
+
+| 파일 | 하는 일 |
+|---|---|
+| `index.html` | 게임 본체 |
+| `js/start.js` | 시작 화면: 로그인 고르기, 이름 정하기 |
+| `js/photo-save.js` | 결과 창의 기념사진 저장 |
+| `guide/` | 찻자리 안내에 쓰는 그림 |
+| `privacy.html` | 개인정보처리방침 |
+| `firestore.rules` | 기록과 순위를 저장하는 서버의 규칙 |
+
+새 기능은 `js` 폴더에 기능 이름을 딴 파일로 따로 만들어요. 게임과는 `index.html` 끝부분의 `window.TEACAT`으로만 연결해요.
+
 ## 저작권
 
 © 2026 Yeongjin Kim. All rights reserved.
