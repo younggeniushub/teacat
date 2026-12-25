@@ -59,7 +59,7 @@ input[type=range]{width:90px;accent-color:var(--ink)}
 .stage{position:relative;max-width:1240px;margin:auto;padding:0 max(1vw,8px)}
 #stage{display:block;width:min(100%,calc((100svh - 150px)*1.58));min-width:min(100%,560px);margin:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .hint{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto;padding:12px max(3vw,16px) 14px}
-#hint{font:400 19px/1.3 var(--brush);margin:0;flex:1 1 420px;color:var(--ink)}
+#hint{font:400 19px/1.3 var(--brush);margin:0;flex:1 1 420px;color:var(--ink);text-wrap:balance}
 body>#hint{width:max-content;max-width:min(80%,820px);margin:10px auto 0;flex:none;text-align:center}
 .stage>#hint{margin:8px 0 2px}#hint:empty::before{content:'\00a0'}
 .hint .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
@@ -2170,7 +2170,7 @@ function hint(){
  if(C.drag)return tooHot()?'아직 뜨거워요. 내려놓고 조금만 더 식혀요.':st.mode==='solo'?'잔을 고양이 앞 잔받침에 놓아요.':'잔을 손님 앞 잔받침에 놓아 드려요.';
  if(V.drag)return V.snap?'아래로 끌수록 다관이 기울어져요. 잔이 넘치지 않게 70~90%쯤!':'다관을 잔 위로 가져가요.';
  if(K.drag)return K.snap?'아래로 끌수록 주전자가 기울어져요. 아래 숫자를 보며 80% 넘게 부어요.':`주전자를 다관 위로 가져가요. 지금 물은 ${Math.round(K.temp)}°\u2060예요.`;
- if(C.amt>.03&&tooHot())return `${josa(st.guest.name,'은','는')} 뜨거운 걸 못 먹어요. 아래 막대가 초록 칸까지 식으면 내어 드려요.`;
+ if(C.amt>.03&&tooHot())return `${josa(st.guest.name,'은','는')} 뜨거운 걸 못 먹어요. 잔이 ${coolW()[1]}°\u2060까지 식으면 내어 드려요.`;
  if(C.amt>.03)return st.mode==='solo'?'잔을 집어 고양이 앞 잔받침에 놓아요. 더 따라도 좋아요.':'잔을 집어 손님 앞 잔받침에 놓아 드려요.';
  if(V.water>.1&&V.leaves>0)return `차가 우러나는 중이에요. ${josa(t.name,'은','는')} ${fmtI(I.time)}쯤 되면 다관을 잔 위로 가져가 따라요.`;
  if(V.water>.1)return '찻잎 통을 눌러 찻잎을 넣어요.';
