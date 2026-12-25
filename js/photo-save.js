@@ -50,13 +50,12 @@
     const ua = navigator.userAgent;
     // 아이패드는 스스로를 매킨토시라고 소개할 때가 있어서, 손가락으로 누르는 화면인지도 봐요
     const apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    const insideApp = /KAKAOTALK|NAVER\(|DaumApps|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|BAND\/|; wv\)/i.test(ua);
 
     if (apple) {
       const canShare = navigator.canShare && navigator.canShare({ files: [photoFile] });
       return canShare ? 'share' : 'view';
     }
-    return insideApp ? 'view' : 'download';
+    return game.insideApp ? 'view' : 'download';
   }
 
   function fileName() {

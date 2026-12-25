@@ -1130,7 +1130,7 @@ function recipeChecks(){if(!$('#rck0'))return;const I=ideal(),tg=st.cupV>0?st.st
  st.rcOk=ok;ok.forEach((v,i)=>{$('#rck'+i).style.display=v?'':'none';$('#rco'+i).style.display=v?'none':''})}
 function showOv(id){['menu','prep','result','story','view'].forEach(k=>{const o=$('#'+k),was=o.classList.contains('on');o.classList.toggle('on',k===id);if(k===id&&!was&&k!=='result')o.scrollTop=0})}
 function goMenu(){st.phase='menu';if($('#ordPop'))$('#ordPop').hidden=true;$('#recipe').setAttribute('opacity',0);el.guest.setAttribute('opacity',0);el.bub.setAttribute('opacity',0);$('#goal').textContent='';$('#setup').textContent='';
- renderColl();renderStat();if(now-FOREST.at>60)forestSync(false);showOv('menu');flushMile()}
+ renderColl();renderStat();if(now-FOREST.at>60)forestSync(false);showOv('menu');flushMile();tell('menu')}
 function nextGuest(){const pool=GUESTS.filter(g=>(g.rank||0)<=(REC.ilpum||0)),fresh=pool.filter(g=>g.rank&&!(REC.visits&&REC.visits[g.id]));let g=fresh[0];if(!g)do{g=pool[Math.floor(Math.random()*pool.length)]}while(g.id===st.lastG&&pool.length>1);st.lastG=g.id;{const go=GIFT_ORDER[g.id];st.guest=go&&has(go[0])&&Math.random()<.4?{...g,tea:go[0],order:go[1]}:g}
  el.guest.innerHTML=guestSVG(st.guest);el.guest.setAttribute('opacity',1);bubble(st.guest.order);st.tea=TEAS.find(t=>t.id===st.guest.tea);st.picked=true;st.orderOK=false}
 const MOODS=[{id:'calm',l:'차분해지고 싶어요',teas:['white','junshan'],say:'의 은은한 단내가 마음을 가라앉혀 줄 거야.'},{id:'energy',l:'기운을 내고 싶어요',teas:['darj','earl'],say:'의 산뜻한 향이 아침을 깨워 줄 거란다.'},{id:'cozy',l:'포근하게 위로받고 싶어요',teas:['puer','dhp'],say:'의 깊고 따뜻한 맛이 속을 감싸 줄 거야.'},{id:'focus',l:'맑게 집중하고 싶어요',teas:['green','gyokuro'],say:'의 풋풋한 맛이 머리를 맑게 해 줄 거야.'},{id:'lift',l:'기분 전환하고 싶어요',teas:['jasmine','oolong'],say:'의 꽃향을 맡으면 마음이 한결 가벼워질 거야.'}];
@@ -1298,7 +1298,7 @@ const RLET={3:'먹순아, 네가 첫 찻자리를 폈다지?\n처음엔 물 끓�
 const myLetters=()=>RANKS.filter(r=>RLET[r[0]]&&(REC.ilpum||0)>=r[0]);
 const rankOf=n=>RANKS.filter(r=>n>=r[0]).pop(),nextRank=n=>RANKS.find(r=>r[0]>n);
 const rankLine=n=>{const nx=nextRank(n);return `칭호 「${rankOf(n)[1]}」`+(nx?` · 「${nx[1]}」까지 일품 ${nx[0]-n}잔`:'')};
-function saveRec(){try{localStorage.setItem('nekoTea.v1',JSON.stringify(REC))}catch(e){}try{cloudPush()}catch(e){}}
+function saveRec(){keepRec();try{cloudPush()}catch(e){}}
 function renderStat(){const n=REC.ilpum||0,r=rankOf(n),nx=nextRank(n),pct=nx?Math.round((n-r[0])/(nx[0]-r[0])*100):100;
  let nm='';try{nm=myName}catch(_){}
  $('#stat').innerHTML=(nm?`<span class="nm">${esc(nm)}</span>`:'')+`<span class="rk">${r[1]}</span><span class="nx" aria-hidden="true"><i style="--w:${pct}%"></i></span><span class="more" aria-hidden="true">▾</span>`;
@@ -1315,43 +1315,102 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rankPop').hidd
 /* ---------- 다인 순위 ---------- */
 const LB_TABS=[['ilpum','일품 잔 수','잔'],['gifts','모은 선물','개'],['cups','우린 차','잔']];
 let lbTab='ilpum',DB=null,ME=null,lbReady=null,lbBusy=false,lbAgain=false,lbLastPush='',lbRemote=null,lbSeeded=false,lbWriteErr=false,lbTok=0,lbRename=false;
-let myName='';try{myName=localStorage.getItem('nekoTea.name')||''}catch(e){}if(typeof renderStat==='function')renderStat();
+let myName='',nameAt=0;try{myName=localStorage.getItem('nekoTea.name')||'';nameAt=+localStorage.getItem('nekoTea.nameAt')||0}catch(e){}if(typeof renderStat==='function')renderStat();
+const tell=n=>dispatchEvent(new Event('tea:'+n)); // 기능 파일(js 폴더)에 알리는 신호
+/* 이름 정하기. 어디서 바꾸든 이 길로 와요. nameAt은 정한 때: 여러 기기에서 다르면 나중에 정한 이름을 써요 */
+function setName(v){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,12);if(!v)return false;myName=v;nameAt=Date.now();keepRec();renderStat();cloudLast='';cloudPush(true);lbLastPush='';lbPush();tell('player');return true}
 const wt=(p,ms=10000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
 const FB_CFG={apiKey:"AIzaSyCvqy1Ts2CSYbuswPf5n7UT08kCN49lrCA",authDomain:"teacat-5481c.firebaseapp.com",projectId:"teacat-5481c",storageBucket:"teacat-5481c.firebasestorage.app",messagingSenderId:"1076484061120",appId:"1:1076484061120:web:10e5d70ce5418575287a25"};
-let fbP=null,FBA=null,cloudT=0,cloudLast='';
+let fbP=null,FBA=null,cloudT=0,cloudLast='',pulled='',pullP=null,pullBy='';
+/* ---------- 구글 로그인과 기록 주인 (깃허브 사이트에서만) ----------
+   기록(REC)의 own에는 누구 기록인지 적혀 있어요. 구글로 들어왔으면 그 계정의 아이디, 아니면 'guest'예요.
+   한 기기를 여럿이 써도 기록이 섞이지 않게, 들어온 사람이 바뀌면 앞사람 기록은 따로 넣어 두고(nekoTea.of.아이디)
+   새로 온 사람의 기록을 꺼내 화면을 새로 열어요. */
+const APART='nekoTea.apart',UNSURE='nekoTea.unsure';let ownMine=0,ownSaved=false,ownMoving=false;
+const acct=()=>{const u=FBA&&FBA.currentUser;return u&&!u.isAnonymous?u:null}; // 구글로 들어온 사람. 아니면 null
+/* was 이 기록의 주인(안 적혀 있으면 예전부터 쓰던 기기) · who 지금 들어온 사람 · mine '내 기록이에요'를 골랐는지
+   keep 그대로 씀 · take 손님으로 쌓은 기록을 계정으로 옮김 · swap 앞사람 기록은 넣어 두고 이 사람 것을 꺼냄 */
+function ownMove(was,who,mine){return !was||was===who?'keep':was==='guest'&&mine?'take':'swap'}
+function ownRead(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function ownStash(w){const k='nekoTea.of.'+w,o=ownRead(k)||{};localStorage.setItem(k,JSON.stringify({rec:o.rec?recMerge(REC,o.rec):REC,name:myName||o.name||'',nameAt}))}
+function ownWrite(){localStorage.setItem('nekoTea.v1',JSON.stringify(REC));if(myName){localStorage.setItem('nekoTea.name',myName);localStorage.setItem('nekoTea.nameAt',nameAt)}}
+/* 이 기기에 적어 두기. 그사이 다른 창에서 사람이 바뀌었으면, 그 사람 기록을 덮지 않고 내 자리에 넣어요 */
+function keepRec(){try{const d=ownRead('nekoTea.v1');if(d&&d.own&&REC.own&&d.own!==REC.own)ownStash(REC.own);else ownWrite()}catch(e){}}
+function ownSwap(who){try{const L=localStorage,d=ownRead('nekoTea.v1'),k='nekoTea.of.'+who;
+  if(!(d&&d.own===who)){if(!ownSaved)ownStash(REC.own);const s=ownRead(k)||{};
+   L.setItem('nekoTea.v1',JSON.stringify({cups:0,best:{},ilpum:0,...s.rec,own:who}));L.setItem('nekoTea.name',s.name||'');L.setItem('nekoTea.nameAt',s.nameAt||0);L.removeItem(k)}
+  if(who==='guest'){L.removeItem(APART);L.removeItem('nekoTea.start')}
+  ME=null;ownMoving=true;location.reload()}catch(e){ME=null}}
+/* 이 사람 앞으로 넣어 둔 기록이 이 기기에 있으면 합쳐요 */
+function ownMerge(who){const k='nekoTea.of.'+who,s=ownRead(k);if(!s||!s.rec)return;REC=recMerge(REC,s.rec);REC.own=who;if(s.name&&(!myName||(s.nameAt||0)>=nameAt)){myName=s.name;nameAt=s.nameAt||0}
+ try{ownWrite();localStorage.removeItem(k)}catch(e){}decorate();renderStat();if($('#menu').classList.contains('on'))goMenu()}
+/* 로그인 상태가 정해질 때마다, 기록을 주고받기 전에 꼭 거쳐요. 화면을 새로 여는 중이면 true */
+function ownCheck(){const u=acct(),who=u?u.uid:'guest',was=REC.own,mv=ownMove(was,who,ownMine);
+ if(mv==='swap'){ownSwap(who);return true}
+ if(!was&&u&&REC.cups)try{localStorage.setItem(UNSURE,who)}catch(e){} // 주인을 적기 전부터 로그인해 있던 기기: 누구 기록인지는 로그아웃할 때 물어요
+ if(was!==who){REC.own=who;if(mv==='take')nameAt=0;try{ownWrite()}catch(e){}}ownMerge(who);return false}
+addEventListener('storage',e=>{if(e.key==='nekoTea.v1'&&OFFC){const d=ownRead('nekoTea.v1');if(d&&d.own&&REC.own&&d.own!==REC.own)location.reload()}});
 const loadJS=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+/* 자리는 둘이에요. 보통 자리와, '다른 사람 기록이에요'를 고른 사람이 들어오는 옆자리(apart). 그래야 손님의 기록과 순위가 그대로 남아요 */
+function fbApp(n){const fb=window.firebase;return fb.apps.find(a=>a.name===(n||'[DEFAULT]'))||(n?fb.initializeApp(FB_CFG,n):fb.initializeApp(FB_CFG))}
+async function fbSeat(n){const a=fbApp(n);FBA=a.auth();DB=a.firestore();await new Promise(ok=>{const off=FBA.onAuthStateChanged(()=>{off();ok()})});return FBA.currentUser}
 function fbReady(){if(fbP)return fbP;fbP=(async()=>{try{const B='https://www.gstatic.com/firebasejs/12.6.0/';await loadJS(B+'firebase-app-compat.js');await Promise.all([loadJS(B+'firebase-auth-compat.js'),loadJS(B+'firebase-firestore-compat.js')]);
- const fb=window.firebase;if(!fb.apps.length)fb.initializeApp(FB_CFG);FBA=fb.auth();DB=fb.firestore();
- try{const r=await FBA.getRedirectResult();if(r&&r.user)ME=r.user.uid}catch(e){}
- await new Promise(ok=>{const off=FBA.onAuthStateChanged(u=>{off();ME=u?u.uid:null;ok()})});
- if(!ME){try{const r=await wt(FBA.signInAnonymously());ME=r.user.uid}catch(e){console.warn('anon',e)}}
- FBA.onAuthStateChanged(u=>{const was=ME;ME=u?u.uid:null;authUI();if(ME!==was){fSeed=null;FOREST.pushed=false;lbSeeded=false;lbRemote=null;lbLastPush='';cloudLast=''}if(ME&&ME!==was)cloudPull()});
- authUI();if(ME)cloudPull();return true}catch(e){console.warn('firebase',e);return false}})();return fbP}
-function authUI(){const b=$('#authBtn');if(!b||!OFFC)return;b.hidden=false;const u=FBA&&FBA.currentUser,g=u&&!u.isAnonymous;b.textContent=g?'로그아웃':'로그인';b.title=g?`${u.email||'구글 계정'}에 기록이 저장돼요. 누르면 로그아웃해요.`:'구글로 로그인하면 휴대폰과 PC에서 같은 기록을 이어서 할 수 있어요.';b.setAttribute('aria-label',b.title)}
-async function fbLogin(){if(!await fbReady())return alert('로그인을 준비하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
- if(!confirm('구글로 로그인하면 휴대폰, PC, 홈 화면 앱 어디서든 같은 기록으로 이어서 할 수 있어요.\n\n구글 창에 나오는 teacat-5481c.firebaseapp.com은 이 게임의 로그인 주소예요. 게임은 기록을 저장할 자리를 구분하는 데만 계정을 쓰고, 이메일은 순위 등 어디에도 보이지 않아요.\n\n로그인할까요?'))return;
- const pv=new firebase.auth.GoogleAuthProvider(),u=FBA.currentUser;
- try{if(u&&u.isAnonymous)await u.linkWithPopup(pv);else await FBA.signInWithPopup(pv)}
- catch(e){const c=e&&e.code||'';
-  if(/credential-already-in-use|email-already-in-use/.test(c)&&e.credential){const old=u&&u.uid;try{if(old){await wt(DB.doc('forest/'+old).set({cups:0,at:Date.now()})).catch(()=>{});if(myName)await wt(DB.doc('ranks/'+old).set({name:'',ilpum:0,best:0,gifts:0,cups:0,title:'',uid:old,at:Date.now()})).catch(()=>{})}await FBA.signInWithCredential(e.credential)}catch(_){alert('로그인하지 못했어요. 잠시 뒤 다시 해 주세요.')}}
-  else if(/popup-blocked|operation-not-supported/.test(c)){if(u&&u.isAnonymous)await u.linkWithRedirect(pv);else await FBA.signInWithRedirect(pv)}
-  else if(!/popup-closed|cancelled-popup/.test(c))alert('로그인하지 못했어요. 잠시 뒤 다시 해 주세요.')}
- authUI();if(ME)cloudPull()}
+ let ap=false;try{ap=localStorage.getItem(APART)==='1'}catch(e){}
+ let u=await fbSeat(ap?'apart':'');if(!u&&ap){try{localStorage.removeItem(APART)}catch(e){}u=await fbSeat('')}
+ if(!u){try{u=(await wt(FBA.signInAnonymously())).user}catch(e){console.warn('anon',e)}}
+ ME=u?u.uid:null;if(ownCheck())return false;
+ FBA.onAuthStateChanged(fbTurn);authUI();if(ME)cloudPull();return true}catch(e){console.warn('firebase',e);return false}finally{fbKnown=true;tell('player')}})();return fbP}
+let fbKnown=false; // 로그인했는지 확인이 끝났는지
+/* 들어온 사람이 바뀌었는지 살피고, 바뀌었으면 그 사람 기록을 받아 와요 */
+function fbTurn(){const u=FBA.currentUser,was=ME;ME=u?u.uid:null;if(ME!==was){fSeed=null;FOREST.pushed=false;lbSeeded=false;lbRemote=null;lbLastPush='';cloudLast='';pulled=''}
+ if(ownCheck())return;authUI();if(ME&&ME!==was)cloudPull()}
+function authUI(){const b=$('#authBtn');if(!b||!OFFC)return;b.hidden=false;const u=acct();b.textContent=u?'로그아웃':'로그인';b.title=u?`${u.email||'구글 계정'}에 기록이 저장돼요. 누르면 로그아웃해요.`:'구글로 로그인하면 휴대폰과 PC에서 같은 기록을 이어서 할 수 있어요.';b.setAttribute('aria-label',b.title);tell('player')}
+/* 올리던 순위와 잔 수가 있으면 끝나기를 잠깐 기다려요. 비운 뒤에 다시 올라가면 안 되니까요 */
+const pushesDone=async()=>{for(let i=0;i<60&&(lbBusy||fBusy);i++)await new Promise(r=>setTimeout(r,50))};
+/* 이 아이디로 올린 순위와 숲의 잔 수를 비워요 */
+const rankWipe=id=>[wt(DB.doc('forest/'+id).set({cups:0,at:Date.now()})),...(myName?[wt(DB.doc('ranks/'+id).set({name:'',ilpum:0,best:0,gifts:0,cups:0,title:'',uid:id,at:Date.now()}))]:[])];
+/* 구글로 들어오기. mine이면 이 기기의 기록을 그 계정으로 옮겨요.
+   누르자마자 창을 열어야 팝업이 막히지 않으니, 창을 여는 일 앞에 기다리는 일(await)을 두지 않아요.
+   ok 들어옴 · move 화면을 새로 여는 중 · wait 아직 준비 중 · closed 창을 닫음 · blocked 팝업이 막힘 · fail 그 밖의 문제 */
+async function fbLogin(mine){if(!FBA||!window.firebase)return 'wait';
+ const pv=new firebase.auth.GoogleAuthProvider(),u=FBA.currentUser;pv.setCustomParameters({prompt:'select_account'});
+ const why=e=>{const c=e&&e.code||'';return /popup-closed|cancelled-popup|user-cancelled/.test(c)?'closed':/popup-blocked|operation-not-supported/.test(c)?'blocked':'fail'};
+ if(!mine){try{const r=await fbApp('apart').auth().signInWithPopup(pv);localStorage.setItem(APART,'1');ownSwap(r.user.uid);return 'move'}catch(e){return why(e)}}
+ ownMine++;try{try{if(u&&u.isAnonymous)await u.linkWithPopup(pv);else await FBA.signInWithPopup(pv)}
+  catch(e){if(!(/credential-already-in-use|email-already-in-use/.test(e&&e.code||'')&&e.credential))return why(e);
+   /* 이미 기록이 있는 계정: 손님 이름으로 올린 순위와 잔 수는 비우고, 그 계정으로 들어가 기록을 합쳐요 */
+   if(u){await pushesDone();await Promise.allSettled(rankWipe(u.uid))}
+   try{await FBA.signInWithCredential(e.credential)}catch(_){lbLastPush='';FOREST.pushed=false;lbPush();forestSync(REC.cups>0);return 'fail'}}
+  fbTurn();await cloudPull();return 'ok'}finally{ownMine--}}
+/* 로그아웃: 마지막 기록까지 계정에 올린 뒤 나가요. 올리지 못했으면 나가지 않고 false
+   leave는 '다른 사람 기록이에요'를 고른 때: 이 계정에서는 기록을 지우고, 이 기기에 손님 것으로 남겨요 */
+async function fbLogout(leave){if(!acct())return true;const me=ME,L=localStorage;
+ try{if(pulled!==me&&!await cloudPull())return false;clearTimeout(cloudT);
+  if(leave)await pushesDone();
+  if(leave)await Promise.all([wt(DB.doc('saves/'+me).set({rec:'{}',name:'',nameAt:0,at:Date.now()})),...rankWipe(me)]);else await cloudSave()}
+ catch(e){cloudLast=lbLastPush='';FOREST.pushed=false;return false}
+ try{if(leave){REC.own='guest';ownWrite();L.removeItem('nekoTea.start');ownMoving=true}else ownSaved=true;L.removeItem(UNSURE);await FBA.signOut();if(leave)location.reload();return true}
+ catch(e){REC.own=me;ownSaved=ownMoving=false;keepRec();return false}}
 function recMerge(a,b){const r=Object.assign({},b,a);r.cups=Math.max(a.cups||0,b.cups||0);r.ilpum=Math.max(a.ilpum||0,b.ilpum||0);
  r.best=Object.assign({},b.best||{});for(const k in a.best||{})r.best[k]=Math.max(Number(a.best[k])||0,Number(r.best[k])||0);
  r.gifts=[...new Set([...(b.gifts||[]),...(a.gifts||[])])];r.visits=Object.assign({},b.visits||{});for(const k in a.visits||{})r.visits[k]=Math.max(a.visits[k]||0,r.visits[k]||0);
  r.deco=Object.assign({},b.deco||{},a.deco||{});return r}
-async function cloudPull(){if(!ME||!DB)return;try{const d=await wt(DB.doc('saves/'+ME).get());if(d.exists){const v=d.data();let rem={};try{rem=JSON.parse(v.rec||'{}')}catch(_){}
-  const before=JSON.stringify(REC);REC=recMerge(REC,rem);REC.gifts=REC.gifts.filter(id=>COLL.some(c=>c.id===id));if(!myName&&v.name){myName=String(v.name).slice(0,12);if(typeof renderStat==='function')renderStat();try{localStorage.setItem('nekoTea.name',myName)}catch(_){}}
-  if(JSON.stringify(REC)!==before){try{localStorage.setItem('nekoTea.v1',JSON.stringify(REC))}catch(_){}decorate();renderStat();if(st.phase==='menu')goMenu()}}
- cloudPush(true);lbLastPush='';if(myName)lbPush();forestSync(REC.cups>0)}catch(e){console.warn('cloudPull',e)}}
-function cloudPush(now){if(!OFFC||!ME||!DB)return;clearTimeout(cloudT);cloudT=setTimeout(async()=>{const rec=JSON.stringify(REC);if(rec===cloudLast)return;try{await wt(DB.doc('saves/'+ME).set({rec,name:myName||'',at:Date.now()}));cloudLast=rec}catch(e){}},now?0:1500)}
+/* 계정(또는 손님 자리)에 저장된 기록을 받아 합쳐요. 받아 오기 전에는 올리지 않아요. 비어 있는 새 기기의 기록이 계정의 기록을 덮으면 안 되니까요 */
+function cloudPull(){if(!ME||!DB)return Promise.resolve(false);if(pullP&&pullBy===ME)return pullP;const me=pullBy=ME;
+ return pullP=(async()=>{try{const d=await wt(DB.doc('saves/'+me).get());if(ME!==me)return false;
+  if(d.exists){const v=d.data();let rem={};try{rem=JSON.parse(v.rec||'{}')}catch(_){}
+   const before=JSON.stringify(REC)+myName,own=REC.own;REC=recMerge(REC,rem);REC.own=own;REC.gifts=REC.gifts.filter(id=>COLL.some(c=>c.id===id));
+   const n=String(v.name||'').slice(0,12),at=+v.nameAt||0;if(n&&(!myName||at>=nameAt)){myName=n;nameAt=at}
+   if(JSON.stringify(REC)+myName!==before){keepRec();decorate();renderStat();if($('#menu').classList.contains('on'))goMenu()}}
+  pulled=me;cloudPush(true);lbLastPush='';lbPush();forestSync(REC.cups>0);tell('player');return true}catch(e){console.warn('cloudPull',e);return false}finally{if(pullBy===me)pullP=null}})()}
+async function cloudSave(){const rec=JSON.stringify(REC);await wt(DB.doc('saves/'+ME).set({rec,name:myName||'',nameAt,at:Date.now()}));cloudLast=rec}
+function cloudPush(now){if(!OFFC||!ME||!DB)return;if(pulled!==ME){cloudPull();return}clearTimeout(cloudT);cloudT=setTimeout(()=>{if(ME&&pulled===ME&&JSON.stringify(REC)!==cloudLast)cloudSave().catch(()=>{})},now?0:1500)}
 if(!OFFC)$('#ppLink').hidden=true;
-if(OFFC){const b=$('#authBtn');b.hidden=false;b.onclick=e=>{e.stopPropagation();if(FBA&&FBA.currentUser){if(!FBA.currentUser.isAnonymous){if(confirm('로그아웃할까요? 이 기기에 있는 기록은 그대로 남아요.'))FBA.signOut()}else fbLogin()}else fbLogin()};fbReady()}
+if(OFFC){const b=$('#authBtn');b.hidden=false;b.onclick=e=>{e.stopPropagation();rankOpen(false);if(TEACAT.openAccount)TEACAT.openAccount();else alert('화면을 새로 고친 뒤 다시 눌러 주세요.')};fbReady()} // 로그인 창은 js/start.js
 function lbInit(){if(OFFC)return fbReady().then(ok=>ok&&!!ME);if(lbReady)return lbReady;lbReady=(async()=>{try{if(!window.claude||!window.claude.use)return false;const[db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!u)return false;DB=db;ME=await u.id();return !!ME}catch(e){return false}})();return lbReady}
 function lbMerged(){const s={name:myName,ilpum:REC.ilpum||0,best:Math.max(0,...Object.values(REC.best||{}).map(Number).filter(x=>x>=0)),gifts:REC.gifts.length,cups:REC.cups||0};
  if(lbRemote)for(const k of['ilpum','best','gifts','cups'])s[k]=Math.max(s[k],Number(lbRemote[k])||0);s.title=rankOf(s.ilpum)[1];s.uid=ME;return s}
-async function lbPush(){if(!myName)return;if(lbBusy){lbAgain=true;return}lbBusy=true;
+async function lbPush(){if(!myName||!REC.cups)return;if(lbBusy){lbAgain=true;return}lbBusy=true;
  try{if(await lbInit()){const ref=DB.doc('ranks/'+ME);if(!lbSeeded){try{const s0=await wt(ref.get());if(s0.exists)lbRemote=s0.data()}catch(e){}lbSeeded=true}
   const s=lbMerged(),k=JSON.stringify(s);if(k!==lbLastPush){await wt(ref.set({...s,at:Date.now()}));lbLastPush=k;lbRemote=s}lbWriteErr=false}}
  catch(e){lbWriteErr=true}lbBusy=false;if(lbAgain){lbAgain=false;lbPush()}}
@@ -1362,7 +1421,7 @@ async function renderLB(){const tok=++lbTok,c=$('#lbCard'),cur=()=>tok===lbTok&&
  const ok=await Promise.race([lbInit(),new Promise(r=>setTimeout(()=>r('slow'),10000))]);if(!cur())return;
  if(ok!==true){c.innerHTML=head+`<p class="lead">${ok==='slow'?'순위를 불러오는 데 시간이 걸리고 있어요. 잠시 뒤 다시 열어 주세요.':(OFFC?'순위에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 다시 열어 주세요.':'순위는 claude.ai에 로그인한 상태에서 이 게임을 공유받은 분들끼리 볼 수 있어요.')}</p>`;return}
  if(!myName||lbRename){c.innerHTML=head+`<p class="lead">${myName?'새 다인 이름을 적어 주세요.':'순위에 오를 다인 이름을 정해 주세요. 열두 글자까지 쓸 수 있어요.'}</p>`+
-  `<form class="lb-name"><input id="lbNameIn" maxlength="12" placeholder="예: 성산동 먹순이" aria-label="다인 이름" autocomplete="off"><button class="btn main sm" type="submit">${myName?'이름 바꾸기':'이름 정하기'}</button>${myName?'<button class="btn sm" type="button" data-lb="cancel">그대로 두기</button>':''}</form><p class="lb-note">순위에는 다인 이름과 찻자리 기록만 보여요.</p>`;
+  `<form class="lb-name"><input id="lbNameIn" maxlength="12" placeholder="예: 느긋한 찻잎" aria-label="다인 이름" autocomplete="off"><button class="btn main sm" type="submit">${myName?'이름 바꾸기':'이름 정하기'}</button>${myName?'<button class="btn sm" type="button" data-lb="cancel">그대로 두기</button>':''}</form><p class="lb-note">순위에는 다인 이름과 찻자리 기록만 보여요.</p>`;
   const i=$('#lbNameIn');if(i){i.value=myName;i.focus()}return}
  await lbPush();if(!cur())return;
  const[f,label,unit]=LB_TABS.find(t=>t[0]===lbTab),me=lbMerged();let top=[],myRank=1;
@@ -1378,9 +1437,8 @@ async function renderLB(){const tok=++lbTok,c=$('#lbCard'),cur=()=>tok===lbTok&&
 const lbOpen=o=>{$('#lbOv').classList.toggle('on',o);if(o){rankOpen(false);renderLB();$('#lbOv').focus()}else $('#stat').focus()};
 $('#lbBtn').onclick=e=>{e.stopPropagation();lbOpen(true)};
 $('#lbOv').addEventListener('click',e=>{if(e.target===$('#lbOv')){lbOpen(false);return}const b=e.target.closest('[data-lb]');if(!b)return;const a=b.dataset.lb;
- if(a==='close')lbOpen(false);else if(a==='login'){fbLogin().then(()=>{if(ME)renderLB()})}else if(a==='rename'){lbRename=true;renderLB()}else if(a==='cancel'){lbRename=false;renderLB()}else if(a.startsWith('tab:')){lbTab=a.slice(4);renderLB()}});
-$('#lbOv').addEventListener('submit',e=>{e.preventDefault();const v=($('#lbNameIn').value||'').replace(/\s+/g,' ').trim().slice(0,12);if(!v){$('#lbNameIn').focus();return}
- myName=v;try{localStorage.setItem('nekoTea.name',v)}catch(_){}renderStat();cloudLast='';cloudPush(true);lbRename=false;lbLastPush='';renderLB()});
+ if(a==='close')lbOpen(false);else if(a==='rename'){lbRename=true;renderLB()}else if(a==='cancel'){lbRename=false;renderLB()}else if(a.startsWith('tab:')){lbTab=a.slice(4);renderLB()}});
+$('#lbOv').addEventListener('submit',e=>{e.preventDefault();if(!setName($('#lbNameIn').value)){$('#lbNameIn').focus();return}lbRename=false;renderLB()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lbOv').classList.contains('on'))lbOpen(false)});
 
 /* ---------- 숲의 공동 목표 ---------- */
@@ -1683,7 +1741,7 @@ ${st.guest.name}: “${R.say.replace(/\n/g,' ')}”`
 
 나도 차 한 잔 우려 줄게요. 따뜻할 때 놀러 와요.
 ${SHARE_URL}`;
- showOv('result');$('#result').scrollTop=0;requestAnimationFrame(()=>{$('#result').scrollTop=0});renderStat();celebrate(gift,rkUp,story,gran);lbPush();renderFchip();forestSync(true);flushMile();st.photo=null;st.photoP=photoPNG().then(bl=>(st.photo=bl)).catch(()=>null);dispatchEvent(new Event('tea:result'))}
+ showOv('result');$('#result').scrollTop=0;requestAnimationFrame(()=>{$('#result').scrollTop=0});renderStat();celebrate(gift,rkUp,story,gran);lbPush();renderFchip();forestSync(true);flushMile();st.photo=null;st.photoP=photoPNG().then(bl=>(st.photo=bl)).catch(()=>null);tell('result')}
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(_){}
 async function photoPNG(){const src=$('#resCard .polar svg');if(!src)return null;
  const cl=src.cloneNode(true),ids=new Set(),say=[...cl.querySelectorAll('.sayt')];say.forEach(n=>n.remove());cl.querySelectorAll('[filter]').forEach(n=>{const m=(n.getAttribute('filter')||'').match(/#([\w-]+)/);if(m)ids.add(m[1])});
@@ -2209,16 +2267,36 @@ function loop(ts){const dt=Math.max(0,Math.min(.05,(ts-last)/1000));last=ts;now+
 {const hb=document.querySelector('.bar'),setH=()=>document.documentElement.style.setProperty('--hdr',Math.max(0,hb.getBoundingClientRect().bottom)+'px');setH();try{new ResizeObserver(setH).observe(hb)}catch(e){}addEventListener('resize',setH);addEventListener('scroll',setH,{passive:true})}
 /* ---------- 기능 파일과 이어 주는 창구 ----------
    새 기능은 js 폴더에 기능 이름으로 파일을 따로 만들고, 게임 속 값은 이 창구로만 주고받아요.
-   값이 바뀌는 것은 부를 때마다 새로 읽어요. 신호: tea:result 결과 창이 떴을 때 */
+   값이 바뀌는 것은 부를 때마다 새로 읽어요.
+   신호: tea:menu 첫 화면이 떴을 때 · tea:result 결과 창이 떴을 때 · tea:player 이름이나 로그인 상태가 바뀌었을 때 */
 window.TEACAT={
+ get atMenu(){return $('#menu').classList.contains('on')},
+ // 카카오톡 같은 앱 속 브라우저인지. 구글 로그인과 내려받기가 막혀 있어요
+ insideApp:/KAKAOTALK|NAVER\(|DaumApps|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|BAND\/|; wv\)/i.test(navigator.userAgent)||/iPhone|iPad|iPod/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent)&&!navigator.standalone,
+ // 기념사진 (js/photo-save.js)
  get photo(){return st.photo||st.photoP},      // 방금 찍은 기념사진(PNG). 아직 그리는 중이면 Promise
  get saveDialog(){return DL},                  // 클로드 아티팩트의 저장 창. 다른 곳에서는 null
- get teaName(){return st.tea?st.tea.name:''}   // 방금 우린 차 이름
+ get teaName(){return st.tea?st.tea.name:''},  // 방금 우린 차 이름
+ // 이름과 로그인 (js/start.js)
+ get name(){return myName},
+ setName,
+ get record(){return{cups:REC.cups||0,gifts:REC.gifts.length}},
+ account:{
+  used:OFFC,                                   // 로그인을 쓰는 곳인지. 클로드 아티팩트에서는 false
+  get known(){return fbKnown&&!ownMoving},     // 로그인했는지 확인이 끝났는지
+  get ready(){return !!FBA},                   // 로그인 창을 열 수 있는지
+  get user(){const u=acct();return u?{email:u.email||''}:null}, // 구글로 들어온 사람. 아니면 null
+  get loaded(){return !!ME&&pulled===ME},      // 이 사람의 기록을 다 받아 왔는지
+  get unsure(){try{return !!ME&&localStorage.getItem(UNSURE)===ME}catch(e){return false}}, // 누구 기록인지 아직 모르는지
+  prepareApart(){if(window.firebase&&FBA)fbApp('apart').auth()}, // '다른 사람 기록이에요'를 누르기 전에 미리 준비
+  login:fbLogin,logout:fbLogout
+ }
 };
 wear(outfit);decorate();renderStat();drawSky(true);renderForest();if(myName)lbPush();forestSync(REC.cups>0);setGenre(A.genre);{let seen=0;try{seen=localStorage.getItem('nekoTea.story')==='1'}catch(_){}if(seen)goMenu();else showStory(0)}requestAnimationFrame(loop);
 }
 </script>
 <!-- 기능별 파일: 게임과는 window.TEACAT으로 이어져요 -->
+<script src="js/start.js"></script>
 <script src="js/photo-save.js"></script>
 </body>
 </html>
