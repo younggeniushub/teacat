@@ -392,6 +392,9 @@ details.more{margin-top:14px;border-top:1px dashed var(--line);padding-top:4px}d
 .pp{margin:10px 0 0;text-align:center;font-size:12px}.pp{color:color-mix(in srgb,var(--ink) 65%,transparent)}.pp a{color:inherit}.pp .cr,.pp a{white-space:nowrap}@media(max-width:600px){#ppLink:not([hidden]){display:block}#ppLink .dot{display:none}}
 .lite #stage [filter]:not(#bg):not(#bg [filter]):not(#jar):not(#vase){filter:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 태블릿과 휴대폰에서 누를 때 브라우저가 파랗게 덧칠하는 것을 꺼요. 대신 단추는 누르는 동안만 살짝 어두워져요 */
+html{-webkit-tap-highlight-color:transparent}
+.btn:not(.main,.kakao):active,.chip:not([aria-pressed=true]):active,.duo button:active,.bgmo:active,.opt:not(.big,.lock):active{background-color:color-mix(in srgb,var(--ink) 11%,var(--paper))}.btn.main:active{background-color:color-mix(in srgb,var(--ink) 82%,var(--paper))}
 .res-act{display:flex;flex-direction:column;gap:10px;margin-top:22px}.res-act>.btn.main{width:100%;min-height:50px;font-size:18px}
 .res-share{display:flex;flex-wrap:wrap;gap:10px}.res-share .btn{flex:1 1 140px}.res-share[hidden]{display:none}.rs-nums{grid-template-columns:repeat(3,1fr)}.cap .nb{white-space:nowrap;margin:3px 0 0;font-size:13px;font-weight:700;color:var(--seal)}.moodr em{color:var(--ink)}.res-share .btn{flex:1 1 auto;min-width:max-content;white-space:nowrap;padding-left:12px;padding-right:12px}
 .res-more{display:flex;justify-content:center;align-items:center;gap:2px;flex-wrap:wrap;margin-top:2px;font-size:14px}.res-more span{opacity:.45}
