@@ -23,7 +23,9 @@
   const read = (box, key) => { try { return box.getItem(key) || ''; } catch (e) { return ''; } };
   const write = (box, key, value) => { try { value ? box.setItem(key, value) : box.removeItem(key); } catch (e) { /* 못 적어도 게임은 돼요 */ } };
 
-  const chosen = () => !!read(DEVICE, 'nekoTea.start');
+  let picked = false; // 저장이 막혀 있거나 가득 찬 브라우저에서도, 고른 뒤에는 다시 묻지 않게요
+  const chosen = () => picked || !!read(DEVICE, 'nekoTea.start');
+  const choose = how => { picked = true; write(DEVICE, 'nekoTea.start', how); };
   const next = read(TAB, 'nekoTea.next');
   write(TAB, 'nekoTea.next', '');
 
@@ -282,7 +284,7 @@
     if (how === 'move') { loadingPage(); return; } // 곧 화면이 새로 열려요
     if (!mine) write(TAB, 'nekoTea.next', '');
     if (how === 'ok') {
-      write(DEVICE, 'nekoTea.start', 'login');
+      choose('login');
       if (LOGIN_PAGES.includes(page)) close();
       return;
     }
@@ -309,12 +311,12 @@
 
   const DO = {
     login: () => { if (game.insideApp) insideAppPage(); else if (hasRecord()) whosePage(); else login(true); },
-    guest: () => { write(DEVICE, 'nekoTea.start', 'guest'); close(); },
+    guest: () => { choose('guest'); close(); },
     mine: () => login(true),
     other: () => login(false),
     logout: () => logout(false),
     leave: () => logout(true),
-    back: () => { turn++; if (!account.used || chosen() || account.user) close(); else choosePage(); },
+    back: () => { if (leaving) return; turn++; if (!account.used || chosen() || account.user) close(); else choosePage(); },
     outside: () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]); },
   };
 
