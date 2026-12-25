@@ -1773,9 +1773,9 @@ async function photoPNG(){const card=$('#resCard .polar'),src=card&&card.querySe
   draw=n=>{const x=plain(new XMLSerializer().serializeToString(n)),im=new Image();return new Promise((ok,no)=>{im.onload=()=>ok(im);im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)})};
  let from=0;const cuts=[...new Set([...words.map(w=>w.at),kids.length-1])].sort((a,b)=>a-b),
   layers=cuts.map(to=>{const n=cl.cloneNode(false);n.append(defs.cloneNode(true),...kids.slice(from,to+1).filter(k=>k.localName!=='text'));from=to+1;return draw(n)});pr.remove();
- /* 글꼴은 쓸 글자까지 짚어서 미리 받아 둬요. 끝내 안 오면 있는 글꼴로 그려요 */
+ /* 글꼴은 쓸 글자까지 짚어서 미리 받아 둬요. 첫 글꼴이 막힌 곳(아티팩트의 궁서체)에서는 화면처럼 그다음 글꼴을 받고, 끝내 안 오면 있는 글꼴로 그려요 */
  const need=[[fT,TR.title+R.sc+'점'],[fL,line],[fS,TR.k],[fN,name],...words.map(w=>[w.f,w.t])];
- try{await Promise.race([Promise.all(need.map(([f,t])=>document.fonts.load(f.split(',')[0],t).catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])}catch(_){}
+ try{await Promise.race([Promise.all(need.map(([f,t])=>{const[a,...r]=f.split(',');return document.fonts.load(a,t).catch(()=>document.fonts.load(a.match(/^.*?px /)[0]+r.join(','),t)).catch(()=>{})})),new Promise(r=>setTimeout(r,3000))])}catch(_){}
  const ims=await Promise.all(layers);
 
  const W=1360,H=848,K=1280/664,PH=311.25,paper=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},c=paper(),g=c.getContext('2d'),
