@@ -1683,7 +1683,7 @@ ${st.guest.name}: “${R.say.replace(/\n/g,' ')}”`
 
 나도 차 한 잔 우려 줄게요. 따뜻할 때 놀러 와요.
 ${SHARE_URL}`;
- showOv('result');$('#result').scrollTop=0;requestAnimationFrame(()=>{$('#result').scrollTop=0});renderStat();celebrate(gift,rkUp,story,gran);lbPush();renderFchip();forestSync(true);flushMile();st.photo=null;st.photoP=photoPNG().then(bl=>(st.photo=bl)).catch(()=>null)}
+ showOv('result');$('#result').scrollTop=0;requestAnimationFrame(()=>{$('#result').scrollTop=0});renderStat();celebrate(gift,rkUp,story,gran);lbPush();renderFchip();forestSync(true);flushMile();st.photo=null;st.photoP=photoPNG().then(bl=>(st.photo=bl)).catch(()=>null);dispatchEvent(new Event('tea:result'))}
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(_){}
 async function photoPNG(){const src=$('#resCard .polar svg');if(!src)return null;
  const cl=src.cloneNode(true),ids=new Set(),say=[...cl.querySelectorAll('.sayt')];say.forEach(n=>n.remove());cl.querySelectorAll('[filter]').forEach(n=>{const m=(n.getAttribute('filter')||'').match(/#([\w-]+)/);if(m)ids.add(m[1])});
@@ -1705,8 +1705,7 @@ async function photoPNG(){const src=$('#resCard .polar svg');if(!src)return null
 async function shareCup(b){const text=st.shareText,bl=st.photo||await Promise.race([st.photoP,new Promise(r=>setTimeout(()=>r(null),1500))]),file=bl?new File([bl],'고양이찻자리.png',{type:'image/png'}):null;
  if(navigator.share){try{if(file&&navigator.canShare&&navigator.canShare({files:[file],text}))await navigator.share({files:[file],text});else await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
  const box=$('#share'),ta=$('#shareTxt'),msg=$('#shareMsg'),a=$('#shareImg');box.hidden=false;ta.value=text;
- if(bl){a.hidden=false;a.onclick=async()=>{if(DL){try{await DL.save({filename:'고양이찻자리.png',data:bl});msg.textContent='사진을 저장했어요. 카카오톡에서 사진과 글을 함께 보내 보세요.'}catch(e){if(!e||e.code!=='declined')msg.textContent='이 화면에서는 사진을 저장할 수 없어요. 화면을 캡처해 보내 주세요.'}}
-   else{const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='고양이찻자리.png';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}}}
+ if(bl&&TEACAT.savePhoto){a.hidden=false;a.onclick=async()=>{if(await TEACAT.savePhoto()==='saved')msg.textContent='사진을 저장했어요. 카카오톡에서 사진과 글을 함께 보내 보세요.'}}
  const fail=()=>{ta.focus();ta.select();msg.textContent='위 글을 길게 눌러 복사한 뒤 카카오톡 등으로 친구에게 보내 주세요.'};
  try{navigator.clipboard.writeText(text).then(()=>{msg.textContent='글을 복사했어요! 카카오톡 등에 붙여넣고, 사진도 저장해서 함께 보내 보세요.';b.textContent='다시 복사하기'},fail)}catch(_){fail()}}
 
@@ -2208,8 +2207,18 @@ function loop(ts){const dt=Math.max(0,Math.min(.05,(ts-last)/1000));last=ts;now+
  if(now>earAt){earUntil=now+.25;earAt=now+rnd(4,9)}
  try{update(dt);render()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 {const hb=document.querySelector('.bar'),setH=()=>document.documentElement.style.setProperty('--hdr',Math.max(0,hb.getBoundingClientRect().bottom)+'px');setH();try{new ResizeObserver(setH).observe(hb)}catch(e){}addEventListener('resize',setH);addEventListener('scroll',setH,{passive:true})}
+/* ---------- 기능 파일과 이어 주는 창구 ----------
+   새 기능은 js 폴더에 기능 이름으로 파일을 따로 만들고, 게임 속 값은 이 창구로만 주고받아요.
+   값이 바뀌는 것은 부를 때마다 새로 읽어요. 신호: tea:result 결과 창이 떴을 때 */
+window.TEACAT={
+ get photo(){return st.photo||st.photoP},      // 방금 찍은 기념사진(PNG). 아직 그리는 중이면 Promise
+ get saveDialog(){return DL},                  // 클로드 아티팩트의 저장 창. 다른 곳에서는 null
+ get teaName(){return st.tea?st.tea.name:''}   // 방금 우린 차 이름
+};
 wear(outfit);decorate();renderStat();drawSky(true);renderForest();if(myName)lbPush();forestSync(REC.cups>0);setGenre(A.genre);{let seen=0;try{seen=localStorage.getItem('nekoTea.story')==='1'}catch(_){}if(seen)goMenu();else showStory(0)}requestAnimationFrame(loop);
 }
 </script>
+<!-- 기능별 파일: 게임과는 window.TEACAT으로 이어져요 -->
+<script src="js/photo-save.js"></script>
 </body>
 </html>
