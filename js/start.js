@@ -3,9 +3,9 @@
 
    - 처음 온 사람은 '로그인하고 시작'과 '로그인 없이 시작' 가운데 하나를 고르고, 이름을 정해요.
    - 첫 화면 맨 위에 지금 이름과 로그인 버튼을 늘 보여 줘요. 이름은 언제든 바꿀 수 있어요.
-   - 이 기기에 남은 기록이 있으면, 로그인하기 전에 누구의 기록인지 먼저 물어요.
-     한 기기를 여럿이 쓸 때 기록이 섞이지 않게 하려는 거예요.
-     실제로 옮기고 나누는 일은 index.html의 '구글 로그인과 기록 주인'이 맡아요.
+   - 로그인하고 우린 차만 계정과 순위에 남아요. 로그인 없이 쌓은 기록은 이 기기에만 남고,
+     로그인해도 계정으로 옮기지 않아요. 누구 기록인지는 묻지 않고, 로그인하기 전에 이 규칙만 알려 줘요.
+     실제로 기록을 나누는 일은 index.html의 '구글 로그인과 기록 주인'이 맡아요.
 
    게임과는 window.TEACAT(index.html 끝부분)으로만 이야기해요.
    ------------------------------------------------------------ */
@@ -61,6 +61,7 @@
     #startOv .st-say:empty { margin: 0; }
     #startOv .st-small { margin: 16px 0 0; font-size: 12.5px; line-height: 1.65; }
     #startOv .st-small i { font-style: normal; white-space: nowrap; }
+    #startOv .st-keep { white-space: nowrap; }
     #startOv .st-back { margin-top: 8px; }
     #startOv .st-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
     #startOv .st-row .btn { min-width: 138px; }
@@ -152,19 +153,24 @@
     `<button class="opt big" type="button" data-do="${todo}"><b>${title}</b><small>${text}</small></button>`;
   // 문장마다 한 덩어리로 묶어요. 자리가 모자라면 문장 사이에서 먼저 줄이 바뀌어요
   const lines = (...texts) => texts.map(t => `<span class="ln">${t}</span>`).join(' ');
+  // 좁은 화면에서도 떨어지면 안 되는 말
+  const keep = text => `<span class="st-keep">${text}</span>`;
   const TITLE = text => `<h2 id="startTitle">${text}</h2>`;
   const SAY = '<p class="st-say" aria-live="polite"></p>';
+  // 차를 우리다가 로그인하거나 나가면 화면이 새로 열려서, 우리던 차는 이어지지 않아요
+  const midwayNote = () => game.midway ? `<br>${lines('지금 우리던 차는 여기서 마쳐요.')}` : '';
   const ABOUT_GOOGLE = `<p class="st-small">${lines(
     '구글 창에 보이는 <i>teacat-5481c.firebaseapp.com</i>은 이 게임의 로그인 주소예요.',
-    '이메일은 순위에도, 다른 사람에게도 보이지 않아요.')}</p>`;
+    `이메일은 순위에도, ${keep('다른 사람에게도')} 보이지 않아요.`)}</p>`;
 
   // 처음에 고르는 장
   function choosePage() {
+    if (hasRecord()) account.prepareApart();
     show('choose',
       TITLE('어떻게 시작할까요?') +
       '<div class="modes">' +
-        paper('login', '로그인하고 시작', '구글 계정으로 들어와요.<br>휴대폰과 PC에서 기록이 이어져요.') +
-        paper('guest', '로그인 없이 시작', '기록은 이 기기에만 남아요.<br>로그인은 나중에 해도 돼요.') +
+        paper('login', '로그인하고 시작', `기록이 ${keep('구글 계정에 남고,')} ${keep('순위에 올라요.')}<br>휴대폰과 PC에서 이어져요.`) +
+        paper('guest', '로그인 없이 시작', `이 기기에서만 즐겨요.<br>나중에 로그인해도 ${keep('기록은 옮겨지지 않아요.')}`) +
       '</div>' + SAY + ABOUT_GOOGLE);
   }
 
@@ -175,26 +181,20 @@
       `<small>우린 차 ${cups.toLocaleString()}잔 · 선물 ${gifts}개</small></p>`;
   }
 
-  // 이 기기에 남은 기록이 누구 것인지 묻는 장
-  function whosePage() {
-    account.prepareApart();
-    show('whose',
-      TITLE('이 기기에 남은 기록이 있어요') + recordNote() +
-      '<div class="modes">' +
-        paper('mine', '내 기록이에요', '로그인할 계정으로 옮겨서 이어 가요.') +
-        paper('other', '다른 사람 기록이에요', '그대로 두고, 내 기록은 따로 써요.') +
-      '</div>' + SAY + ABOUT_GOOGLE +
-      '<button class="lnk st-back" type="button" data-do="back">뒤로</button>', true);
-  }
-
-  // 남은 기록이 없을 때, 첫 화면의 로그인 버튼으로 여는 장
+  // 로그인하는 장. 로그인 없이 쌓은 기록이 있으면, 그 기록이 어디에 남는지 먼저 알려 줘요
   function loginPage() {
+    const kept = hasRecord();
+    if (kept) account.prepareApart();
     show('login',
       TITLE('구글 계정으로 로그인할까요?') +
-      `<p>${lines('휴대폰과 PC, 홈 화면 앱 어디서든 기록이 이어져요.')}</p>` +
-      `<div class="modes st-one">${paper('mine', '로그인하기', '구글 창에서 계정을 골라요.')}</div>` +
+      (kept
+        ? recordNote() +
+          `<p>${lines(`이 기록은 계정으로 ${keep('옮겨지지 않고')} ${keep('이 기기에 남아요.')}`,
+            '로그인하면 계정의 기록으로 시작하고, 로그아웃하면 이 기록이 다시 보여요.')}${midwayNote()}</p>`
+        : `<p>${lines('기록이 계정에 남고, 순위에 올라요.', `휴대폰과 PC, ${keep('홈 화면 앱')} 어디서든 이어져요.`)}</p>`) +
+      `<div class="modes st-one">${paper('signin', '로그인하기', '구글 창에서 계정을 골라요.')}</div>` +
       SAY + ABOUT_GOOGLE +
-      '<button class="lnk st-back" type="button" data-do="back">다음에 할게요</button>', true);
+      `<button class="lnk st-back" type="button" data-do="back">${chosen() ? '다음에 할게요' : '뒤로'}</button>`, true);
   }
 
   // 카카오톡 같은 앱 속에서는 구글이 로그인을 막아 두었어요
@@ -216,13 +216,13 @@
     show('name',
       TITLE(name ? '새 이름을 적어 주세요' : '다실 문패에 적을 이름을 정해 주세요') +
       '<form autocomplete="off">' +
-        `<input maxlength="12" aria-label="이름" enterkeyhint="done" spellcheck="false" value="${safe(name || suggestName())}">` +
+        `<input maxlength="12" aria-label="이름" enterkeyhint="done" spellcheck="false" value="${safe(name || game.nameWas || suggestName())}">` +
         '<div class="st-row">' +
           `<button class="btn main" type="submit">${first ? '이 이름으로 시작하기' : name ? '이름 바꾸기' : '이름 정하기'}</button>` +
           (first ? '' : '<button class="btn" type="button" data-do="back">그대로 두기</button>') +
         '</div>' +
       '</form>' +
-      `<p class="st-small">${lines('게임 위쪽과 다인 순위에 보이는 이름이에요.', '본명 대신 별명을 추천해요.')}<br>` +
+      `<p class="st-small">${lines(account.used && !account.user ? '게임 위쪽에 보이는 이름이에요.' : '게임 위쪽과 다인 순위에 보이는 이름이에요.', '본명 대신 별명을 추천해요.')}<br>` +
       `${lines('열두 글자까지 쓸 수 있고, 언제든 바꿀 수 있어요.')}</p>`, !first);
     // 손가락으로 누르는 기기에서는 자판이 갑자기 올라오지 않게, 칸을 누를 때까지 기다려요
     const input = card.querySelector('input');
@@ -231,29 +231,15 @@
 
   function logoutPage() {
     const email = safe(account.user.email).replace('@', '@<wbr>'); // 길면 @ 뒤에서 줄이 바뀌게
-    if (account.unsure) { askOwnerPage(email); return; }
     show('logout',
       TITLE('로그아웃할까요?') +
       `<p>${email ? `<b>${email}</b><br>` : ''}` +
       `${lines('기록은 이 계정에 저장돼 있어요.', '다시 로그인하면 이어서 할 수 있어요.')}<br>` +
-      `${lines('로그아웃하면 이 기기에서는 보이지 않아요.')}</p>` +
+      `${lines('로그아웃하면 이 기기에서는 보이지 않아요.')}${midwayNote()}</p>` +
       '<div class="st-row">' +
         '<button class="btn main" type="button" data-do="logout">로그아웃</button>' +
         '<button class="btn" type="button" data-do="back">그대로 있기</button>' +
       '</div>' + SAY, true);
-  }
-
-  // 기록에 주인을 적기 전부터 로그인해 있던 기기에서는, 처음 로그아웃할 때 한 번만 누구 기록인지 물어요.
-  // 예전에는 다른 사람이 로그인해도 이 기기의 기록이 그 계정으로 옮겨 갔거든요
-  function askOwnerPage(email) {
-    show('logout',
-      TITLE('이 기록은 누구의 것인가요?') +
-      `<p>${lines(`${email ? `<b>${email}</b> ` : ''}계정에서 나가기 전에 알려 주세요.`)}</p>` + recordNote() +
-      '<div class="modes">' +
-        paper('logout', '이 계정의 기록이에요', '계정에 저장해 두고 나가요.') +
-        paper('leave', '다른 사람 기록이에요', '이 기기에 남기고, 이 계정에서는 지워요.') +
-      '</div>' + SAY +
-      '<button class="lnk st-back" type="button" data-do="back">그대로 있기</button>', true);
   }
 
   function loadingPage() {
@@ -265,24 +251,17 @@
   /* ---------- 누른 것에 따라 ---------- */
   const hasRecord = () => game.record.cups > 0 || game.record.gifts > 0;
 
-  function askLogin() {
-    if (game.insideApp) insideAppPage();
-    else if (hasRecord()) whosePage();
-    else loginPage();
-  }
-
-  const LOGIN_PAGES = ['choose', 'whose', 'login'];
+  const LOGIN_PAGES = ['choose', 'login'];
   let turn = 0; // 로그인 창을 여러 번 열었을 때, 마지막에 연 창의 결과만 써요
 
-  async function login(mine) {
+  async function login() {
     const my = ++turn;
     say('구글 창에서 계정을 골라 주세요.');
-    if (!mine) write(TAB, 'nekoTea.next', 'load');
-    const how = await account.login(mine); // 앞에 기다리는 일을 두면 브라우저가 창을 막아요
+    const how = await account.login(); // 앞에 기다리는 일을 두면 브라우저가 창을 막아요
+    if (how === 'move') write(TAB, 'nekoTea.next', 'load'); // 곧 화면이 새로 열려요
     if (my !== turn) return;
 
-    if (how === 'move') { loadingPage(); return; } // 곧 화면이 새로 열려요
-    if (!mine) write(TAB, 'nekoTea.next', '');
+    if (how === 'move') { loadingPage(); return; }
     if (how === 'ok') {
       choose('login');
       if (LOGIN_PAGES.includes(page)) close();
@@ -290,6 +269,7 @@
     }
     if (how === 'closed') say('');
     else if (how === 'blocked') say('브라우저가 로그인 창을 막았어요. 팝업을 허용한 뒤 다시 눌러 주세요.');
+    else if (how === 'store') say('이 브라우저는 기록을 저장하지 못하게 되어 있어요. 저장을 허용하거나 다른 브라우저에서 열어 주세요.');
     else if (how === 'wait' && !account.known) say('로그인을 준비하고 있어요. 잠시만 기다려 주세요.');
     else if (how === 'wait') say('로그인을 준비하지 못했어요. 인터넷 연결을 확인하고 화면을 새로 고쳐 주세요.');
     else say('로그인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
@@ -297,25 +277,22 @@
 
   let leaving = false;
 
-  // leave는 '다른 사람 기록이에요'를 골랐는지. 기록을 계정에서 지우고 이 기기에 남겨요
-  async function logout(leave) {
+  async function logout() {
     if (leaving) return;
     leaving = true;
-    say(leave ? '기록을 이 기기로 옮기고 있어요.' : '마지막 기록을 계정에 저장하고 있어요.');
+    say('마지막 기록을 계정에 저장하고 있어요.');
     write(TAB, 'nekoTea.next', 'choose');
-    if (await account.logout(leave)) return; // 곧 화면이 새로 열려요
+    if (await account.logout()) return; // 곧 화면이 새로 열려요
     leaving = false;
     write(TAB, 'nekoTea.next', '');
-    say(`${leave ? '기록을 옮기지' : '기록을 계정에 저장하지'} 못해 로그아웃을 멈췄어요. 인터넷 연결을 확인하고 다시 눌러 주세요.`);
+    say('기록을 계정에 저장하지 못해 로그아웃을 멈췄어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
   }
 
   const DO = {
-    login: () => { if (game.insideApp) insideAppPage(); else if (hasRecord()) whosePage(); else login(true); },
+    login: () => { if (game.insideApp) insideAppPage(); else if (hasRecord()) loginPage(); else login(); }, // 시작 창에서
     guest: () => { choose('guest'); close(); },
-    mine: () => login(true),
-    other: () => login(false),
-    logout: () => logout(false),
-    leave: () => logout(true),
+    signin: () => login(), // 로그인하는 장에서
+    logout: () => logout(),
     back: () => { if (leaving) return; turn++; if (!account.used || chosen() || account.user) close(); else choosePage(); },
     outside: () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]); },
   };
@@ -397,7 +374,8 @@
   });
   document.querySelector('#rankPop .pop-t').append(rename);
 
-  game.openAccount = () => { if (account.user) logoutPage(); else askLogin(); };
+  // 첫 화면, 칭호 창, 순위 창의 로그인 버튼이 모두 이 길로 와요
+  game.openAccount = () => { if (account.user) logoutPage(); else if (game.insideApp) insideAppPage(); else loginPage(); };
 
   /* ---------- 시작 ---------- */
   addEventListener('tea:menu', () => { drawRow(); check(); });
