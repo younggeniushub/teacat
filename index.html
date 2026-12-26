@@ -2282,7 +2282,7 @@ function tipRender(){const t=$('#dragTip');if(!t)return;let h='';
   else if(C.drag)h=tooHot()?`잔 <b>${coolT()}°</b> · 조금 더 식혀요`:st.mode==='guest'?'손님 앞 잔받침에 놓아요':'고양이 앞 잔받침에 놓아요'}
  if(h!==t._h){t._h=h;t.innerHTML=h;t.classList.toggle('on',!!h)}
  if(h){const g=K.drag?$('#kettle'):V.drag?$('#vessel'):C.drag?$('#cup'):null;if(g){const S=t.parentNode.getBoundingClientRect(),r=g.getBoundingClientRect(),w=t.offsetWidth/2;
-  const x=Math.max(w+4,Math.min(S.width-w-4,r.left+r.width/2-S.left)),q=LAND.matches&&el.bub.lastElementChild?el.bub.lastElementChild.getBoundingClientRect():null, // 가로 휴대폰: 손님 말을 가리지 않게 그 아래로
+  const x=Math.max(w+4,Math.min(S.width-w-4,r.left+r.width/2-S.left)),q=LAND.matches&&el.bub.getAttribute('opacity')==='1'?el.bub.lastElementChild?.getBoundingClientRect():null, // 가로 휴대폰: 손님 말을 가리지 않게 그 아래로
    y=Math.max(t.offsetHeight+4,r.top-S.top-14,q&&q.width&&q.left<S.left+x+w?q.bottom-S.top+t.offsetHeight+2:0);t.style.left=x+'px';t.style.top=y+'px'}}}
 function mobiRender(){applyCam();tipRender();const m=$('#mobi');if(!m)return;const on=PORT.matches&&(st.phase==='brew'||st.phase==='done'),lr=$('#lrc'),lon=!!lr&&LAND.matches&&(st.phase==='brew'||st.phase==='done');m.classList.toggle('on',on);if(lr)lr.classList.toggle('on',lon);$('#rot').style.display=PORT.matches&&st.phase==='menu'?'none':'';if(!on&&!lon){m._h='';return}
  const I=ideal(),rows=st.rcRows||[],ok=st.rcOk||[],tg=st.elapsed*TS,cf=C.amt/C.g.cap;
