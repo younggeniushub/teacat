@@ -2,7 +2,21 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // 순위: 누구나 볼 수 있고, 자기 기록만 고칠 수 있어요
+    // 구글로 로그인한 사람인지. 로그인 없이 해도 서버가 임시 아이디를 주기 때문에, 아이디가 있는지만 봐서는 알 수 없어요
+    function isGoogle() {
+      return request.auth.token.firebase.sign_in_provider == 'google.com'
+        || 'google.com' in request.auth.token.firebase.identities;
+    }
+
+    // 순위에서 자기 줄을 비우는 것인지. 이름만 비우고 숫자를 남기면 다른 사람의 등수가 밀려서, 모두 비었는지 봐요
+    function isBlank() {
+      return request.resource.data.name == '' && request.resource.data.title == ''
+        && request.resource.data.ilpum == 0 && request.resource.data.best == 0
+        && request.resource.data.gifts == 0 && request.resource.data.cups == 0;
+    }
+
+    // 순위: 누구나 볼 수 있고, 구글로 로그인한 사람만 자기 기록을 올릴 수 있어요.
+    // 로그인 없이 하는 사람은 예전에 올린 자기 줄을 비우는 것만 할 수 있어요
     match /ranks/{uid} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == uid
@@ -12,10 +26,11 @@ service cloud.firestore {
         && request.resource.data.cups is number && request.resource.data.cups <= 100000
         && request.resource.data.ilpum is number && request.resource.data.ilpum <= 100000
         && request.resource.data.best is number && request.resource.data.best <= 100
-        && request.resource.data.gifts is number && request.resource.data.gifts <= 100;
+        && request.resource.data.gifts is number && request.resource.data.gifts <= 100
+        && (isGoogle() || isBlank());
     }
 
-    // 숲의 찻자리: 누구나 전체 잔 수를 볼 수 있고, 자기 잔 수만 올릴 수 있어요
+    // 숲의 찻자리: 누구나 전체 잔 수를 볼 수 있고, 자기 잔 수만 올릴 수 있어요. 로그인 없이도 함께해요
     match /forest/{uid} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == uid
