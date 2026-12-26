@@ -754,7 +754,7 @@ const el={kettle:$('#kettle'),vessel:$('#vessel'),cup:$('#cup'),armL:$('#armL'),
 const A={ctx:null,genre:'guqin',vol:.7};
 let boilV,pourV,leafV,ambV,SFXD=null;const VOLS={bgm:.7,fx:1,amb:1};let ALLMUTE=false,sndLive=false;try{ALLMUTE=localStorage.getItem('nekoTea.quiet')==='1'}catch(e){}try{Object.assign(VOLS,JSON.parse(localStorage.getItem('nekoTea.vols')||'{}'))}catch(e){}A.vol=VOLS.bgm;
 try{const g=localStorage.getItem('nekoTea.music');if(g)A.genre=g}catch(e){}
-let mIn,master,sfx,noiseBuf,pourG,pourF,pourB,boilG;const seq={next:0,beat:0},ks={};
+let mIn,master,sfx,bowlV,noiseBuf,pourG,pourF,pourB,boilG;const seq={next:0,beat:0},ks={};
 function ensureAudio(){
  if(A.ctx){if(A.ctx.state!=='running'&&!document.hidden)A.ctx.resume().catch(()=>{});return}
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=A.ctx=new AC();
@@ -763,6 +763,7 @@ function ensureAudio(){
   const conv=c.createConvolver(),len=c.sampleRate*2.6,ir=c.createBuffer(2,len,c.sampleRate);
   for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
   conv.buffer=ir;const wet=c.createGain();wet.gain.value=.3;mIn.connect(conv);conv.connect(wet);wet.connect(master);
+  bowlV=c.createGain();bowlV.gain.value=A.vol;bowlV.connect(master);bowlV.connect(conv); // 싱잉볼은 음악을 꺼도 울려요 (크기는 음악 크기 막대를 따라요)
   sfx=c.createGain();sfx.gain.value=.8;sfx.connect(master);
   boilV=c.createGain();pourV=c.createGain();leafV=c.createGain();ambV=c.createGain();[[boilV,'fx'],[pourV,'fx'],[leafV,'fx'],[ambV,'amb']].forEach(([n,k])=>{n.gain.value=VOLS[k];n.connect(sfx)});
   noiseBuf=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -1230,7 +1231,7 @@ function cupHit(p){return STAY&&!!el.cup.firstChild&&Math.abs(p.x-C.x)<58&&p.y>C
 function aromaStart(p){if(!AR.home)AR.home={x:C.x,y:C.y};AR.hold=true;AR.t0=now;AR.ox=C.x-p.x;AR.oy=C.y-p.y-(TOUCH?60:0);if(sfxOn()&&!napping()){const t=A.ctx.currentTime,f=noise(t,.025,'bandpass',700,1.2,1.6,sfx);f.frequency.exponentialRampToValueAtTime(1500,t+1.5)}}
 function aromaEnd(){if(!AR.hold)return;AR.hold=false;if(AR.k>.35&&st.tea&&!napping()){const tip=$('#stayTip');tip.textContent='후우… '+selfOf();tipPlace();tip.classList.add('on');clearTimeout(AR.tt);AR.tt=setTimeout(()=>tip.classList.remove('on'),5500)}}
 function bowlHit(p){return STAY&&Math.hypot(p.x-895,(p.y-578)*1.3)<48}
-function strikeBowl(){if(napping()){stayT0=now;slowBlink=0;snotAt=0;texts.push({x:catX+50,y:250,s:'!',t:now})}rings.push(now);if(rings.length>4)rings.shift();earUntil=now+.9;if(sfxOn()){const t=A.ctx.currentTime+.01,f=rnd(392,404);[[1,1,20],[1.006,.85,20],[2.76,.45,13],[2.765,.35,13],[5.4,.14,7]].forEach(([k,a,d])=>osc('sine',f*k,t,t+d+.5,env(t,.2*a,.006,d)))}}
+function strikeBowl(){if(napping()){stayT0=now;slowBlink=0;snotAt=0;texts.push({x:catX+50,y:250,s:'!',t:now})}rings.push(now);if(rings.length>4)rings.shift();earUntil=now+.9;if(sfxOn()){const t=A.ctx.currentTime+.01,f=rnd(392,404);[[1,1,20],[1.006,.85,20],[2.76,.45,13],[2.765,.35,13],[5.4,.14,7]].forEach(([k,a,d])=>osc('sine',f*k,t,t+d+.5,env(t,.2*a,.006,d,bowlV)))}}
 function kneadTap(p){const dx=Math.abs(p.x-catX);if(!STAY||p.y<425||p.y>488||dx<22||dx>122)return false;if(!KN.hold&&now>=KN.until){KN.side=p.x<catX?-1:1;KN.t0=now;KN.tick=-1}PET.until=Math.max(PET.until,now+1.2);KN.hold=true;return true}
 const STAY_EV=[
  ()=>{slowBlink=now+1.6},
@@ -1275,7 +1276,7 @@ $('.volw').addEventListener('focusin',e=>{try{if(e.target.matches(':focus-visibl
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.volw'))volOpen(false)},true);
 $('.volw').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))volOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.volw').classList.contains('open')){$('#volBtn').focus();volOpen(false)}});
-$('#vol').oninput=e=>{A.vol=+e.target.value;if(A.ctx&&A.genre!=='off')mIn.gain.setTargetAtTime(A.vol,A.ctx.currentTime,.1);if(ALLMUTE&&A.vol>0)setMute(false)}; // 꺼 둔 채로 크기를 옮기면 다시 켜져요
+$('#vol').oninput=e=>{A.vol=+e.target.value;if(A.ctx){bowlV.gain.setTargetAtTime(A.vol,A.ctx.currentTime,.1);if(A.genre!=='off')mIn.gain.setTargetAtTime(A.vol,A.ctx.currentTime,.1)}if(ALLMUTE&&A.vol>0)setMute(false)}; // 꺼 둔 채로 크기를 옮기면 다시 켜져요
 /* 설정: 다도복, 음악, 소리별 크기 */
 const SNDS=[['fx','효과음','물 끓는 · 따르는 · 찻잎 소리'],['amb','배경음','빗소리 · 바람 · 귀뚤라미']];
 let lastGenre=A.genre!=='off'?A.genre:'guqin';
