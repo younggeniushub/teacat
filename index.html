@@ -909,8 +909,13 @@ const GEN={
   if(bar%4===3&&p===7)for(let i=0;i<9;i++)pluck(t+i*.03,GZ[GZ.length-1-i],.03,true);
   if(bar%8>=4&&(p===0||p===3||p===5)){const m=GZ[clamp(gi+Math.floor(Math.random()*3)-1,6,11)]+12;
    wind(t,m,spb*(p===0?2.6:1.6),.045,{breath:.25,buzz:.3,nf:2.4,nq:2,tri:.25,vr:6,vdepth:.009,vd:.25,scoop:2,scoopT:.06,chiff:1.2,att:.05,rel:.3})}}}};
+// 곡마다 소리 크기가 달라서 고르게 맞춰요(dB). 곡마다 제 통로가 있어서, 곡을 바꿔도 앞 곡의 남은 울림이 갑자기 커지지 않아요
+const TRIM={gayageum:-3.5,shaku:-1.5,guqin:-2,jazz:6,classic:4,afro:3,carol:3},BUS={};
+const busOf=g=>{if(!BUS[g]){const b=BUS[g]=A.ctx.createGain();b.gain.value=Math.pow(10,(TRIM[g]||0)/20);b.connect(mIn)}return BUS[g]};
 function tick(){if(!sndLive&&A.ctx&&A.ctx.state==='running'){sndLive=true;updMute()}if(!A.ctx||A.genre==='off')return;const G=GEN[A.genre],spb=60/G.bpm;if(seq.next<A.ctx.currentTime)seq.next=A.ctx.currentTime+.05;
- while(seq.next<A.ctx.currentTime+.35){try{G.beat(seq.next,seq.beat,spb)}catch(e){}seq.next+=spb;seq.beat++}}
+ const out=mIn;mIn=busOf(A.genre); // 한 박을 짜는 동안만 악기들을 이 곡의 통로로 보내요
+ while(seq.next<A.ctx.currentTime+.35){try{G.beat(seq.next,seq.beat,spb)}catch(e){}seq.next+=spb;seq.beat++}
+ mIn=out}
 const BGMS=[['gayageum','가야금·퉁소','한국 · 장구 굿거리장단에 맞춘 가야금 농현과 퉁소'],['shaku','샤쿠하치','일본 · 박자 없이 흐르는 숨결, 고토와 맑은 린 소리'],['guqin','고금·고쟁','중국 · 쇠줄 고쟁의 글리산도와 트레몰로, 밝은 디즈'],['jazz','재즈','카페처럼 느긋한 피아노 재즈'],['classic','클래식','조용한 피아노 독주'],['afro','★테크노★','디트로이트 테크노와 아프로비트가 섞인 춤추는 찻자리'],['carol','★캐롤★','썰매 방울과 글로켄슈필이 반짝이는 겨울 찻자리'],['off','끄기','음악 없이 물소리만']];
 function setGenre(g){if(!GEN[g]&&g!=='off')g='guqin';A.genre=g;try{localStorage.setItem('nekoTea.music',g)}catch(e){}
  document.querySelectorAll('.bgmo[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));{const n=g==='off'?'꺼짐':BGMS.find(x=>x[0]===g)[1];$('#bgmName').textContent=n;$('#bgmBtn').title=`음악 고르기 · 지금 ${n}`}updMute();
