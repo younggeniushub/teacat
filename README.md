@@ -12,6 +12,7 @@
 | `js/start.js` | 시작 화면: 로그인 고르기, 이름 정하기 |
 | `js/photo-card.js` | 결과 창의 기념사진(달창 포스터) 그리기 |
 | `js/photo-save.js` | 결과 창의 기념사진 저장 |
+| `js/wide-sleeve.js` | 소매가 넓은 다도복(일본식)의 든 팔 그리기 |
 | `guide/` | 찻자리 안내에 쓰는 그림 |
 | `privacy.html` | 개인정보처리방침 |
 | `firestore.rules` | 기록과 순위를 저장하는 서버의 규칙 |

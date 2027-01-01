@@ -69,6 +69,7 @@
     const rest = n => { n.removeAttribute('transform'); n.removeAttribute('style'); };
     body.querySelectorAll('filter, #eyesO, #eyesC').forEach(n => n.remove());
     [body, hands].forEach(part => part.querySelectorAll('[id]').forEach(rest));
+    body.querySelectorAll('.mf, .mk').forEach(n => n.removeAttribute('style')); // 팔을 들 때 감춘 무늬를 되돌려요
 
     const tail = body.querySelector('#tail'), robe = body.querySelector('#robe');
     tail.remove();
