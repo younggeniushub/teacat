@@ -345,17 +345,18 @@
   // crowd: 이 천에 놓는 꽃이 모두 몇인지를 쉬는 소매에 견준 값 (1이면 전부)
   const lay = ({ kind, v, size, turn }, u, cloth, crowd = 1, end = RIM) => {
     const t = Math.min(cloth.toT(u), 1 - end / cloth.long(v)), p = cloth.spot(t, v), d = cloth.along(t, v);
-    const sides = cloth.lines.map(line => away(p, line)), near = Math.min(...sides.map(e => e.far));
-    // 먹선을 넘어가 있으면 안쪽으로 되돌려요. 어깨 쪽은 먹선 없이 몸에 이어지니, 선에서 떨어져 가슴 위에 있는 꽃은 그대로 둬요
-    const out = !inside(p, cloth.shape) && (near < 2 * EDGE || p.y > PIT.y - EDGE || depth(p).deep < EDGE);
-    let push = ZERO, room = 0; // room: 두 선 사이에서 꽃이 차지할 수 있는 반지름
-    for (const e of sides) {
-      const over = out && e.past && !e.end && e.far === near, far = over ? -e.far : e.far;
-      push = add(push, unit(e.off), (over ? -1 : 1) * Math.max(0, EDGE - far));
-      room += (e.end ? Math.max(EDGE, far) : far) / 2;
+    let at = p, sides = cloth.lines.map(line => away(p, line));
+    const near = sides[0].far < sides[1].far ? sides[0] : sides[1];
+    // 먹선을 넘어가 있으면 먼저 선 안쪽으로 들여요. 어깨 쪽은 먹선 없이 몸에 이어지니, 선에서 떨어져 가슴 위에 있는 꽃은 그대로 둬요
+    if (near.past && !near.end && !inside(p, cloth.shape) && (near.far < 2 * EDGE || p.y > PIT.y - EDGE || depth(p).deep < EDGE)) {
+      at = add(p, unit(near.off), -near.far - .5);
+      sides = cloth.lines.map(line => away(at, line));
     }
+    // 두 선에서 EDGE만큼 떨어뜨려요. 그럴 틈이 없으면 한가운데에 둬요
+    const room = sides.reduce((s, e) => s + (e.end ? Math.max(EDGE, e.far) : e.far) / 2, 0);
+    for (const e of sides) at = add(at, unit(e.off), Math.max(0, Math.min(EDGE, room) - e.far));
     return {
-      kind, push, at: add(p, push), turn: turn + Math.atan2(d.y, d.x),
+      kind, push: sub(at, p), at, turn: turn + Math.atan2(d.y, d.x),
       size: size * clamp(1.1 * Math.sqrt(cloth.area / REST.area / crowd), .66, 1) * clamp((room - 2) / (EDGE - 2)),
     };
   };
@@ -528,7 +529,10 @@
       const old = was[i], hop = sub(old.push, s.push), moved = len(sub(sub(s.at, s.push), sub(old.at, old.push)));
       let { x, v } = arm.slip[i] || { x: [0, 0, 0, 0], v: [0, 0, 0, 0] }; // 제자리에서 밀린 만큼과 그 빠르기 (x, y, 크기, 돌린 각도)
       if (swap) { x = gap(arm.flowers[i], s); v = [0, 0, 0, 0]; }
-      else if (len(hop) > 3 + moved) x = [hop.x, hop.y, old.size - s.size, twist(s, old)].map((d, n) => d + x[n]);
+      else {
+        if (len(hop) > 3 + moved) x = [x[0] + hop.x, x[1] + hop.y, x[2], x[3] + twist(s, old)];
+        x[2] += old.size - s.size; // 크기는 늘 서서히 바뀌어요. 좁은 틈을 지날 때 꽃이 깜빡이지 않게요
+      }
       const pull = v.map((u, n) => u + k * x[n]);
       x = x.map((d, n) => (d + pull[n] * dt) * fade);
       v = v.map((u, n) => (u - k * pull[n] * dt) * fade);
