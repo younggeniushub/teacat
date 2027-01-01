@@ -31,6 +31,7 @@
   const DROP = 58;       // 팔 아래로 늘어지는 천
   const N = 28;          // 소매 선을 나누는 마디 수
   const FADE = 130;      // 모양이 바뀔 때 겹쳐서 넘어가는 시간 (1000분의 1초)
+  const SPRING = 35;     // 튄 꽃이 제자리로 풀리는 빠르기 (1000분의 1초). 이 시간의 다섯 배쯤 지나면 다 풀려요
 
   /* ---------- 점과 선 ---------- */
   const pt = (x, y) => ({ x, y });
@@ -83,7 +84,6 @@
     return add(a, d, clamp(((p.x - a.x) * d.x + (p.y - a.y) * d.y) / (d.x * d.x + d.y * d.y || 1)));
   };
   const toLine = (p, a, b) => len(sub(p, nearest(p, a, b)));
-  const nearLine = (p, line, d) => line.some((q, i) => i && toLine(p, line[i - 1], q) < d);
   const inside = (p, shape) => {
     let c = false;
     for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
@@ -99,6 +99,14 @@
   const sideDir = t => unit(sub(side(t + .02), side(t - .02)));
   const sideOut = (t, d) => add(side(t), left(sideDir(t)), d);
   const sideLine = (from, to, n, d) => range(n + 1, k => sideOut(from + (to - from) * k / n, d));
+  // 점이 몸 옆선에서 얼마나 안쪽에 있는지 (밖이면 음수), 안쪽은 어느 쪽인지
+  const depth = p => {
+    const t = range(51, k => k / 50).reduce((a, b) => len(sub(p, side(b))) < len(sub(p, side(a))) ? b : a);
+    const into = left(sideDir(t)), v = sub(p, side(t));
+    return { into, deep: v.x * into.x + v.y * into.y };
+  };
+  // 점이 몸 옆선에서 d보다 가깝거나 밖에 있으면, 옆선에서 d만큼 안쪽으로 옮겨요
+  const within = (p, d) => { const { into, deep } = depth(p); return add(p, into, Math.max(0, d - deep)); };
 
   /* ---------- 소매 모양 셋 ----------
      받는 것: hand 손 자리, aim 앞발이 보는 방향
@@ -108,6 +116,7 @@
      over        팔에 덮여 보이지 않아야 할 몸 옆선
      root        어깨에서 뻗어 나오는 방향. 접은 팔에는 없어요
      tucked      머리 위로 든 팔이라 안쪽 선이 몸 옆선에서 갈라져 나오는지
+     lead        소매 윗선이 몸 옆선에서 갈라져 나오는 자리 (옆선의 0~1). 몸 안에서 시작하는 팔에는 없어요
      upper       접은 팔의 위팔 */
   const mouth = (top, tip, hang, along, near, far) => {
     const lip = mix(top, tip, .87), l = len(sub(lip, top));
@@ -169,7 +178,7 @@
     if (crook > 0) {
       const v = sub(chest, top), a = Math.atan2(v.y, v.x), b = Math.atan2(-along.y, -along.x);
       const turn = a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * crook;
-      i0 = add(top, pt(Math.cos(turn), Math.sin(turn)), len(v) + (46 - len(v)) * crook);
+      i0 = within(add(top, pt(Math.cos(turn), Math.sin(turn)), len(v) + (46 - len(v)) * crook), 6);
     }
     const pit = .12 + .52 * ease((lean - 40) / 45), tuck = ease(up * 3); // 머리 위로 들면 몸 옆선에서 매끄럽게 갈라져 나와요
     i0 = mix(i0, side(pit), tuck);
@@ -193,7 +202,7 @@
     const inner = through([i0, q1, q2, top], mix(pt(c * u1.x - u2.x, c * u1.y - u2.y), sub(ZERO, sideDir(pit)), tuck), along);
 
     return {
-      kind: 'reach', O: walk(outer, N), I: walk(inner, N), root, out, tucked: tuck > .5,
+      kind: 'reach', O: walk(outer, N), I: walk(inner, N), root, out, tucked: tuck > .5, lead: out > 0 && front < .05 ? from : null,
       ...mouth(top, tip, hang, along, lid ? 17 : 9, lid ? 11 : 17),
       over: tuck > .9 ? sideLine(pit - .25 + (from + .28 - pit) * (1 - front), pit - .04, 12, 1.4) : out >= 0 ? sideLine(from + .03, .3 + .34 * open, 12, 1.4) : [],
     };
@@ -221,7 +230,7 @@
     const from = (a + b) / 2, i0 = sideOut(from, 1.9), root = unit(mix(pt(.93, .36), pt(.42, .9), low));
 
     return {
-      kind: 'lift', root, out: 1,
+      kind: 'lift', root, out: 1, lead: from,
       O: walk(through([PIT, below, tip], root, unit(add(along, hang, .5))), N),
       I: walk(through([i0, above, top], sideDir(from), unit(mix(along, toTop, .85 * low))), N),
       ...mouth(top, tip, hang, along, 9, 17),
@@ -252,6 +261,7 @@
         above: walk(through([a, b], dir, mix(dir, sub(b, a), .02)), 14),
         below: walk(through([PIT, c], pt(.9, .42), sub(c, PIT)), 14),
         back: sideLine(.64, from, 11, 2.4),
+        shown,
       };
     }
     return {
@@ -260,36 +270,110 @@
     };
   }
 
-  /* ---------- 무늬 자리 ----------
-     소매 끝에서 얼마나 떨어졌는지(back), 윗선에서 얼마나 내려왔는지(down)로 정해 두어서
-     팔이 움직여도 무늬가 천에 붙어 있어요 */
-  const SPOTS = (() => {
-    let seed = 4242;
-    const roll = () => (seed = seed * 16807 % 2147483647) / 2147483647, list = [];
-    for (let i = 0; i < 5000; i++) {
-      const back = 16 + roll() * 330, down = 9 + roll() * 88;
-      if (list.some(s => Math.hypot(s.back - back, s.down - down) < 17)) continue;
-      list.push({ back, down, size: .6 * (.88 + roll() * .26), turn: Math.round(roll() * 360) });
-    }
-    return list.map((s, i) => ({ ...s, kind: [0, 1, 0, 2, 0, 1, 2][i % 7] }));
-  })();
+  /* ---------- 무늬 ----------
+     꽃은 천에 박혀 있어요. 쉬는 소매의 꽃마다 천 위의 자리 (u, v)를 적어 두고, 팔을 들어도 같은 자리에 그려요.
+     그래서 팔이 움직이는 동안 꽃이 생기거나 사라지지 않고 천과 함께 움직여요.
+     u는 어깨 0에서 소매 끝 1까지, v는 안쪽 선 I 0에서 바깥 선 O 1까지예요.
+     u를 잴 때 넓은 곳은 길게, 좁은 곳은 짧게 쳐요. 그래야 천이 좁아진 곳에 꽃이 몰리지 않아요 */
+  const EDGE = 7.4;  // 꽃 가운데에서 먹선까지 두는 틈
+  const RIM = 15;    // 꽃 가운데에서 소매 입구까지 두는 틈
+  const ELBOW = .4;  // 접은 팔에서 위팔의 꽃과 앞쪽 소매의 꽃이 나뉘는 자리
+  const CUTS = 24;   // u를 잴 때 소매를 나누는 조각 수
 
-  // 두 선 사이의 천에 무늬를 놓아요. 가장자리와 먹선에 걸치는 자리는 비워요
-  function scatter(A, B, start, accept) {
-    const last = A.length - 1, far = [0];
-    for (let k = 1; k <= last; k++) far.push(far[k - 1] + len(sub(mix(A[k], B[k], .5), mix(A[k - 1], B[k - 1], .5))));
-    for (const s of SPOTS) {
-      const d = s.back - start;
-      if (d < 0 || d > far[last]) continue;
+  // 선을 처음부터 t만큼(0~1) 간 자리. 마디 수가 아니라 길이로 재요
+  const ruler = line => {
+    const far = [0];
+    for (let k = 1; k < line.length; k++) far.push(far[k - 1] + len(sub(line[k], line[k - 1])));
+    const whole = far[far.length - 1];
+    return { whole, at: t => {
+      const d = clamp(t) * whole;
       let j = 1;
-      while (far[j] < d) j++;
-      const u = (d - far[j - 1]) / (far[j] - far[j - 1] || 1), a = mix(A[j - 1], A[j], u), b = mix(B[j - 1], B[j], u);
-      if (s.down < 7.4 || len(sub(b, a)) - s.down < 7.4) continue;
-      const p = add(a, unit(sub(b, a)), s.down);
-      if (nearLine(p, A, 9) || nearLine(p, B, 9)) continue;
-      accept(p, s, j - 1 + u);
+      while (j < far.length - 1 && far[j] < d) j++;
+      return mix(line[j - 1], line[j], (d - far[j - 1]) / (far[j] - far[j - 1] || 1));
+    } };
+  };
+
+  // 두 선 사이에 펼친 천. t는 두 선을 길이로 잰 자리예요 (0~1)
+  const sheet = (I, O) => {
+    const i = ruler(I), o = ruler(O), spot = (t, v) => mix(i.at(t), o.at(t), v), across = t => sub(o.at(t), i.at(t));
+    const mark = [0]; // 조각마다 u가 얼마나 늘었는지. 폭에 조금 더해 둬야 팔이 움직일 때 꽃이 천 위에서 미끄러지지 않아요
+    for (let k = 0; k < CUTS; k++) mark.push(mark[k] + len(across((k + .5) / CUTS)) + 15);
+    const all = mark[CUTS], shape = [...O, ...I.slice().reverse()];
+    const turn = Math.sign(shape.reduce((s, p, k) => s + cross(p, shape[(k + 1) % shape.length]), 0)) || 1;
+    return {
+      lines: [[I, -turn], [O, turn]], shape, spot, across, // 선마다 천이 어느 쪽에 있는지(+1·-1)도 적어 둬요
+      along: (t, v) => sub(spot(Math.min(1, t + .06), v), spot(Math.max(0, t - .06), v)), // 어깨에서 소매 끝으로 가는 쪽
+      long: v => i.whole + (o.whole - i.whole) * v,
+      area: (all / CUTS - 15) * (i.whole + o.whole) / 2,
+      toT: u => {
+        let k = 1;
+        while (k < CUTS && mark[k] < u * all) k++;
+        return (k - 1 + clamp((u * all - mark[k - 1]) / (mark[k] - mark[k - 1]))) / CUTS;
+      },
+      toU: t => { const k = Math.min(CUTS - 1, Math.floor(t * CUTS)); return (mark[k] + (mark[k + 1] - mark[k]) * (t * CUTS - k)) / all; },
+    };
+  };
+
+  // 쉬는 소매의 두 선 (index.html의 소매 그림과 같은 모양)
+  const REST = sheet(
+    walk([[pt(-10, -22), pt(-34, 24), pt(-52, 70), pt(-56, 114)]], N),
+    [...walk([[pt(22.3, -16.2), pt(45.1, 11.7), pt(68, 52), pt(72, 96)]], N), pt(72.5, 115)],
+  );
+
+  // 쉬는 소매에 그려진 꽃 [종류, x, y, 크기, 돌린 각도]를 천 위의 자리로 바꿔요
+  const pin = ([kind, x, y, size, turn]) => {
+    const p = pt(520 - x, y - 360), past = t => cross(REST.across(t), sub(p, REST.spot(t, 0)));
+    let a = 0, b = 1;
+    for (let k = 0; k < 20; k++) { const m = (a + b) / 2; if (past(m) * past(0) > 0) a = m; else b = m; }
+    const t = (a + b) / 2, v = len(sub(p, REST.spot(t, 0))) / len(REST.across(t)), d = REST.along(t, v);
+    return { kind, u: REST.toU(t), v, size, turn: -turn * Math.PI / 180 - Math.atan2(d.y, d.x) };
+  };
+
+  // 점 p가 선에서 얼마나, 어느 쪽으로 떨어져 있는지.
+  // end는 선이 시작하는 끝에서 가장 가까운지, past는 선을 넘어 천(inner 쪽)의 반대편에 있는지예요
+  const away = (p, [line, inner]) => {
+    let best = null;
+    for (let k = 1; k < line.length; k++) {
+      const q = nearest(p, line[k - 1], line[k]), off = sub(p, q), far = len(off);
+      if (!best || far < best.far) best = { far, off, k, end: k === 1 && len(sub(q, line[0])) < .01 };
     }
-  }
+    best.past = cross(sub(line[best.k], line[best.k - 1]), best.off) * inner < 0;
+    return best;
+  };
+
+  // 꽃 하나를 천의 (u, v) 자리에 놓아요. 먹선에 걸칠 것 같으면 안으로 밀고, 천이 좁게 접힌 곳에서는 그 틈에 들어갈 만큼 작게 그려요.
+  // crowd: 이 천에 놓는 꽃이 모두 몇인지를 쉬는 소매에 견준 값 (1이면 전부)
+  const lay = ({ kind, v, size, turn }, u, cloth, crowd = 1, end = RIM) => {
+    const t = Math.min(cloth.toT(u), 1 - end / cloth.long(v)), p = cloth.spot(t, v), d = cloth.along(t, v);
+    const sides = cloth.lines.map(line => away(p, line)), near = Math.min(...sides.map(e => e.far));
+    // 먹선을 넘어가 있으면 안쪽으로 되돌려요. 어깨 쪽은 먹선 없이 몸에 이어지니, 선에서 떨어져 가슴 위에 있는 꽃은 그대로 둬요
+    const out = !inside(p, cloth.shape) && (near < 2 * EDGE || p.y > PIT.y - EDGE || depth(p).deep < EDGE);
+    let push = ZERO, room = 0; // room: 두 선 사이에서 꽃이 차지할 수 있는 반지름
+    for (const e of sides) {
+      const over = out && e.past && !e.end && e.far === near, far = over ? -e.far : e.far;
+      push = add(push, unit(e.off), (over ? -1 : 1) * Math.max(0, EDGE - far));
+      room += (e.end ? Math.max(EDGE, far) : far) / 2;
+    }
+    return {
+      kind, push, at: add(p, push), turn: turn + Math.atan2(d.y, d.x),
+      size: size * clamp(1.1 * Math.sqrt(cloth.area / REST.area / crowd), .66, 1) * clamp((room - 2) / (EDGE - 2)),
+    };
+  };
+  // 꽃을 a에서 b 쪽으로 t만큼 옮겨요. 돌아간 각도는 가까운 쪽으로 돌려요
+  const twist = (a, b) => Math.atan2(Math.sin(b.turn - a.turn), Math.cos(b.turn - a.turn));
+  const slide = (a, b, t) => ({ ...a, at: mix(a.at, b.at, t), push: mix(a.push, b.push, t), size: a.size + (b.size - a.size) * t, turn: a.turn + twist(a, b) * t });
+
+  // 꽃마다 지금 소매의 어디에 있는지. 접은 팔은 어깨 쪽 꽃이 위팔에, 나머지가 앞쪽 소매에 있어요.
+  // 팔꿈치가 몸에 붙어 있으면 위팔의 꽃은 쉬는 소매와 같은 자리에 있고, 팔꿈치가 나갈수록 위팔을 따라가요
+  const settle = (o, marks) => {
+    const front = sheet(o.I, o.O), upper = o.upper && sheet(o.upper.above, o.upper.below);
+    return marks.map(m => {
+      if (o.kind !== 'fold') return lay(m, m.u, front);
+      if (m.u >= ELBOW) return lay(m, (m.u - ELBOW) / (1 - ELBOW), front, 1 - ELBOW);
+      const still = lay(m, m.u, REST);
+      return upper ? slide(still, lay(m, m.u / ELBOW, upper, ELBOW, 0), o.upper.shown) : still;
+    });
+  };
 
   /* ---------- 그리기 ---------- */
   const NS = 'http://www.w3.org/2000/svg', $ = s => document.querySelector(s);
@@ -301,8 +385,8 @@
     return ` C${xy(add(b, sub(q, a), 1 / 6))} ${xy(add(q, sub(d, b), -1 / 6))} ${xy(q)}`;
   }).join('');
 
-  // 소매 한 장. o.at은 어깨 기준 자리를 화면 자리로 바꿔 주고, flip은 오른팔이 1, 왼팔이 -1, flowers는 몸에 보이는 무늬 자리예요
-  function sleeveArt(o, robe, flip, flowers) {
+  // 소매 한 장. o.at은 어깨 기준 자리를 화면 자리로 바꿔 줘요. flowers는 꽃마다 지금 있는 자리예요
+  function sleeveArt(o, robe, { flip, marks, flowers }) {
     const { at } = o, f = p => xy(at(p)), { O, I, near, far, upper } = o, cloth = robe.robe2;
     const curve = (c, move = true) => `${move ? 'M' + f(c[0]) : ''} C${f(c[1])} ${f(c[2])} ${f(c[3])}`;
     const e = N - 2, top = near[0], lip = near[3], tip = O[N], tipIn = mix(tip, top, .13);
@@ -311,7 +395,7 @@
     let fill = '';
     if (!upper && o.root) {
       const into = unit(sub(I[1], I[0]));
-      fill = `M${f(add(O[0], o.root, o.out < 0 ? 0 : -7))} L${f(O[0])} L${f(I[0])} L${f(add(I[0], into, o.tucked ? 0 : -7))} L${f(ZERO)} Z `;
+      fill = `M${f(add(O[0], o.root, o.out < 0 ? 0 : -7))} L${f(O[0])} L${f(I[0])} L${f(o.tucked ? I[0] : within(add(I[0], into, -7), 2.5))} L${f(ZERO)} Z `;
     }
     for (let k = 0; k < e; k++) {
       const q = [O[k], O[k + 1], I[k + 1], I[k]];
@@ -326,43 +410,32 @@
       : cross(sub(I[N], O[N]), sub(I[N], I[N - 1]));
     const s = face > 0 ? 1 : -1;
     // 몸 옆선에서 갈라지는 선은 옆선과 조금 겹쳐 그어야 틈이 안 보여요
-    const innerLine = smooth([...(o.tucked ? [add(I[0], sub(I[0], I[1]), 6 / (len(sub(I[1], I[0])) || 1))] : []), ...I].map((p, k, L) => {
+    const lead = o.lead == null ? [] : [side(Math.max(.01, o.lead - .07)), side(Math.max(.02, o.lead - .035))].map(at), onI = o.kind === 'lift';
+    const innerLine = smooth([...(onI ? lead : []), ...[...(o.tucked ? [add(I[0], sub(I[0], I[1]), 6 / (len(sub(I[1], I[0])) || 1))] : []), ...I].map((p, k, L) => {
       const d = unit(sub(L[Math.min(L.length - 1, k + 1)], L[Math.max(0, k - 1)]));
       return at(add(p, pt(d.y * s, -d.x * s), 2));
-    }));
+    })]);
     const rim = [...O.slice(0, e + 1), ...range(6, k => quad(O[e], tip, tipIn, (k + 1) / 6))];
-    const outerLine = smooth(rim.map((p, k) => {
+    const outerLine = smooth([...(onI ? [] : lead), ...rim.map((p, k) => {
       const d = unit(sub(rim[Math.min(rim.length - 1, k + 1)], rim[Math.max(0, k - 1)]));
       return at(add(p, pt(-d.y * s, d.x * s), 2 * Math.min(1, (rim.length - 1 - k) / 3, o.out < 0 ? k / 2 : 1)));
-    })) + ` L${f(lip)}`;
+    })]) + ` L${f(lip)}`;
     const hole = curve(near) + curve(far, false);
 
-    // 무늬
-    const placed = [], onCloth = [], onUpper = [], bag = [...O, ...I.slice().reverse()];
-    const free = (q, d, list) => list.every(p => Math.hypot(p.x - q.x, p.y - q.y) >= d);
-    if (robe.wide.blooms) {
-      scatter(I.slice().reverse(), O.slice().reverse(), 0, (p, m, k) => {
-        const q = at(p);
-        if (!free(q, 12.5, placed) || (N - k < 9 && !free(q, 14, flowers))) return;
-        placed.push(q);
-        onCloth.push([m.kind, q.x, q.y, m.size, m.turn * flip]);
-      });
-      if (upper) scatter(upper.above, upper.below, 12, (p, m) => {
-        const q = at(p);
-        if (nearLine(p, upper.back, 9) || nearLine(p, bag, 9) || inside(p, bag) || !free(q, 14, placed) || !free(q, 14, flowers)) return;
-        placed.push(q);
-        onUpper.push([m.kind, q.x, q.y, m.size, m.turn * flip]);
-      });
-    }
+    // 무늬. 위팔의 꽃은 앞쪽 소매에 가려지게 먼저 그려요
+    const onUpper = i => o.kind === 'fold' && marks[i].u < ELBOW;
+    const bloom = pick => robe.wide.blooms(flowers.filter((f, i) => f.size > .05 && pick(i)).map(({ kind, at: p, size, turn }) => {
+      const q = at(p);
+      return [kind, q.x, q.y, size, flip * turn * 180 / Math.PI];
+    }));
 
-    const CLOTH = `fill="${cloth}" stroke="${cloth}" stroke-width="2.4" stroke-linejoin="round"`, draw = robe.wide.blooms;
+    const CLOTH = `fill="${cloth}" stroke="${cloth}" stroke-width="2.4" stroke-linejoin="round"`;
     return (o.over.length ? `<path d="M${o.over.map(f).join(' L')}" fill="none" stroke="${cloth}" stroke-width="6.6"/>` : '') +
       (upper ? `<path d="M${[...upper.above, ...upper.below.slice().reverse(), ...upper.back].map(f).join(' L')} Z" ${CLOTH}/>` +
-        `<g filter="url(#dry)"><path d="${smooth(upper.above.map(at))}" ${INK} stroke-width="4.2"/><path d="${smooth(upper.below.map(at))}" ${INK} stroke-width="4.2"/></g>` +
-        (onUpper.length ? draw(onUpper) : '') : '') +
+        `<g filter="url(#dry)"><path d="${smooth(upper.above.map(at))}" ${INK} stroke-width="4.2"/><path d="${smooth(upper.below.map(at))}" ${INK} stroke-width="4.2"/></g>` : '') + bloom(onUpper) +
       `<path d="${fill}" ${CLOTH}/>` +
       `<g filter="url(#dry)"><path d="${outerLine}" ${INK} stroke-width="4.2"/><path d="${innerLine}" ${INK} stroke-width="4"/></g>` +
-      (onCloth.length ? draw(onCloth) : '') +
+      bloom(i => !onUpper(i)) +
       `<path d="${hole}" fill="${robe.wide.inside}"/><g filter="url(#dry)"><path d="${hole}" ${INK} stroke-width="3.8"/></g>`;
   }
 
@@ -389,14 +462,14 @@
   });
 
   const wipe = layer => { layer.sleeve.innerHTML = layer.wrist.innerHTML = ''; };
-  function paint(layer, o, robe, flip, flowers, seen) { // seen: 얼마나 또렷한지 (1이면 다 보여요)
-    layer.sleeve.innerHTML = sleeveArt(o, robe, flip, flowers);
+  function paint(layer, o, robe, arm, seen) { // seen: 얼마나 또렷한지 (1이면 다 보여요)
+    layer.sleeve.innerHTML = sleeveArt(o, robe, arm);
     layer.wrist.innerHTML = wristArt(o);
     layer.sleeve.style.opacity = layer.wrist.style.opacity = seen < 1 ? seen.toFixed(2) : '';
   }
   function lower(arm) { // 팔을 내리면 그리던 것을 비우고 처음 자리로 돌려놓아요
     if (!arm.pose) return;
-    arm.pose = arm.from = null;
+    arm.pose = arm.from = arm.spots = null;
     arm.slow = {};
     wipe(arm.now);
     wipe(arm.past);
@@ -445,6 +518,28 @@
     };
   }
 
+  // 꽃을 새 자리(spots)에 놓아요. 소매 모양이 바뀌거나(swap) 먹선을 피하는 쪽이 뒤집혀 꽃이 튈 것 같으면,
+  // 튄 만큼만 용수철처럼 부드럽게 풀어요. 천이 움직인 만큼은 바로 따라가야 꽃이 뒤처지지 않아요
+  function plant(arm, spots, swap, dt) {
+    const was = arm.spots, k = 1 / SPRING, fade = Math.exp(-k * dt);
+    const gap = (a, b) => [a.at.x - b.at.x, a.at.y - b.at.y, a.size - b.size, twist(b, a)];
+    arm.flowers = spots.map((s, i) => {
+      if (!was) return s;
+      const old = was[i], hop = sub(old.push, s.push), moved = len(sub(sub(s.at, s.push), sub(old.at, old.push)));
+      let { x, v } = arm.slip[i] || { x: [0, 0, 0, 0], v: [0, 0, 0, 0] }; // 제자리에서 밀린 만큼과 그 빠르기 (x, y, 크기, 돌린 각도)
+      if (swap) { x = gap(arm.flowers[i], s); v = [0, 0, 0, 0]; }
+      else if (len(hop) > 3 + moved) x = [hop.x, hop.y, old.size - s.size, twist(s, old)].map((d, n) => d + x[n]);
+      const pull = v.map((u, n) => u + k * x[n]);
+      x = x.map((d, n) => (d + pull[n] * dt) * fade);
+      v = v.map((u, n) => (u - k * pull[n] * dt) * fade);
+      arm.slip[i] = { x, v };
+      if (Math.hypot(x[0], x[1]) + 20 * Math.abs(x[2]) + 5 * Math.abs(x[3]) < .3) { arm.slip[i] = null; return s; }
+      arm.moving = true;
+      return { ...s, at: pt(s.at.x + x[0], s.at.y + x[1]), size: s.size + x[2], turn: s.turn + x[3] };
+    });
+    arm.spots = spots;
+  }
+
   // 손은 조금 움직였는데 소매가 훌쩍 달라졌는지
   function jumped(a, b) {
     if (a.kind !== b.kind) return true;
@@ -452,45 +547,24 @@
     return [0, 7, 14, 21, N].some(k => len(sub(a.O[k], b.O[k])) > limit || len(sub(a.I[k], b.I[k])) > limit);
   }
 
-  /* ---------- 몸의 무늬와 매듭 ---------- */
-  let body = { first: null, flowers: [], knots: [] };
+  /* ---------- 오비의 매듭 ---------- */
   const KNOT = [[15, -3.5], [12, 3.5], [7, 4.4], [4, 7.2], [4, -7.2], [10, -7]].flatMap(([x, y]) => [[x, y], [-x, y]]);
-  function readBody() {
-    const robe = $('#robe');
-    if (robe.firstChild === body.first) return false;
-    body = {
-      first: robe.firstChild, knots: [...robe.querySelectorAll('.mk')],
-      flowers: [...robe.querySelectorAll('.mf')].map(node => ({ node, x: +node.dataset.x, y: +node.dataset.y, on: true })),
-    };
-    return true;
-  }
-  // 소매 선에 걸쳐 반만 보이는 것은 감춰요. 보이는 무늬의 자리를 돌려줘요
-  function tidyBody(poses, shift) {
-    const covers = poses.map(o => {
-      const line = o.I.map(o.at);
-      return { fold: o.kind === 'fold', line, shape: [...o.O.map(o.at), ...line.slice().reverse()], root: [o.O[0], ZERO, o.I[0]].map(o.at) };
-    });
-    const seen = [];
-    for (const f of body.flowers) {
-      const p = pt(f.x + shift, f.y);
-      const on = !covers.some(c => c.fold ? inside(p, c.shape) : nearLine(p, c.root, 8) || (inside(p, c.shape) && nearLine(p, c.line, 8)));
-      if (on !== f.on) show(f.node, f.on = on);
-      if (on) seen.push(p);
-    }
-    for (const k of body.knots) { // 자리는 남겨야 띠의 먹선이 잘리지 않아서, 투명하게만 해요
-      const hidden = covers.some(c => KNOT.every(([x, y]) => {
-        const p = pt(600 + shift + x, 439 + y);
-        return inside(p, c.shape) || c.shape.some((q, i) => toLine(p, c.shape[(i || c.shape.length) - 1], q) < 6.5);
-      }));
-      k.style.opacity = hidden ? 0 : '';
-    }
-    return seen;
+  let knot = null;
+  // 소매에 거의 다 가려 귀퉁이만 남는 매듭은 감춰요. 자리는 남겨야 띠의 먹선이 잘리지 않아서, 투명하게만 해요
+  function tidyKnot(poses, shift) {
+    const shapes = poses.map(o => [...o.O, ...o.I.slice().reverse()].map(o.at));
+    const hidden = shapes.some(shape => KNOT.every(([x, y]) => {
+      const p = pt(600 + shift + x, 439 + y);
+      return inside(p, shape) || shape.some((q, i) => toLine(p, shape[(i || shape.length) - 1], q) < 6.5);
+    }));
+    if (knot) knot.style.opacity = hidden ? 0 : '';
   }
 
   /* ---------- 장면마다 ---------- */
   let wearing = null, before = '', then = 0;
   game.drawSleeves = () => {
-    const { robe, catX, left: L, right: R } = game.arms, wide = !!robe.wide, now = performance.now(), fresh = readBody();
+    const { robe, catX, left: L, right: R } = game.arms, wide = !!robe.wide, now = performance.now(), mark = $('#robe .mk'), fresh = mark !== knot;
+    knot = mark;
     if (robe !== wearing) { // 다도복을 갈아입었을 때
       wearing = robe;
       before = '';
@@ -498,6 +572,7 @@
         lower(arm);
         for (const n of arm.tube) show(n, !wide);
         show(arm.own, wide);
+        arm.marks = wide ? (arm.flip < 0 ? robe.wide.left : robe.wide.right).map(pin) : [];
       }
     }
     if (!wide) return;
@@ -511,11 +586,12 @@
     const poses = arms.map((arm, i) => {
       if (!to[i]) { lower(arm); return null; }
       const was = arm.pose, o = pose(arm, to[i], catX, dt);
-      if (!was || was.how !== o.how) arm.from = null;
+      if (!was || was.how !== o.how) { arm.from = arm.spots = null; arm.slip = []; }
       else if (jumped(was, o)) arm.from = { t: now, o: was };
+      plant(arm, settle(o, arm.marks), arm.from && arm.from.t === now, dt);
       return arm.pose = o;
     });
-    const flowers = tidyBody(poses.filter(Boolean), catX - 600);
+    tidyKnot(poses.filter(Boolean), catX - 600);
 
     arms.forEach((arm, i) => {
       const o = poses[i];
@@ -528,8 +604,8 @@
 
       // 모양이 바뀌면 두 모양을 잠깐 겹쳐 그려요. 새 모양이 밑에서 먼저 떠오르고, 앞 모양은 위에서 손을 따라오며 옅어져요
       const p = arm.from ? (now - arm.from.t) / FADE : 1;
-      paint(arm.now, o, robe, arm.flip, flowers, ease(p * 2));
-      if (p < 1) paint(arm.past, follow(arm.from.o, o), robe, arm.flip, flowers, 1 - ease((p - .25) / .75));
+      paint(arm.now, o, robe, arm, ease(p * 2));
+      if (p < 1) paint(arm.past, follow(arm.from.o, o), robe, arm, 1 - ease((p - .25) / .75));
       else if (arm.from) { wipe(arm.past); arm.from = null; }
     });
   };
